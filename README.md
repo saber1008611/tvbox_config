@@ -4,15 +4,38 @@
 
 ## 线路链接
 
-**tvbox.json（不含 R18）**
+**noproxy.json（免代理 · 主线路）**
 
-- GitHub: [https://raw.githubusercontent.com/FanchangWang/tvbox_config/main/dist/tvbox.json](https://raw.githubusercontent.com/FanchangWang/tvbox_config/main/dist/tvbox.json)
-- 代理: [https://fastly.jsdelivr.net/gh/FanchangWang/tvbox_config@main/dist/tvbox.json](https://fastly.jsdelivr.net/gh/FanchangWang/tvbox_config@main/dist/tvbox.json)
+专为「无代理」环境制作，站点全部实测可直连播放，不含 R18：
 
-**my.json（含 R18）**
+- jsDelivr（推荐，国内直连）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/noproxy.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/noproxy.json)
+- GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/noproxy.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/noproxy.json)
+- GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/noproxy.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/noproxy.json)
 
-- GitHub: [https://raw.githubusercontent.com/FanchangWang/tvbox_config/main/dist/my.json](https://raw.githubusercontent.com/FanchangWang/tvbox_config/main/dist/my.json)
-- 代理: [https://fastly.jsdelivr.net/gh/FanchangWang/tvbox_config@main/dist/my.json](https://fastly.jsdelivr.net/gh/FanchangWang/tvbox_config@main/dist/my.json)
+**huangguo.json（黄果短剧 · 自动寻活）**
+
+- jsDelivr（推荐）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/huangguo.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/huangguo.json)
+- GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/huangguo.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/huangguo.json)
+
+**自动生成线路（每日刷新，含 R18）**
+
+- GitHub: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json)
+- 代理: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json)
+- my.json（含 R18）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/my.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/my.json)
+
+## noproxy.json 说明
+
+原配置里的采集站绝大多数在无代理环境下已无法连接（域名解析失败或被重置）。本线路只保留**实测可直连**的资源站，逐个验证到「能取到 m3u8 且能播」为止：
+
+| 站点 | API | 可用分类 |
+| --- | --- | --- |
+| 🍿 无尽资源 | `api.wujinapi.me` | 55 个（含电影/剧集/综艺/动漫/短剧/伦理） |
+| 🎬 非凡资源 | `api.ffzyapi.com` | 27 个 |
+| 🎞️ 百度资源 | `api.apibdzy.com` | 26 个 |
+
+- **分类已剔除空分类**：这些采集站的「电影/电视剧/综艺/动漫」顶层分类返回空列表，只保留叶子分类，首次进入不会遇到空白页。
+- **直播**：只留实测可直连的 `live.txt` 与 `hsck` 两个源。
+- **spider**：指向 `fl/999.jar`（经 GitHub 代理分发），用于需要爬虫的站点；上面三个站为 `type:1` 标准采集接口，不依赖 spider。
 
 ## 项目结构
 
