@@ -28,12 +28,12 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 - GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 
 > ⚠️ 这份配置**必须配合 Worker** 才能用。Worker 挂了或域名变了，整份配置全部失效。
-> 共 11 个站点：9 个采集站（豆豆 / 乐播 / 奶子 / 爱坤 / 番号 / 成人站 / 滴滴 / 黑料API / 火速）
-> + 2 个网页站适配器（MissAV、91PORNY）。奶子资源是非标准端口（:52866），走直连不走中转。
+> 共 12 个站点：9 个采集站（豆豆 / 乐播 / 奶子 / 爱坤 / 番号 / 成人站 / 滴滴 / 黑料API / 火速）
+> + 3 个网页站适配器（MissAV、91PORNY、MissAV2）。奶子资源是非标准端口（:52866），走直连不走中转。
+> 每个站都写了**显式分类清单**（只保留实测有内容的分类），避免首屏落在空分类上。
 >
 > 已移除：爱弹 / uku / lzi（源站多 CDN 轮换、对 Cloudflare 出口 403）、黑料资源（播放全在
-> `bf.qugt.com:65`，电视端连不上 65 端口）、牛牛 / 芽芽（CDN 双死）、91PORNY
-> （`91porny.com` 目前直连与中转均不可达，站点侧故障）。
+> `bf.qugt.com:65`，电视端连不上 65 端口）、牛牛 / 芽芽（CDN 双死）。
 >
 > 关于 **91 系内容**：`91porn.com` 本体封了 Cloudflare 出口 IP，官方发布页（`i91dz.com`）现在只指向
 > `91poom.com` / `91vippro.org`——这两个是同一套**付费会员站**（注册页 form 直接提交到 `pay.html`，
@@ -42,6 +42,12 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 >
 > Worker 里另有 `/p91/` 适配器（跟发布页自动找「原生 `view_video.php?viewkey=` 结构」的镜像），
 > 代码保留但**未进配置**——今天没有这样的镜像，进去只会是空分类。
+>
+> 关于 **MissAV**：`🔞 MissAV` 是替身站 `missav.app`（MacCMS，HTML 解析，28 个分类）。
+> `🔞 MissAV2` 是**真站 `missav.ws`**：真站对 Cloudflare 出口 IP 是站点级封禁（任何路径都 403），
+> 所以走 Jina 阅读器取页面、再从页面里的 packer 脚本解出 `surrit.com` 的 m3u8 播放地址。
+> 真站这条路有两个现实限制：Jina 从 Cloudflare 出口调会被按 IP 限流（已做 3 次重试 + 30 分钟缓存），
+> 且 `surrit` 存储桶当前被阿里云处罚（`BucketPunish`），桶恢复后播放自动可用。
 
 **自动生成线路（每日刷新，含 R18）**
 
