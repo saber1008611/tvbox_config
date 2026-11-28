@@ -20,15 +20,20 @@
 **r18.json（R18 · 走自建中转）**
 
 R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一份依赖自建 Cloudflare Worker
-`tvboxsaber.dpdns.org` 做中转：站点 `api` 写成 `https://tvboxsaber.dpdns.org/<原始API>` 的路径模式。
+`tvboxsaber.dpdns.org` 做中转：站点 `api` 写成 `https://tvboxsaber.dpdns.org/<原始API>` 的路径模式，
+播放地址由 Worker 改写成 `https://tvboxsaber.dpdns.org/p/<base64>/<文件名>` 再交给播放器。
 
 - jsDelivr（推荐，国内直连）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/r18.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/r18.json)
 - GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 - GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 
 > ⚠️ 这份配置**必须配合 Worker** 才能用。Worker 挂了或域名变了，整份配置全部失效。
-> 共 15 个站点：13 个采集站（豆豆 / 乐播 / 奶子 / 黑料资源 / 爱坤 / 番号 / 成人站 / 滴滴 /
-> 黑料API / 火速 / 爱弹 / uku / lzi）+ 2 个网页站适配器（MissAV / 91PORNY）。
+> 共 10 个站点：9 个采集站（豆豆 / 乐播 / 奶子 / 爱坤 / 番号 / 成人站 / 滴滴 / 黑料API / 火速）
+> + 1 个网页站适配器（MissAV）。奶子资源是非标准端口（:52866），走直连不走中转。
+>
+> 已移除：爱弹 / uku / lzi（源站多 CDN 轮换、对 Cloudflare 出口 403）、黑料资源（播放全在
+> `bf.qugt.com:65`，电视端连不上 65 端口）、牛牛 / 芽芽（CDN 双死）、91PORNY
+> （`91porny.com` 目前直连与中转均不可达，站点侧故障）。
 
 **自动生成线路（每日刷新，含 R18）**
 
