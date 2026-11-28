@@ -17,7 +17,21 @@
 - jsDelivr（推荐）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/huangguo.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/huangguo.json)
 - GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/huangguo.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/huangguo.json)
 
+**r18.json（R18 · 走自建中转）**
+
+R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一份依赖自建 Cloudflare Worker
+`tvboxsaber.dpdns.org` 做中转：站点 `api` 写成 `https://tvboxsaber.dpdns.org/<原始API>` 的路径模式。
+
+- jsDelivr（推荐，国内直连）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/r18.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/r18.json)
+- GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
+- GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
+
+> ⚠️ 这份配置**必须配合 Worker** 才能用。Worker 挂了或域名变了，整份配置全部失效。
+> 共 15 个站点：13 个采集站（豆豆 / 乐播 / 奶子 / 黑料资源 / 爱坤 / 番号 / 成人站 / 滴滴 /
+> 黑料API / 火速 / 爱弹 / uku / lzi）+ 2 个网页站适配器（MissAV / 91PORNY）。
+
 **自动生成线路（每日刷新，含 R18）**
+
 
 - GitHub: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json)
 - 代理: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json)

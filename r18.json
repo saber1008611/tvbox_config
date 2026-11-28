@@ -1,0 +1,164 @@
+{
+  "spider": "https://github.allproxy.dpdns.org/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/fl/999.jar",
+  "lives": [],
+  "sites": [
+    {
+      "key": "r18_00",
+      "name": "豆豆资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://doudouzy.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_01",
+      "name": "乐播资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://lbapi9.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_02",
+      "name": "奶子资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://apidanaizi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_03",
+      "name": "黑料资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://heiliaozyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_04",
+      "name": "爱坤资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://jkunzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_05",
+      "name": "番号资源",
+      "type": 0,
+      "api": "https://tvboxsaber.dpdns.org/http://fhapi9.com/api.php/provide/vod/at/xml",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0
+    },
+    {
+      "key": "r18_06",
+      "name": "成人站",
+      "type": 0,
+      "api": "https://tvboxsaber.dpdns.org/http://dadiapi.com/api.php",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0
+    },
+    {
+      "key": "r18_07",
+      "name": "滴滴资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://api.ddapi.cc/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_08",
+      "name": "黑料API",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://api.heiapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_09",
+      "name": "火速资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://api.huosuapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_12",
+      "name": "爱弹资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://www.lovedan.net/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_13",
+      "name": "uku资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://api.ukuapi88.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "r18_14",
+      "name": "lzi资源",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/https://lzizy1.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "adapter_missav",
+      "name": "🔞 MissAV",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/mav/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "adapter_91porn",
+      "name": "🔞 91PORNY",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/a91/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    }
+  ],
+  "parses": [
+    {
+      "name": "解析聚合",
+      "type": 3,
+      "url": "Demo"
+    },
+    {
+      "name": "Json并发",
+      "type": 2,
+      "url": "Parallel"
+    }
+  ],
+  "flags": [
+    "youku",
+    "qq",
+    "iqiyi",
+    "qiyi",
+    "letv",
+    "sohu",
+    "pptv",
+    "mgtv",
+    "bilibili"
+  ]
+}
