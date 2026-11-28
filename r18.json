@@ -91,6 +91,15 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
+    },
+    {
+      "key": "adapter_91porn",
+      "name": "🔞 91porn",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/p91/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     }
   ],
   "parses": [

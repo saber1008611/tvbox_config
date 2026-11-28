@@ -28,12 +28,17 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 - GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 
 > ⚠️ 这份配置**必须配合 Worker** 才能用。Worker 挂了或域名变了，整份配置全部失效。
-> 共 10 个站点：9 个采集站（豆豆 / 乐播 / 奶子 / 爱坤 / 番号 / 成人站 / 滴滴 / 黑料API / 火速）
-> + 1 个网页站适配器（MissAV）。奶子资源是非标准端口（:52866），走直连不走中转。
+> 共 11 个站点：9 个采集站（豆豆 / 乐播 / 奶子 / 爱坤 / 番号 / 成人站 / 滴滴 / 黑料API / 火速）
+> + 2 个网页站适配器（MissAV、91porn）。奶子资源是非标准端口（:52866），走直连不走中转。
 >
 > 已移除：爱弹 / uku / lzi（源站多 CDN 轮换、对 Cloudflare 出口 403）、黑料资源（播放全在
 > `bf.qugt.com:65`，电视端连不上 65 端口）、牛牛 / 芽芽（CDN 双死）、91PORNY
 > （`91porny.com` 目前直连与中转均不可达，站点侧故障）。
+>
+> 关于 **91porn**：真站封了 Cloudflare 出口 IP、官方镜像一个挂登录墙一个被 SNI 阻断，且每 20 天换域名。
+> 所以 Worker 里做了 `/p91/` 适配器，会去抓发布页（`91beiyong.com` → `i91dz.com`）自动发现可用镜像，
+> 只认「原生 `view_video.php?viewkey=` 结构 + 无登录墙」的站点。**目前没有这样的镜像**，
+> 所以该站列表为空（TVBox 里显示空分类）属预期；发布页上出现原生结构站点时会自动生效，不用改配置。
 
 **自动生成线路（每日刷新，含 R18）**
 
