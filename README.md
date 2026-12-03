@@ -18,7 +18,11 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 - GitHub 代理: [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 - GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 
-**butterfly-ok.json（8 个 type:3 Python 蜘蛛 · 走自建中转）**
+> 这一份已并入 `butterfly-maccms.json` 的 7 个站（5x5x影院 / Xanimu卡通 / 成人卡通 / Ixxx /
+> AV星球 / 七猫短剧 / 51黑料），合计 **18 站**，全部是 `type:1`、全部走同一个 Worker，
+> 只需导入一个地址。`butterfly-maccms.json` 仍然保留，内容与这 7 站一致，便于单独排查。
+
+**butterfly-ok.json（Python 蜘蛛版 · 走自建中转）**
 
 这一份和上面两份不同：站点不是 `type:1` 采集接口，而是 `type:3` 的 Python 蜘蛛脚本，
 脚本放在本仓库 `py/`，`spider` 引擎 jar 也放在本仓库 `py/spider.jar`（不依赖任何第三方脚本站）。

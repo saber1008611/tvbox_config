@@ -1,5 +1,5 @@
 {
-  "spider": "https://github.allproxy.dpdns.org/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/fl/999.jar",
+  "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/fl/999.jar",
   "lives": [],
   "sites": [
     {
@@ -393,6 +393,69 @@
         "女优排行"
       ],
       "ext": ""
+    },
+    {
+      "key": "bf_b5x",
+      "name": "🔞 5x5x影院",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/b5x/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_xanimu",
+      "name": "🔞 Xanimu卡通",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/xanimu/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_cartoon18",
+      "name": "🔞 成人卡通",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/cartoon18/",
+      "searchable": 0,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_ixxx",
+      "name": "🔞 Ixxx",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/ixxx/",
+      "searchable": 0,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_avxq",
+      "name": "🔞 AV星球",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/avxq/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_qimao",
+      "name": "🔞 七猫短剧",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/qimao/",
+      "searchable": 0,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_h51",
+      "name": "🔥 51黑料",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/h51/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     }
   ],
   "parses": [
