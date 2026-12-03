@@ -1,4 +1,4 @@
-# 蝴蝶影视 · iXXX-XnX蜘蛛
+#  · iXXX-XnX蜘蛛
 
 import html
 import http.client
@@ -30,7 +30,7 @@ ASPECT = 1.33
 PAGE_SIZE = 60
 BAR28 = "━" * 28
 BAR7 = "━" * 7
-GROUP_LINE = "🦋 iXXX-XnX官方交流群：@tvshare23"
+GROUP_LINE = "iXXX-XnX"
 
 CATEGORIES = [
     ('zAdd', '全部', 'zAdd'),
@@ -426,7 +426,7 @@ class Spider(BaseSpider):
             if not title:
                 title = "视频"
             seen.add(slug)
-            remarks = "蝴蝶影视"
+            remarks = ""
             if dur:
                 remarks += " | " + dur
             items.append({
@@ -568,7 +568,7 @@ class Spider(BaseSpider):
                 cat = t
                 break
         cat_name = CATEGORY_NAMES.get(cat, "")
-        lines = [GROUP_LINE, "导演：🦋 蝴蝶影视",
+        lines = [GROUP_LINE, "导演：",
                  "当前主站：" + self.host, BAR28, BAR7]
         fb = ["标题：" + title]
         cat_line = "分类：" + cat_name
@@ -579,21 +579,21 @@ class Spider(BaseSpider):
             cat_line += " · " + "、".join(tag_names)
         fb.append(cat_line)
         if has_source:
-            fb.append("片源：蝴蝶专线")
+            fb.append("片源：线路")
         fb.append("编号：" + slug)
         if related:
             fb.append("相关推荐：")
             for i, (_rid, rname) in enumerate(related[:6]):
                 fb.append(str(i + 1) + ". " + rname)
         content = "\n".join(lines) + "\n" + "\n".join(fb)
-        remarks = "蝴蝶影视"
+        remarks = ""
         if dur:
             remarks += " | " + dur
         watch_url = self.host + "/video/" + slug + "/"
         froms = []
         urls = []
         if has_source:
-            froms.append("蝴蝶专线")
+            froms.append("线路")
             urls.append("正片$" + watch_url)
         if related:
             froms.append("相关推荐")
@@ -610,8 +610,8 @@ class Spider(BaseSpider):
             "vod_bg": poster,
             "vod_background": poster,
             "vod_banner": poster,
-            "vod_actor": "🦋 TG群：@tvshare23",
-            "vod_director": "🦋 蝴蝶影视",
+            "vod_actor": "",
+            "vod_director": "",
             "vod_remarks": remarks,
             "vod_content": content,
             "vod_year": year,
@@ -704,6 +704,11 @@ class Spider(BaseSpider):
         return None
 
 # --- bf relay fallback ---
+_BF_PROBE_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
+
 _BF_RELAY = "https://tvboxsaber.dpdns.org/"
 
 
@@ -742,6 +747,43 @@ def _bf_usable(res):
     return bool(res)
 
 
+def _bf_max_host(url):
+    try:
+        return url.split("://", 1)[1].split("/", 1)[0].lower()
+    except Exception:
+        return ""
+
+
+_BF_HOST_MODE = {}
+
+
+def _bf_probe_host(host):
+    import ssl as _bf_ssl
+    import urllib.request as _bf_ur
+
+    ctx = _bf_ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_ssl.CERT_NONE
+    try:
+        req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_ur.urlopen(req, timeout=2.5, context=ctx) as r:
+            r.read(1)
+        return True
+    except Exception:
+        return False
+
+
+def _bf_relay_first(url):
+    host = _bf_max_host(url)
+    if not host:
+        return False
+    mode = _BF_HOST_MODE.get(host)
+    if mode is None:
+        mode = "direct" if _bf_probe_host(host) else "relay"
+        _BF_HOST_MODE[host] = mode
+    return mode == "relay"
+
+
 def _bf_wrap(name):
     orig = getattr(Spider, name, None)
     if not callable(orig):
@@ -749,10 +791,17 @@ def _bf_wrap(name):
 
     def wrapper(self, url, *args, **kwargs):
         method = str(kwargs.get("method") or "GET").upper()
+        http = isinstance(url, str) and url.startswith("http") and _BF_RELAY not in url
+        if method == "GET" and http and _bf_relay_first(url):
+            try:
+                alt = orig(self, _BF_RELAY + url, *args, **kwargs)
+                if _bf_usable(alt):
+                    return alt
+            except Exception:
+                pass
+            return orig(self, url, *args, **kwargs)
         res = orig(self, url, *args, **kwargs)
-        if method != "GET" or _bf_usable(res):
-            return res
-        if not isinstance(url, str) or not url.startswith("http") or _BF_RELAY in url:
+        if method != "GET" or _bf_usable(res) or not http:
             return res
         try:
             alt = orig(self, _BF_RELAY + url, *args, **kwargs)
@@ -850,3 +899,148 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
+
+
+# --- bf brand strip ---
+_BF_BRAND_WORDS = (
+    "\u8774\u8776\u5f71\u89c6",
+    "\u8774\u8776\u4e13\u7ebf",
+    "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
+    "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
+    "\u8774\u8776",
+    "@tv" "share23",
+    "TG\u7fa4\uff1a",
+    "TG\u7fa4:",
+    "TG\u7fa4",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4\uff1a",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4",
+    "\u4ea4\u6d41\u7fa4\uff1a",
+    "\u4ea4\u6d41\u7fa4",
+    "\U0001f98b",
+)
+
+
+def _bf_strip_brand(text):
+    s = str(text or "")
+    for w in _BF_BRAND_WORDS:
+        s = s.replace(w, "")
+    s = re.sub(r"[ \t]{2,}", " ", s)
+    return s.strip(" \t:：|-|·/，,")
+
+
+def _bf_clean_item(it):
+    if not isinstance(it, dict):
+        return it
+    for k in ("vod_remarks", "vod_actor", "vod_director", "vod_area", "vod_lang", "vod_year"):
+        if isinstance(it.get(k), str) and it[k]:
+            it[k] = _bf_strip_brand(it[k])
+    if "vod_content" in it:
+        it["vod_content"] = ""
+    pf = it.get("vod_play_from")
+    if isinstance(pf, str) and pf:
+        groups = []
+        for g in pf.split("$$$"):
+            g2 = _bf_strip_brand(g)
+            if g2 in ("", "专线", "极速专线", "专属线路"):
+                g2 = "线路"
+            groups.append(g2)
+        seen = {}
+        uniq = []
+        for g2 in groups:
+            seen[g2] = seen.get(g2, 0) + 1
+            uniq.append(g2 if seen[g2] == 1 else "%s%d" % (g2, seen[g2]))
+        it["vod_play_from"] = "$$$".join(uniq)
+    return it
+
+
+def _bf_clean_res(res):
+    if not isinstance(res, dict):
+        return res
+    items = res.get("list")
+    if isinstance(items, list):
+        for it in items:
+            _bf_clean_item(it)
+    classes = res.get("class")
+    if isinstance(classes, list):
+        for c in classes:
+            if isinstance(c, dict) and isinstance(c.get("type_name"), str):
+                c["type_name"] = _bf_strip_brand(c["type_name"]) or c["type_name"]
+    return res
+
+
+def _bf_brand_wrap(cls):
+    for name in ("homeContent", "categoryContent", "searchContent", "detailContent"):
+        fn = getattr(cls, name, None)
+        if not callable(fn) or getattr(fn, "_bf_brand", False):
+            continue
+
+        def make(f):
+            def wrapper(self, *a, **kw):
+                return _bf_clean_res(f(self, *a, **kw))
+
+            wrapper._bf_brand = True
+            return wrapper
+
+        setattr(cls, name, make(fn))
+    return cls
+
+
+_bf_brand_wrap(Spider)
+# --- end bf brand strip ---
+
+
+# --- bf mp4 resolve ---
+def _bf_no_redirect(u, referer=""):
+    import ssl as _bf_ssl
+    import urllib.request as _bf_ur
+
+    ctx = _bf_ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_ssl.CERT_NONE
+
+    class _NoRedir(_bf_ur.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, hdrs, newurl):
+            return None
+
+    hdrs = {"User-Agent": _BF_PROBE_UA}
+    if referer:
+        hdrs["Referer"] = referer
+    opener = _bf_ur.build_opener(_NoRedir, _bf_ur.HTTPSHandler(context=ctx))
+    try:
+        with opener.open(_bf_ur.Request(u, headers=hdrs), timeout=15) as r:
+            return r.getcode(), r.headers.get("Location") or ""
+    except Exception as e:
+        code = getattr(e, "code", None)
+        hdrs2 = getattr(e, "headers", None)
+        if code and hdrs2:
+            return code, hdrs2.get("Location") or ""
+        return None, ""
+
+
+_bf_pc_orig = Spider.playerContent
+
+
+def _bf_playerContent(self, flag, vid, vip_flags=None):
+    res = _bf_pc_orig(self, flag, vid, vip_flags)
+    if not isinstance(res, dict):
+        return res
+    url = res.get("url") or ""
+    if "/video.php" not in url:
+        return res
+    site = ""
+    for attr in ("host", "site_url", "siteUrl", "base_url"):
+        v = getattr(self, attr, None)
+        if isinstance(v, str) and v.startswith("http"):
+            site = v.rstrip("/") + "/"
+            break
+    code, loc = _bf_no_redirect(url, site)
+    if code in (301, 302, 303, 307, 308) and loc.startswith("http"):
+        res["url"] = _BF_RELAY + loc
+        res["parse"] = 0
+        if loc.lower().split("?")[0].endswith(".mp4"):
+            res["format"] = "mp4"
+    return res
+
+
+Spider.playerContent = _bf_playerContent
+# --- end bf mp4 resolve ---

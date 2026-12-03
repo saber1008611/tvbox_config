@@ -11,9 +11,9 @@ import random
 TIMEOUT_MS = 8000
 _IMG_KEY = b"f5d965df75336270"
 _IMG_IV = b"97b60394abc2fbe1"
-_BRAND = "蝴蝶影视"
-_LINE_MAIN = "蝴蝶专线"
-_LINE_FEED = "蝴蝶专线$$$🦋 沉浸连刷"
+_BRAND = ""
+_LINE_MAIN = "线路"
+_LINE_FEED = "线路$$$沉浸连刷"
 
 try:
     from base.spider import Spider as BaseSpider
@@ -118,7 +118,7 @@ class FastAesCbc(object):
         return bytes(out)
 
 
-def format_remarks(brand="蝴蝶影视", meta=""):
+def format_remarks(brand="", meta=""):
     clean_meta = str(meta or "").strip()
     clean_meta = re.sub(r"[\r\n\t]+", " ", clean_meta).strip()
     if clean_meta:
@@ -131,9 +131,9 @@ class Spider(BaseSpider):
         super(Spider, self).__init__()
         self.siteUrl = "https://jetyz1.wqbxlomb.cc"
         self.siteName = "51黑料"
-        self.tgGroup = "https://t.me/tvshare23"
-        self.brandActor = "🦋 TG群: @tvshare23"
-        self.brandDirector = "🦋 蝴蝶影视"
+        self.tgGroup = ""
+        self.brandActor = ""
+        self.brandDirector = ""
         self._crypto = None
         self._ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
         self.options = {}
@@ -361,7 +361,7 @@ class Spider(BaseSpider):
                 "vod_id": card_id,
                 "vod_name": title,
                 "vod_pic": pic,
-                "vod_remarks": format_remarks("蝴蝶影视", "现场实录"),
+                "vod_remarks": format_remarks("", "现场实录"),
                 "style": {"type": "rect", "ratio": 2.03}
             })
         return cards
@@ -377,7 +377,7 @@ class Spider(BaseSpider):
     def _brand_head(self):
         host = self.siteUrl.replace("https://", "").replace("http://", "")
         return [
-            "🦋 蝴蝶影视官方交流群：@tvshare23",
+            "",
             "当前主站：" + host,
             "━" * 28,
             "━" * 7
@@ -393,7 +393,7 @@ class Spider(BaseSpider):
         if rec_names:
             lines.append("相关推荐：" + "、".join(rec_names[:6]))
         lines.append("━" * 7)
-        lines.append("🦋 蝴蝶影视 | TG群: @tvshare23")
+        lines.append(" | ")
         return "\n".join(lines)
 
     def _extract_players(self, html_data):
@@ -551,7 +551,7 @@ class Spider(BaseSpider):
             lines = self._brand_head()
             lines.append(det["desc"])
             lines.append("━" * 7)
-            lines.append("🦋 蝴蝶影视 | TG群: @tvshare23")
+            lines.append(" | ")
             content = "\n".join(lines)
         else:
             content = self._brand_content(title, det["section"], aid, rec_names)
@@ -591,7 +591,7 @@ class Spider(BaseSpider):
             "vod_bg": det["pic"],
             "vod_background": det["pic"],
             "vod_banner": det["pic"],
-            "vod_remarks": format_remarks("蝴蝶影视", "现场实录"),
+            "vod_remarks": format_remarks("", "现场实录"),
             "vod_actor": self.brandActor,
             "vod_director": self.brandDirector,
             "vod_content": content,
@@ -619,7 +619,7 @@ class Spider(BaseSpider):
             lines = self._brand_head()
             lines.append(det["desc"])
             lines.append("━" * 7)
-            lines.append("🦋 蝴蝶影视 | TG群: @tvshare23")
+            lines.append(" | ")
             content = "\n".join(lines)
         else:
             rec_names = []
@@ -648,7 +648,7 @@ class Spider(BaseSpider):
             "vod_bg": det["pic"],
             "vod_background": det["pic"],
             "vod_banner": det["pic"],
-            "vod_remarks": format_remarks("蝴蝶影视", "现场实录"),
+            "vod_remarks": format_remarks("", "现场实录"),
             "vod_actor": self.brandActor,
             "vod_director": self.brandDirector,
             "vod_content": content,
@@ -759,7 +759,7 @@ class Spider(BaseSpider):
                     "vod_id": "feed/" + pool_aid,
                     "vod_name": pool_title,
                     "vod_pic": pool_pic,
-                    "vod_remarks": format_remarks("蝴蝶影视", "现场实录"),
+                    "vod_remarks": format_remarks("", "现场实录"),
                     "style": {"type": "rect", "ratio": 2.03}
                 })
             return self._page(cards, pg)
@@ -857,6 +857,11 @@ class Spider(BaseSpider):
         return [200, mime, dec]
 
 # --- bf relay fallback ---
+_BF_PROBE_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
+
 _BF_RELAY = "https://tvboxsaber.dpdns.org/"
 
 
@@ -895,6 +900,43 @@ def _bf_usable(res):
     return bool(res)
 
 
+def _bf_max_host(url):
+    try:
+        return url.split("://", 1)[1].split("/", 1)[0].lower()
+    except Exception:
+        return ""
+
+
+_BF_HOST_MODE = {}
+
+
+def _bf_probe_host(host):
+    import ssl as _bf_ssl
+    import urllib.request as _bf_ur
+
+    ctx = _bf_ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_ssl.CERT_NONE
+    try:
+        req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_ur.urlopen(req, timeout=2.5, context=ctx) as r:
+            r.read(1)
+        return True
+    except Exception:
+        return False
+
+
+def _bf_relay_first(url):
+    host = _bf_max_host(url)
+    if not host:
+        return False
+    mode = _BF_HOST_MODE.get(host)
+    if mode is None:
+        mode = "direct" if _bf_probe_host(host) else "relay"
+        _BF_HOST_MODE[host] = mode
+    return mode == "relay"
+
+
 def _bf_wrap(name):
     orig = getattr(Spider, name, None)
     if not callable(orig):
@@ -902,10 +944,17 @@ def _bf_wrap(name):
 
     def wrapper(self, url, *args, **kwargs):
         method = str(kwargs.get("method") or "GET").upper()
+        http = isinstance(url, str) and url.startswith("http") and _BF_RELAY not in url
+        if method == "GET" and http and _bf_relay_first(url):
+            try:
+                alt = orig(self, _BF_RELAY + url, *args, **kwargs)
+                if _bf_usable(alt):
+                    return alt
+            except Exception:
+                pass
+            return orig(self, url, *args, **kwargs)
         res = orig(self, url, *args, **kwargs)
-        if method != "GET" or _bf_usable(res):
-            return res
-        if not isinstance(url, str) or not url.startswith("http") or _BF_RELAY in url:
+        if method != "GET" or _bf_usable(res) or not http:
             return res
         try:
             alt = orig(self, _BF_RELAY + url, *args, **kwargs)
@@ -1041,3 +1090,91 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
+
+
+# --- bf brand strip ---
+_BF_BRAND_WORDS = (
+    "\u8774\u8776\u5f71\u89c6",
+    "\u8774\u8776\u4e13\u7ebf",
+    "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
+    "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
+    "\u8774\u8776",
+    "@tv" "share23",
+    "TG\u7fa4\uff1a",
+    "TG\u7fa4:",
+    "TG\u7fa4",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4\uff1a",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4",
+    "\u4ea4\u6d41\u7fa4\uff1a",
+    "\u4ea4\u6d41\u7fa4",
+    "\U0001f98b",
+)
+
+
+def _bf_strip_brand(text):
+    s = str(text or "")
+    for w in _BF_BRAND_WORDS:
+        s = s.replace(w, "")
+    s = re.sub(r"[ \t]{2,}", " ", s)
+    return s.strip(" \t:：|-|·/，,")
+
+
+def _bf_clean_item(it):
+    if not isinstance(it, dict):
+        return it
+    for k in ("vod_remarks", "vod_actor", "vod_director", "vod_area", "vod_lang", "vod_year"):
+        if isinstance(it.get(k), str) and it[k]:
+            it[k] = _bf_strip_brand(it[k])
+    if "vod_content" in it:
+        it["vod_content"] = ""
+    pf = it.get("vod_play_from")
+    if isinstance(pf, str) and pf:
+        groups = []
+        for g in pf.split("$$$"):
+            g2 = _bf_strip_brand(g)
+            if g2 in ("", "专线", "极速专线", "专属线路"):
+                g2 = "线路"
+            groups.append(g2)
+        seen = {}
+        uniq = []
+        for g2 in groups:
+            seen[g2] = seen.get(g2, 0) + 1
+            uniq.append(g2 if seen[g2] == 1 else "%s%d" % (g2, seen[g2]))
+        it["vod_play_from"] = "$$$".join(uniq)
+    return it
+
+
+def _bf_clean_res(res):
+    if not isinstance(res, dict):
+        return res
+    items = res.get("list")
+    if isinstance(items, list):
+        for it in items:
+            _bf_clean_item(it)
+    classes = res.get("class")
+    if isinstance(classes, list):
+        for c in classes:
+            if isinstance(c, dict) and isinstance(c.get("type_name"), str):
+                c["type_name"] = _bf_strip_brand(c["type_name"]) or c["type_name"]
+    return res
+
+
+def _bf_brand_wrap(cls):
+    for name in ("homeContent", "categoryContent", "searchContent", "detailContent"):
+        fn = getattr(cls, name, None)
+        if not callable(fn) or getattr(fn, "_bf_brand", False):
+            continue
+
+        def make(f):
+            def wrapper(self, *a, **kw):
+                return _bf_clean_res(f(self, *a, **kw))
+
+            wrapper._bf_brand = True
+            return wrapper
+
+        setattr(cls, name, make(fn))
+    return cls
+
+
+_bf_brand_wrap(Spider)
+# --- end bf brand strip ---

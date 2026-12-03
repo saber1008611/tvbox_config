@@ -23,7 +23,7 @@ except ImportError:
         def delCache(self, key): return "fail"
 
 
-def format_remarks(brand="蝴蝶影视", meta=""):
+def format_remarks(brand="", meta=""):
     clean_meta = str(meta or "").strip()
     clean_meta = re.sub(r"[\r\n\t]+", " ", clean_meta).strip()
     if clean_meta:
@@ -45,9 +45,9 @@ class Spider(SpiderBase):
             "https://uqhf6f3.vip"
         ]
         self.siteUrl = self.defaultDomains[0]
-        self.tgGroup = "https://t.me/tvshare23"
-        self.brandActor = "🦋 TG群: @tvshare23"
-        self.brandDirector = "🦋 蝴蝶影视"
+        self.tgGroup = ""
+        self.brandActor = ""
+        self.brandDirector = ""
         self._ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
         self.options = {}
 
@@ -90,7 +90,7 @@ class Spider(SpiderBase):
         return True
 
     def getName(self):
-        return "蝴蝶影视·5x5x影院"
+        return "·5x5x影院"
 
     def isVideoFormat(self, url):
         low = (url or "").lower()
@@ -266,7 +266,7 @@ class Spider(SpiderBase):
             if dur_m:
                 raw_duration = re.sub(r'<[^>]+>', '', dur_m.group(1)).strip()
 
-            remarks = format_remarks("蝴蝶影视", raw_duration if raw_duration else "高清")
+            remarks = format_remarks("", raw_duration if raw_duration else "高清")
 
             if href and (title or pic):
                 seen_ids.add(href)
@@ -326,12 +326,12 @@ class Spider(SpiderBase):
         vod_name = title_m.group(1).split("-")[0].strip() if title_m else "精彩影视"
 
         desc_lines = [
-            "【🔥 官方交流群: %s】" % self.tgGroup,
+            "【🔥 : %s】" % self.tgGroup,
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "• 影片名称: %s" % vod_name,
             "• 当前活跃节点: %s" % self.siteUrl,
             "• 播放模式: 纯直链零嗅探秒播",
-            "• 蝴蝶影视已启用动态域名漂移防护机制。"
+            "• 已启用动态域名漂移防护机制。"
         ]
         escaped_desc = "\n".join(desc_lines).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -342,9 +342,9 @@ class Spider(SpiderBase):
                 "vod_pic": "",
                 "vod_actor": self.brandActor,
                 "vod_director": self.brandDirector,
-                "vod_remarks": format_remarks("蝴蝶影视", "1080P直链"),
+                "vod_remarks": format_remarks("", "1080P直链"),
                 "vod_content": escaped_desc,
-                "vod_play_from": "🦋蝴蝶极速专线",
+                "vod_play_from": "极速线路",
                 "vod_play_url": "#".join(play_entries)
             }]
         }
@@ -406,7 +406,7 @@ class Spider(SpiderBase):
                     "vod_id": href,
                     "vod_name": html_lib.unescape(title) if title else key,
                     "vod_pic": pic if pic else "https://dummyimage.com/600x338/1a1a1a/ffffff.png&text=Search",
-                    "vod_remarks": format_remarks("蝴蝶影视", "搜索"),
+                    "vod_remarks": format_remarks("", "搜索"),
                     "style": {"type": "rect", "ratio": 1.78}
                 })
 
@@ -420,7 +420,7 @@ class Spider(SpiderBase):
 
     def action(self, action):
         if action == "toast":
-            return {"msg": "🦋 蝴蝶影视正在为您极速解析"}
+            return {"msg": "正在为您极速解析"}
         return {"msg": "ok"}
 
     def liveContent(self):
@@ -433,6 +433,11 @@ class Spider(SpiderBase):
         self.options = {}
 
 # --- bf relay fallback ---
+_BF_PROBE_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
+
 _BF_RELAY = "https://tvboxsaber.dpdns.org/"
 
 
@@ -471,6 +476,43 @@ def _bf_usable(res):
     return bool(res)
 
 
+def _bf_max_host(url):
+    try:
+        return url.split("://", 1)[1].split("/", 1)[0].lower()
+    except Exception:
+        return ""
+
+
+_BF_HOST_MODE = {}
+
+
+def _bf_probe_host(host):
+    import ssl as _bf_ssl
+    import urllib.request as _bf_ur
+
+    ctx = _bf_ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_ssl.CERT_NONE
+    try:
+        req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_ur.urlopen(req, timeout=2.5, context=ctx) as r:
+            r.read(1)
+        return True
+    except Exception:
+        return False
+
+
+def _bf_relay_first(url):
+    host = _bf_max_host(url)
+    if not host:
+        return False
+    mode = _BF_HOST_MODE.get(host)
+    if mode is None:
+        mode = "direct" if _bf_probe_host(host) else "relay"
+        _BF_HOST_MODE[host] = mode
+    return mode == "relay"
+
+
 def _bf_wrap(name):
     orig = getattr(Spider, name, None)
     if not callable(orig):
@@ -478,10 +520,17 @@ def _bf_wrap(name):
 
     def wrapper(self, url, *args, **kwargs):
         method = str(kwargs.get("method") or "GET").upper()
+        http = isinstance(url, str) and url.startswith("http") and _BF_RELAY not in url
+        if method == "GET" and http and _bf_relay_first(url):
+            try:
+                alt = orig(self, _BF_RELAY + url, *args, **kwargs)
+                if _bf_usable(alt):
+                    return alt
+            except Exception:
+                pass
+            return orig(self, url, *args, **kwargs)
         res = orig(self, url, *args, **kwargs)
-        if method != "GET" or _bf_usable(res):
-            return res
-        if not isinstance(url, str) or not url.startswith("http") or _BF_RELAY in url:
+        if method != "GET" or _bf_usable(res) or not http:
             return res
         try:
             alt = orig(self, _BF_RELAY + url, *args, **kwargs)
@@ -579,3 +628,91 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
+
+
+# --- bf brand strip ---
+_BF_BRAND_WORDS = (
+    "\u8774\u8776\u5f71\u89c6",
+    "\u8774\u8776\u4e13\u7ebf",
+    "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
+    "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
+    "\u8774\u8776",
+    "@tv" "share23",
+    "TG\u7fa4\uff1a",
+    "TG\u7fa4:",
+    "TG\u7fa4",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4\uff1a",
+    "\u5b98\u65b9\u4ea4\u6d41\u7fa4",
+    "\u4ea4\u6d41\u7fa4\uff1a",
+    "\u4ea4\u6d41\u7fa4",
+    "\U0001f98b",
+)
+
+
+def _bf_strip_brand(text):
+    s = str(text or "")
+    for w in _BF_BRAND_WORDS:
+        s = s.replace(w, "")
+    s = re.sub(r"[ \t]{2,}", " ", s)
+    return s.strip(" \t:：|-|·/，,")
+
+
+def _bf_clean_item(it):
+    if not isinstance(it, dict):
+        return it
+    for k in ("vod_remarks", "vod_actor", "vod_director", "vod_area", "vod_lang", "vod_year"):
+        if isinstance(it.get(k), str) and it[k]:
+            it[k] = _bf_strip_brand(it[k])
+    if "vod_content" in it:
+        it["vod_content"] = ""
+    pf = it.get("vod_play_from")
+    if isinstance(pf, str) and pf:
+        groups = []
+        for g in pf.split("$$$"):
+            g2 = _bf_strip_brand(g)
+            if g2 in ("", "专线", "极速专线", "专属线路"):
+                g2 = "线路"
+            groups.append(g2)
+        seen = {}
+        uniq = []
+        for g2 in groups:
+            seen[g2] = seen.get(g2, 0) + 1
+            uniq.append(g2 if seen[g2] == 1 else "%s%d" % (g2, seen[g2]))
+        it["vod_play_from"] = "$$$".join(uniq)
+    return it
+
+
+def _bf_clean_res(res):
+    if not isinstance(res, dict):
+        return res
+    items = res.get("list")
+    if isinstance(items, list):
+        for it in items:
+            _bf_clean_item(it)
+    classes = res.get("class")
+    if isinstance(classes, list):
+        for c in classes:
+            if isinstance(c, dict) and isinstance(c.get("type_name"), str):
+                c["type_name"] = _bf_strip_brand(c["type_name"]) or c["type_name"]
+    return res
+
+
+def _bf_brand_wrap(cls):
+    for name in ("homeContent", "categoryContent", "searchContent", "detailContent"):
+        fn = getattr(cls, name, None)
+        if not callable(fn) or getattr(fn, "_bf_brand", False):
+            continue
+
+        def make(f):
+            def wrapper(self, *a, **kw):
+                return _bf_clean_res(f(self, *a, **kw))
+
+            wrapper._bf_brand = True
+            return wrapper
+
+        setattr(cls, name, make(fn))
+    return cls
+
+
+_bf_brand_wrap(Spider)
+# --- end bf brand strip ---
