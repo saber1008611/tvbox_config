@@ -19,10 +19,3 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 - GitHub 源: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/r18.json)
 
 
-**自动生成线路（每日刷新，含 R18）**
-
-
-- GitHub: [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/dist/tvbox.json)
-- 代理: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/tvbox.json)
-- my.json（含 R18）: [https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/my.json](https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/dist/my.json)
-
