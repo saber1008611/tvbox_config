@@ -642,96 +642,65 @@ for _bf_name in ('_fetch',):
 # --- end bf relay fallback ---
 
 # --- bf pic relay ---
-import ssl as _bf_ssl
-import urllib.request as _bf_urq
+import base64 as _bf_b64
+import urllib.parse as _bf_up
 
 _BF_PIC_BASE = "https://tvboxsaber.dpdns.org/"
-_BF_PIC_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-_BF_PIC_MEMO = {
-    "jhfduadgiyhas.com": False,
-    "img.cdn202511.com": False,
-}
-_BF_PIC_CTX = _bf_ssl.create_default_context()
-_BF_PIC_CTX.check_hostname = False
-_BF_PIC_CTX.verify_mode = _bf_ssl.CERT_NONE
 
 
-def _bf_pic_clean(u):
+def _bf_b64url(text):
+    return _bf_b64.urlsafe_b64encode(str(text).encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def _bf_pic_split(u):
     s = str(u or "").strip()
+    ref = ""
     if not s.startswith("http"):
-        return s
-    if "dpdns.org" in s:
-        return s
-    for sep in ("@Referer=", "@User-Agent=", "@Origin="):
+        return s, ref
+    for sep in ("@Referer=", "@referer="):
         if sep in s:
-            s = s.split(sep, 1)[0]
-    return s
+            s, ref = s.split(sep, 1)
+            break
+    for cut in ("@User-Agent=", "&User-Agent=", "@Origin=", "&Origin=", "@Headers=", "&Headers="):
+        if cut in ref:
+            ref = ref.split(cut, 1)[0]
+        if cut in s:
+            s = s.split(cut, 1)[0]
+    ref = _bf_up.unquote(ref.split("@")[0].strip())
+    return s.strip(), ref
 
 
-def _bf_pic_host(u):
-    try:
-        return u.split("/")[2].lower()
-    except Exception:
-        return ""
+def _bf_site_ref(sp):
+    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+        v = getattr(sp, attr, None)
+        if isinstance(v, str) and v.startswith("http"):
+            p = _bf_up.urlsplit(v)
+            if p.scheme and p.netloc:
+                return p.scheme + "://" + p.netloc + "/"
+    return ""
 
 
-def _bf_pic_probe(u):
-    try:
-        req = _bf_urq.Request(u, headers={"User-Agent": _BF_PIC_UA})
-        with _bf_urq.urlopen(req, timeout=2.5, context=_BF_PIC_CTX) as r:
-            ct = (r.headers.get("content-type") or "").lower()
-            r.read(64)
-            return ct.startswith("image/")
-    except Exception:
-        return False
-
-
-def _bf_pic_hosts(urls):
-    todo = {}
-    for u in urls:
-        h = _bf_pic_host(u)
-        if h and h not in _BF_PIC_MEMO:
-            todo.setdefault(h, u)
-    if not todo:
-        return
-    try:
-        from concurrent.futures import ThreadPoolExecutor
-
-        with ThreadPoolExecutor(max_workers=min(6, len(todo))) as ex:
-            for h, ok in ex.map(lambda kv: (kv[0], _bf_pic_probe(kv[1])), todo.items()):
-                _BF_PIC_MEMO[h] = ok
-    except Exception:
-        for h in todo:
-            _BF_PIC_MEMO.setdefault(h, False)
-
-
-def _bf_pic_one(u):
-    s = _bf_pic_clean(u)
-    if not s.startswith("http"):
+def _bf_pic_one(u, sp):
+    s, ref = _bf_pic_split(u)
+    if not s.startswith("http") or "dpdns.org" in s:
         return s
-    h = _bf_pic_host(s)
-    if not h or _BF_PIC_MEMO.get(h, True):
-        return s
-    return _BF_PIC_BASE + s
+    if not ref:
+        ref = _bf_site_ref(sp)
+    out = _BF_PIC_BASE + "?u=" + _bf_b64url(s)
+    if ref:
+        out += "&ref=" + _bf_b64url(ref)
+    return out
 
 
-def _bf_pic_fix(res):
+def _bf_pic_fix(res, sp):
     if not isinstance(res, dict):
         return res
     items = res.get("list")
     if not isinstance(items, list) or not items:
         return res
-    urls = []
     for it in items:
-        if isinstance(it, dict):
-            p = it.get("vod_pic")
-            if isinstance(p, str) and p.startswith("http") and "dpdns.org" not in p:
-                urls.append(_bf_pic_clean(p))
-    if urls:
-        _bf_pic_hosts(urls)
-    for it in items:
-        if isinstance(it, dict) and isinstance(it.get("vod_pic"), str):
-            it["vod_pic"] = _bf_pic_one(it["vod_pic"])
+        if isinstance(it, dict) and isinstance(it.get("vod_pic"), str) and it.get("vod_pic"):
+            it["vod_pic"] = _bf_pic_one(it["vod_pic"], sp)
     return res
 
 
@@ -743,7 +712,7 @@ def _bf_pic_wrap(cls):
 
         def make(f):
             def wrapper(self, *a, **kw):
-                return _bf_pic_fix(f(self, *a, **kw))
+                return _bf_pic_fix(f(self, *a, **kw), self)
 
             wrapper._bf_pic = True
             return wrapper
