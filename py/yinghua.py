@@ -1020,6 +1020,30 @@ def _bf_url_reachable(u, timeout=1.6):
         return False
 
 
+def _bf_relay_alive(u):
+    """探测中转能否真的取到这个地址（六秒内 200 且非 CF 错误页）。"""
+    import ssl as _bf_s
+    import urllib.request as _bf_u
+    from urllib.parse import quote
+
+    try:
+        enc = _bf_b64url(u)
+        probe = _bf_media_proxy_url(u)
+        if not probe or probe == u:
+            return False
+        ctx = _bf_s.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = _bf_s.CERT_NONE
+        req = _bf_u.Request(probe, headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_u.urlopen(req, timeout=6.0, context=ctx) as r:
+            if r.getcode() != 200:
+                return False
+            head = r.read(24)
+        return head.startswith(b"#EXTM3U") or len(head) > 0
+    except Exception:
+        return False
+
+
 def _bf_media_url(u):
     from urllib.parse import urlsplit
 
@@ -1038,8 +1062,14 @@ def _bf_media_url(u):
     except Exception:
         _bf_port = None
     if _bf_port not in (None, 80, 443):
-        # 非标端口（:1443 / :8081 之类）直连被 RST 的概率很高，中转稳定得多
-        return _bf_media_proxy_url(u)
+        # 非标端口（:1443 / :8081 之类）：直连常被 RST，但也只有「中转真的能用」时才能中转
+        # —— Worker 没放开这个端口时 CF 会直接 520，会把本来能播的站打死。
+        _pkey = "port:" + host
+        _pmode = _BF_MEDIA_MODE.get(_pkey)
+        if _pmode is None:
+            _pmode = "relay" if _bf_relay_alive(u) else "direct"
+            _BF_MEDIA_MODE[_pkey] = _pmode
+        return _bf_media_proxy_url(u) if _pmode == "relay" else u
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:
         mode = _bf_media_mode(u)
