@@ -767,7 +767,7 @@ def _bf_probe_host(host):
     ctx.verify_mode = _bf_ssl.CERT_NONE
     try:
         req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
-        with _bf_ur.urlopen(req, timeout=1.5, context=ctx) as r:
+        with _bf_ur.urlopen(req, timeout=0.9, context=ctx) as r:
             r.read(1)
         return True
     except Exception:
@@ -1001,7 +1001,15 @@ _bf_brand_wrap(Spider)
 
 
 # --- bf mp4 resolve ---
+_BF_RESOLVE_UAS = (
+    _BF_PROBE_UA,
+    ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
+     "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"),
+)
+
+
 def _bf_no_redirect(u, referer=""):
+    """取 302 的 Location。站点对 UA/Referer 组合敏感，逐个组合试，避免偶发空响应。"""
     import ssl as _bf_ssl
     import urllib.request as _bf_ur
 
@@ -1013,19 +1021,45 @@ def _bf_no_redirect(u, referer=""):
         def redirect_request(self, req, fp, code, msg, hdrs, newurl):
             return None
 
-    hdrs = {"User-Agent": _BF_PROBE_UA}
-    if referer:
-        hdrs["Referer"] = referer
     opener = _bf_ur.build_opener(_NoRedir, _bf_ur.HTTPSHandler(context=ctx))
-    try:
-        with opener.open(_bf_ur.Request(u, headers=hdrs), timeout=15) as r:
-            return r.getcode(), r.headers.get("Location") or ""
-    except Exception as e:
-        code = getattr(e, "code", None)
-        hdrs2 = getattr(e, "headers", None)
-        if code and hdrs2:
-            return code, hdrs2.get("Location") or ""
-        return None, ""
+    last = (None, "")
+    combos = [(ua, referer) for ua in _BF_RESOLVE_UAS]
+    for _round in range(2):
+        res = _bf_no_redirect_once(opener, u, combos)
+        if res[0] in (301, 302, 303, 307, 308) and res[1]:
+            return res
+        last = res
+        try:
+            import time as _bf_t
+            _bf_t.sleep(0.35)
+        except Exception:
+            pass
+    return last
+
+
+def _bf_no_redirect_once(opener, u, combos):
+    import urllib.request as _bf_ur
+
+    last = (None, "")
+    for ua, ref in combos:
+        hdrs = {"User-Agent": ua, "Accept": "*/*"}
+        if ref:
+            hdrs["Referer"] = ref
+        try:
+            with opener.open(_bf_ur.Request(u, headers=hdrs), timeout=12) as r:
+                code = r.getcode()
+                loc = r.headers.get("Location") or ""
+                if code in (301, 302, 303, 307, 308) and loc:
+                    return code, loc
+                last = (code, loc)
+        except Exception as e:
+            code = getattr(e, "code", None)
+            hdrs2 = getattr(e, "headers", None)
+            loc = (hdrs2.get("Location") if hdrs2 else "") or ""
+            if code in (301, 302, 303, 307, 308) and loc:
+                return code, loc
+            last = (code, loc)
+    return last
 
 
 _bf_pc_orig = Spider.playerContent
@@ -1050,6 +1084,12 @@ def _bf_playerContent(self, flag, vid, vip_flags=None):
         res["parse"] = 0
         if loc.lower().split("?")[0].endswith(".mp4"):
             res["format"] = "mp4"
+        return res
+    # 站点上游偶发 200 空响应（xvideos 那一端被限），此时没有可用源，不能把
+    # 空 200 包装成播放地址，否则 TVBox 会拿 HTML 当视频播。
+    res["url"] = ""
+    res["parse"] = 1
+    res["msg"] = "源站暂无播放地址（稍后重试）"
     return res
 
 
@@ -1059,11 +1099,11 @@ Spider.playerContent = _bf_playerContent
 
 
 # --- bf media relay ---
-_BF_CF_PORTS = {"", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
+_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
                 "2086", "2087", "2095", "2096", "8880"}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
 _BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+                      "xvideos-cdn.com", "clean.5568999.cc.cd")
 _BF_MEDIA_MODE = {}
 _BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
@@ -1133,6 +1173,13 @@ def _bf_media_url(u):
     if not host:
         return u
     if any(h in host for h in _BF_BLOCKED_HOSTS):
+        return _bf_media_proxy_url(u)
+    try:
+        _bf_port = urlsplit(u).port
+    except Exception:
+        _bf_port = None
+    if _bf_port not in (None, 80, 443):
+        # 非标端口（:1443 / :8081 之类）直连被 RST 的概率很高，中转稳定得多
         return _bf_media_proxy_url(u)
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:

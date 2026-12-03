@@ -552,7 +552,7 @@ def _bf_probe_host(host):
     ctx.verify_mode = _bf_ssl.CERT_NONE
     try:
         req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
-        with _bf_ur.urlopen(req, timeout=1.5, context=ctx) as r:
+        with _bf_ur.urlopen(req, timeout=0.9, context=ctx) as r:
             r.read(1)
         return True
     except Exception:
@@ -786,7 +786,7 @@ _bf_brand_wrap(Spider)
 
 
 # --- bf media relay ---
-_BF_CF_PORTS = {"", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
+_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
                 "2086", "2087", "2095", "2096", "8880"}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
 _BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
@@ -860,6 +860,13 @@ def _bf_media_url(u):
     if not host:
         return u
     if any(h in host for h in _BF_BLOCKED_HOSTS):
+        return _bf_media_proxy_url(u)
+    try:
+        _bf_port = urlsplit(u).port
+    except Exception:
+        _bf_port = None
+    if _bf_port not in (None, 80, 443):
+        # 非标端口（:1443 / :8081 之类）直连被 RST 的概率很高，中转稳定得多
         return _bf_media_proxy_url(u)
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:

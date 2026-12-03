@@ -171,7 +171,7 @@ class Spider(SpiderBase):
         for attempt in range(2):
             try:
                 req = urllib.request.Request(target_url, headers=headers)
-                with self.opener.open(req, timeout=10) as resp:
+                with self.opener.open(req, timeout=6) as resp:
                     code = resp.getcode()
                     raw = resp.read()
                     if raw.startswith(b"\x1f\x8b"):
@@ -208,6 +208,7 @@ class Spider(SpiderBase):
             {"type_name": "📸 网红主播", "type_id": "/tags/%e7%bd%91%e7%ba%a2%e4%b8%bb%e6%92%ad/"},
             {"type_name": "✨ 高清无码", "type_id": "/tags/%e9%ab%98%e6%b8%85%e6%97%a0%e7%a0%81/"}
         ]
+        classes = _bf_prune_empty_cats(self, classes)
         result = {"class": classes}
         if filter:
             result["filters"] = {}
@@ -304,7 +305,11 @@ class Spider(SpiderBase):
 
         mp4_m = re.search(r'data-mp4=["\']?([^"\'\s>]+)["\']?', html_text, re.I)
         if mp4_m and mp4_m.group(1).strip():
-            mp4_url = mp4_m.group(1).strip()
+            _cand = mp4_m.group(1).strip()
+            # data-mp4 全是相对路径，实测各种 base 拼出来都是 404（CDN 已不发 mp4），
+            # 只有它本身是绝对地址时才当作备用线路。
+            if _cand.startswith("http"):
+                mp4_url = _cand
 
         if not m3u8_url and not mp4_url:
             gen_m = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', html_text, re.I)
@@ -315,7 +320,9 @@ class Spider(SpiderBase):
         if m3u8_url:
             clean_m3u8 = m3u8_url.replace("$", "").replace("#", "")
             play_entries.append("M3U8极速直链$%s" % clean_m3u8)
-        if mp4_url:
+        # 站点的 data-mp4 是相对路径，实测拼接后 404（CDN 侧已不发 mp4），
+        # 只保留可用的 M3U8 直链，避免用户切到坏线路时误判「播放失败」。
+        if mp4_url and mp4_url.startswith("http"):
             clean_mp4 = mp4_url.replace("$", "").replace("#", "")
             play_entries.append("MP4备用直链$%s" % clean_mp4)
 
@@ -335,11 +342,24 @@ class Spider(SpiderBase):
         ]
         escaped_desc = "\n".join(desc_lines).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+        cover = ""
+        # 站点把每部的海报放在 video 标签的 data-poster 上，形如
+        # https://<pic_host>:1443/p2/<videokey>.jpg
+        for _pat in (r'data-poster=["\']?([^"\'\s>]+)',
+                     r'(https?://[^"\'\s>]+?/cover\.(?:webp|jpe?g|png))',
+                     r'<meta[^>]+og:image[^>]+content=["\']([^"\']+)["\']'):
+            _cm = re.search(_pat, html_text, re.I)
+            if _cm and _cm.group(1).strip():
+                cover = _cm.group(1).strip()
+                break
+        if cover.startswith("//"):
+            cover = "https:" + cover
+
         return {
             "list": [{
                 "vod_id": raw_id,
                 "vod_name": html_lib.unescape(vod_name),
-                "vod_pic": "",
+                "vod_pic": cover,
                 "vod_actor": self.brandActor,
                 "vod_director": self.brandDirector,
                 "vod_remarks": format_remarks("", "1080P直链"),
@@ -496,7 +516,7 @@ def _bf_probe_host(host):
     ctx.verify_mode = _bf_ssl.CERT_NONE
     try:
         req = _bf_ur.Request("https://" + host + "/", headers={"User-Agent": _BF_PROBE_UA})
-        with _bf_ur.urlopen(req, timeout=1.5, context=ctx) as r:
+        with _bf_ur.urlopen(req, timeout=0.9, context=ctx) as r:
             r.read(1)
         return True
     except Exception:
@@ -730,7 +750,7 @@ _bf_brand_wrap(Spider)
 
 
 # --- bf media relay ---
-_BF_CF_PORTS = {"", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
+_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
                 "2086", "2087", "2095", "2096", "8880"}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
 _BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
@@ -805,6 +825,13 @@ def _bf_media_url(u):
         return u
     if any(h in host for h in _BF_BLOCKED_HOSTS):
         return _bf_media_proxy_url(u)
+    try:
+        _bf_port = urlsplit(u).port
+    except Exception:
+        _bf_port = None
+    if _bf_port not in (None, 80, 443):
+        # 非标端口（:1443 / :8081 之类）直连被 RST 的概率很高，中转稳定得多
+        return _bf_media_proxy_url(u)
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:
         mode = "relay" if not _bf_url_reachable(u) else "direct"
@@ -849,6 +876,48 @@ def _bf_media_wrap(cls):
     playerContent._bf_media = True
     cls.playerContent = playerContent
     return cls
+
+
+def _bf_prune_empty_cats(spider, classes, workers=4, cap=6.0):
+    """并发探活剔空分类。任何异常都退回原始列表，绝不因为探测失败少分类。"""
+    try:
+        import threading
+        import time as _t
+
+        keep = []
+        lock = threading.Lock()
+        deadline = _t.time() + cap
+
+        def work(item):
+            if _t.time() > deadline:
+                return
+            try:
+                html = (spider._fetch(item["type_id"]).get("text") or "")
+                if re.search(r'href=["\']?/vd/\d+', html):
+                    with lock:
+                        keep.append(item)
+            except Exception:
+                with lock:
+                    keep.append(item)
+
+        threads = []
+        for it in classes:
+            th = threading.Thread(target=work, args=(it,))
+            th.daemon = True
+            th.start()
+            threads.append(th)
+            while sum(1 for x in threads if x.is_alive()) >= workers:
+                _t.sleep(0.05)
+        for th in threads:
+            th.join(1.0)
+
+        if not keep:
+            return classes
+        order = {id(c): i for i, c in enumerate(classes)}
+        keep.sort(key=lambda c: order.get(id(c), 99))
+        return keep
+    except Exception:
+        return classes
 
 
 _bf_media_wrap(Spider)
