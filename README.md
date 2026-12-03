@@ -31,36 +31,13 @@ R18 采集站本身在境内直连一律失败（TLS 被 reset），所以这一
 > 一起钉到同一个 commit（`@<sha>`）再给地址，这样手机端能立刻拿到新脚本。
 > **部署顺序也是固定的：先传 `py/*`，再传配置**，否则配置会指向还没上传的脚本。
 
-## 加新源 / 修源：先读手册
-
-所有 Python 源（type:3）的加法和修法都写在 **[docs/ADDING-SOURCE.md](docs/ADDING-SOURCE.md)**，
-里面是 127 个站筛到 8 个、并在真机上全部跑通的全过程沉淀，包含：
-
-- 四条铁律（引擎没有 `requests`、页面域名被墙要走中转、非标端口不能中转、播放地址必须保留后缀）
-- 七步流程（取脚本 → 去埋点 → 裸跑 → `bfpatch.py` 注入 → 模拟引擎测试 → 写进订阅 → 发布校验）
-- 每个补丁块的规格与已知坑对照表
-- 现有 8 站档案（域名、取值方法、播放形态、封面图床）
-- 判断一个站值不值得做的判据（避免在空壳站上浪费轮次）
-
-注入补丁只需要一条命令（幂等，可反复跑）：
-
-```powershell
-cd tools\tvbox_src
-& $py bfpatch.py --dir ../../py newsite.py     # 常规站
-& $py bfpatch.py --dir ../../py --with mp4 xxx.py   # 播放地址是 video.php 会 302 的站
-& $py bfpatch.py --dir ../../py --check            # 体检
-```
-
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
 | `py/` | 8 个蜘蛛脚本 + `spider.jar` 引擎 |
 | `butterfly-ok.json` / `r18.json` / `huangguo.json` | 三份订阅 |
-| `tools/tvbox_src/` | 加源工具：`bfpatch.py` + `blocks/` + 探针 + 生成器 |
-| `docs/ADDING-SOURCE.md` | **加源手册（先读这个）** |
-| `docs/audit-127-sites.md` | 127 个源的逐个审计结果 |
-| `docs/port-plan.md` | 起点的移植计划 |
+| `tools/tvbox_src/` | 加源工具：`bfpatch.py` + `blocks/` 补丁块 + 探针脚本 |
 
 ## 自建中转
 
