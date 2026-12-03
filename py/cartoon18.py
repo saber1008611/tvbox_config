@@ -1869,9 +1869,36 @@ def _bf_media_url(u):
         return _bf_media_proxy_url(u)
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:
-        mode = "relay" if not _bf_url_reachable(u) else "direct"
+        mode = _bf_media_mode(u)
         _BF_MEDIA_MODE[host] = mode
     return _bf_media_proxy_url(u) if mode == "relay" else u
+
+
+def _bf_media_mode(u):
+    """媒体主机该直连还是走中转。
+
+    - 有 HTTP 响应（200/206/403/404）→ 直连
+    - 连接超时（>3s 毫无响应，多半是慢 CDN）→ 也直连：交给中转只会在 Worker 侧挂 12~20s，
+      最终表现成"连接超时"，比直连拿到 404 更糟
+    - 1.5s 内就 DNS 失败 / 拒连 / RST → 判定被墙 → 中转
+    """
+    import ssl as _bf_s
+    import time as _bf_t
+    import urllib.request as _bf_u
+
+    ctx = _bf_s.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_s.CERT_NONE
+    t0 = _bf_t.time()
+    try:
+        req = _bf_u.Request(u, headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_u.urlopen(req, timeout=3.0, context=ctx) as r:
+            r.read(64)
+        return "direct"
+    except Exception as e:
+        if getattr(e, "code", None):
+            return "direct"
+        return "relay" if (_bf_t.time() - t0) < 1.5 else "direct"
 
 
 def _bf_media_wrap(cls):

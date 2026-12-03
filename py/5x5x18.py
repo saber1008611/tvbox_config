@@ -50,6 +50,8 @@ class Spider(SpiderBase):
         self.brandDirector = ""
         self._ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
         self.options = {}
+        # 域名漂移节流：并发失败时不各自重探，避免把站点打成限流
+        self._drift_at = 0.0
 
         self.ctx = ssl.create_default_context()
         self.ctx.check_hostname = False
@@ -185,10 +187,15 @@ class Spider(SpiderBase):
                         text = raw.decode("utf-8")
                     except Exception:
                         text = raw.decode("latin1", errors="ignore")
+                    if code == 200 and not text.strip() and attempt == 0:
+                        raise ValueError("empty body")
                     return {"code": code, "text": text, "err": ""}
             except Exception as e:
                 if attempt == 0:
-                    self._check_drift_domain()
+                    import time as _bt
+                    if _bt.time() - getattr(self, "_drift_at", 0) > 3.0:
+                        self._drift_at = _bt.time()
+                        self._check_drift_domain()
                     if target_url.startswith("http"):
                         p = urllib.parse.urlparse(target_url)
                         target_url = self.siteUrl + p.path + ("?" + p.query if p.query else "")
@@ -231,6 +238,17 @@ class Spider(SpiderBase):
 
         res = self._fetch(target_path)
         html_text = res.get("text", "")
+
+        # 站点在空闲后/被限流时首个请求会返回 200 空壳（0.1s 就回来），
+        # 这里对「解析不到任何 /vd/ 条目」再补两次重试，而不是直接把空列表交给 TVBox。
+        if "/vd/" not in html_text:
+            for _try in range(2):
+                import time as _ct
+                _ct.sleep(0.35 + 0.35 * _try)
+                res = self._fetch(target_path)
+                html_text = res.get("text", "")
+                if "/vd/" in html_text:
+                    break
 
         videos = []
         seen_ids = set()
@@ -834,9 +852,36 @@ def _bf_media_url(u):
         return _bf_media_proxy_url(u)
     mode = _BF_MEDIA_MODE.get(host)
     if mode is None:
-        mode = "relay" if not _bf_url_reachable(u) else "direct"
+        mode = _bf_media_mode(u)
         _BF_MEDIA_MODE[host] = mode
     return _bf_media_proxy_url(u) if mode == "relay" else u
+
+
+def _bf_media_mode(u):
+    """媒体主机该直连还是走中转。
+
+    - 有 HTTP 响应（200/206/403/404）→ 直连
+    - 连接超时（>3s 毫无响应，多半是慢 CDN）→ 也直连：交给中转只会在 Worker 侧挂 12~20s，
+      最终表现成"连接超时"，比直连拿到 404 更糟
+    - 1.5s 内就 DNS 失败 / 拒连 / RST → 判定被墙 → 中转
+    """
+    import ssl as _bf_s
+    import time as _bf_t
+    import urllib.request as _bf_u
+
+    ctx = _bf_s.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _bf_s.CERT_NONE
+    t0 = _bf_t.time()
+    try:
+        req = _bf_u.Request(u, headers={"User-Agent": _BF_PROBE_UA})
+        with _bf_u.urlopen(req, timeout=3.0, context=ctx) as r:
+            r.read(64)
+        return "direct"
+    except Exception as e:
+        if getattr(e, "code", None):
+            return "direct"
+        return "relay" if (_bf_t.time() - t0) < 1.5 else "direct"
 
 
 def _bf_media_wrap(cls):
@@ -878,7 +923,7 @@ def _bf_media_wrap(cls):
     return cls
 
 
-def _bf_prune_empty_cats(spider, classes, workers=4, cap=6.0):
+def _bf_prune_empty_cats(spider, classes, workers=1, cap=4.0, limit=2):
     """并发探活剔空分类。任何异常都退回原始列表，绝不因为探测失败少分类。"""
     try:
         import threading
@@ -901,7 +946,9 @@ def _bf_prune_empty_cats(spider, classes, workers=4, cap=6.0):
                     keep.append(item)
 
         threads = []
-        for it in classes:
+        probe_list = list(classes[:limit])
+        untouched = list(classes[limit:])
+        for it in probe_list:
             th = threading.Thread(target=work, args=(it,))
             th.daemon = True
             th.start()
@@ -913,6 +960,8 @@ def _bf_prune_empty_cats(spider, classes, workers=4, cap=6.0):
 
         if not keep:
             return classes
+        # 未被探测的分类原样接在后面（不丢分类）
+        keep = keep + [c for c in untouched if c not in keep]
         order = {id(c): i for i, c in enumerate(classes)}
         keep.sort(key=lambda c: order.get(id(c), 99))
         return keep

@@ -46,17 +46,6 @@
       "category": "福利"
     },
     {
-      "key": "yinghua",
-      "name": "樱花动漫",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@e07bec4/py/yinghua.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "category": "福利"
-    },
-    {
       "key": "avxingqiu",
       "name": "AV星球",
       "type": 3,
