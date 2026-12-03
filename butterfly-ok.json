@@ -36,6 +36,17 @@
       "category": "福利"
     },
     {
+      "key": "成人卡通18",
+      "name": "🦋 成人卡通｜🔞",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/py/cartoon18.py",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1,
+      "ext": "",
+      "category": "福利"
+    },
+    {
       "key": "七猫短剧18",
       "name": "🦋 七猫短剧｜🔞",
       "type": 3,
