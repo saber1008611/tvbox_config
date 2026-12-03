@@ -5,7 +5,87 @@ import json
 import re
 from urllib.parse import quote, unquote
 
-import requests
+# --- bf urllib shim ---
+try:
+    import requests
+except Exception:
+    import gzip as _bf_gzip
+    import json as _bf_json
+    import ssl as _bf_ssl
+    import urllib.parse as _bf_parse
+    import urllib.request as _bf_req
+
+    class _BfResp(object):
+        def __init__(self, code, body, url, headers):
+            self.status_code = code
+            self.content = body
+            self.url = url
+            self.headers = headers
+            try:
+                self.text = body.decode("utf-8")
+            except Exception:
+                self.text = body.decode("latin-1", "ignore")
+
+        @property
+        def ok(self):
+            return 200 <= self.status_code < 400
+
+        def json(self):
+            return _bf_json.loads(self.text)
+
+        def raise_for_status(self):
+            if not self.ok:
+                raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
+
+    class _BfRequests(object):
+        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+
+        def _open(self, url, headers=None, timeout=10, data=None):
+            hdrs = {"User-Agent": self.UA}
+            if headers:
+                for k, v in headers.items():
+                    hdrs[str(k)] = str(v)
+            body = None
+            if data is not None:
+                if isinstance(data, dict):
+                    body = _bf_parse.urlencode(data).encode()
+                    hdrs.setdefault("Content-Type", "application/x-www-form-urlencoded")
+                elif isinstance(data, str):
+                    body = data.encode()
+                else:
+                    body = data
+            ctx = _bf_ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = _bf_ssl.CERT_NONE
+            req = _bf_req.Request(url, data=body, headers=hdrs)
+            try:
+                with _bf_req.urlopen(req, timeout=timeout, context=ctx) as r:
+                    raw = r.read()
+                    if raw[:2] == b"\x1f\x8b":
+                        raw = _bf_gzip.decompress(raw)
+                    return _BfResp(r.getcode(), raw, r.geturl(), dict(r.headers))
+            except Exception as exc:
+                code = getattr(exc, "code", -1)
+                try:
+                    code = int(code)
+                except Exception:
+                    code = -1
+                err = _BfResp(code, b'', url, {})
+                err.error = str(exc)
+                return err
+
+        def get(self, url, headers=None, timeout=10, **kwargs):
+            return self._open(url, headers=headers, timeout=timeout)
+
+        def post(self, url, data=None, headers=None, timeout=10, **kwargs):
+            return self._open(url, headers=headers, timeout=timeout, data=data)
+
+        def request(self, method, url, headers=None, timeout=10, **kwargs):
+            return self._open(url, headers=headers, timeout=timeout, data=kwargs.get("data"))
+
+    requests = _BfRequests()
+# --- end bf urllib shim ---
 
 from base.spider import Spider as BaseSpider
 
@@ -1406,3 +1486,69 @@ class Spider(BaseSpider):
         if isinstance(pid, str) and pid.startswith("http"):
             return {"parse": 0, "url": pid, "header": headers}
         return {"parse": 1, "url": host + "/", "header": headers}
+
+# --- bf relay fallback ---
+_BF_RELAY = "https://tvboxsaber.dpdns.org/"
+
+
+def _bf_usable(res):
+    if res is None:
+        return False
+    if isinstance(res, dict):
+        code = res.get('code', res.get('status'))
+        if code is not None:
+            try:
+                if int(code) != 200:
+                    return False
+            except Exception:
+                pass
+        body = res.get('text') or res.get('html') or res.get('data') or ''
+        if isinstance(body, (bytes, bytearray)):
+            return len(body) > 0
+        return bool(str(body).strip())
+    if isinstance(res, tuple):
+        if len(res) == 2 and isinstance(res[0], int):
+            try:
+                return res[0] == 200 and bool(str(res[1]).strip())
+            except Exception:
+                return False
+        return bool(res)
+    if isinstance(res, str):
+        return bool(res.strip())
+    if isinstance(res, (bytes, bytearray)):
+        return len(res) > 0
+    code = getattr(res, "status_code", None)
+    if code is not None:
+        try:
+            return int(code) == 200
+        except Exception:
+            return True
+    return bool(res)
+
+
+def _bf_wrap(name):
+    orig = getattr(Spider, name, None)
+    if not callable(orig):
+        return
+
+    def wrapper(self, url, *args, **kwargs):
+        method = str(kwargs.get("method") or "GET").upper()
+        res = orig(self, url, *args, **kwargs)
+        if method != "GET" or _bf_usable(res):
+            return res
+        if not isinstance(url, str) or not url.startswith("http") or _BF_RELAY in url:
+            return res
+        try:
+            alt = orig(self, _BF_RELAY + url, *args, **kwargs)
+        except Exception:
+            return res
+        return alt if _bf_usable(alt) else res
+
+    wrapper.__name__ = getattr(orig, "__name__", name)
+    wrapper.__doc__ = getattr(orig, "__doc__", None)
+    setattr(Spider, name, wrapper)
+
+
+for _bf_name in ('_fetch',):
+    _bf_wrap(_bf_name)
+# --- end bf relay fallback ---

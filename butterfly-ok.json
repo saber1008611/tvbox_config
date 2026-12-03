@@ -58,17 +58,6 @@
       "category": "福利"
     },
     {
-      "key": "套路影视18",
-      "name": "🦋 套路影视｜🔞",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/py/taolu.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "category": "福利"
-    },
-    {
       "key": "樱花动漫18",
       "name": "🦋 樱花动漫｜🔞",
       "type": 3,

@@ -855,3 +855,107 @@ class Spider(BaseSpider):
         if not mime:
             return [404, "text/plain", b"bad image magic"]
         return [200, mime, dec]
+
+# --- bf relay fallback ---
+_BF_RELAY = "https://tvboxsaber.dpdns.org/"
+
+
+def _bf_usable(res):
+    if res is None:
+        return False
+    if isinstance(res, dict):
+        code = res.get('code', res.get('status'))
+        if code is not None:
+            try:
+                if int(code) != 200:
+                    return False
+            except Exception:
+                pass
+        body = res.get('text') or res.get('html') or res.get('data') or ''
+        if isinstance(body, (bytes, bytearray)):
+            return len(body) > 0
+        return bool(str(body).strip())
+    if isinstance(res, tuple):
+        if len(res) == 2 and isinstance(res[0], int):
+            try:
+                return res[0] == 200 and bool(str(res[1]).strip())
+            except Exception:
+                return False
+        return bool(res)
+    if isinstance(res, str):
+        return bool(res.strip())
+    if isinstance(res, (bytes, bytearray)):
+        return len(res) > 0
+    code = getattr(res, "status_code", None)
+    if code is not None:
+        try:
+            return int(code) == 200
+        except Exception:
+            return True
+    return bool(res)
+
+
+def _bf_wrap(name):
+    orig = getattr(Spider, name, None)
+    if not callable(orig):
+        return
+
+    def wrapper(self, url, *args, **kwargs):
+        method = str(kwargs.get("method") or "GET").upper()
+        res = orig(self, url, *args, **kwargs)
+        if method != "GET" or _bf_usable(res):
+            return res
+        if not isinstance(url, str) or not url.startswith("http") or _BF_RELAY in url:
+            return res
+        try:
+            alt = orig(self, _BF_RELAY + url, *args, **kwargs)
+        except Exception:
+            return res
+        return alt if _bf_usable(alt) else res
+
+    wrapper.__name__ = getattr(orig, "__name__", name)
+    wrapper.__doc__ = getattr(orig, "__doc__", None)
+    setattr(Spider, name, wrapper)
+
+
+for _bf_name in ('_fetch',):
+    _bf_wrap(_bf_name)
+# --- end bf relay fallback ---
+
+
+# --- bf net shim (engine did not provide self.net) ---
+class _BfNet(object):
+    def req(self, url, opts=None):
+        import urllib.request as _u
+        opts = opts or {}
+        headers = opts.get('headers') or {}
+        try:
+            timeout = float(opts.get('timeout') or 15000) / 1000.0
+        except Exception:
+            timeout = 15.0
+        if timeout <= 0:
+            timeout = 15.0
+        try:
+            req = _u.Request(url, headers={str(k): str(v) for k, v in headers.items()})
+            with _u.urlopen(req, timeout=timeout) as r:
+                return {'code': r.getcode(), 'content': r.read(), 'headers': dict(r.headers), 'error': ''}
+        except Exception as exc:
+            code = getattr(exc, 'code', -1)
+            try:
+                code = int(code)
+            except Exception:
+                code = -1
+            return {'code': code, 'content': b'', 'headers': {}, 'error': str(exc)}
+
+
+_bf_orig_init = Spider.init
+
+
+def _bf_init(self, options=None):
+    _bf_orig_init(self, options)
+    if not getattr(self, 'net', None):
+        self.net = _BfNet()
+
+
+Spider.init = _bf_init
+# --- end bf net shim ---
