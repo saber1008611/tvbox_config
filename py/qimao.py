@@ -444,3 +444,116 @@ def _bf_wrap(name):
 for _bf_name in ('_fetch',):
     _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
+
+# --- bf pic relay ---
+import ssl as _bf_ssl
+import urllib.request as _bf_urq
+
+_BF_PIC_BASE = "https://tvboxsaber.dpdns.org/"
+_BF_PIC_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+_BF_PIC_MEMO = {
+    "jhfduadgiyhas.com": False,
+    "img.cdn202511.com": False,
+}
+_BF_PIC_CTX = _bf_ssl.create_default_context()
+_BF_PIC_CTX.check_hostname = False
+_BF_PIC_CTX.verify_mode = _bf_ssl.CERT_NONE
+
+
+def _bf_pic_clean(u):
+    s = str(u or "").strip()
+    if not s.startswith("http"):
+        return s
+    if "dpdns.org" in s:
+        return s
+    for sep in ("@Referer=", "@User-Agent=", "@Origin="):
+        if sep in s:
+            s = s.split(sep, 1)[0]
+    return s
+
+
+def _bf_pic_host(u):
+    try:
+        return u.split("/")[2].lower()
+    except Exception:
+        return ""
+
+
+def _bf_pic_probe(u):
+    try:
+        req = _bf_urq.Request(u, headers={"User-Agent": _BF_PIC_UA})
+        with _bf_urq.urlopen(req, timeout=2.5, context=_BF_PIC_CTX) as r:
+            ct = (r.headers.get("content-type") or "").lower()
+            r.read(64)
+            return ct.startswith("image/")
+    except Exception:
+        return False
+
+
+def _bf_pic_hosts(urls):
+    todo = {}
+    for u in urls:
+        h = _bf_pic_host(u)
+        if h and h not in _BF_PIC_MEMO:
+            todo.setdefault(h, u)
+    if not todo:
+        return
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=min(6, len(todo))) as ex:
+            for h, ok in ex.map(lambda kv: (kv[0], _bf_pic_probe(kv[1])), todo.items()):
+                _BF_PIC_MEMO[h] = ok
+    except Exception:
+        for h in todo:
+            _BF_PIC_MEMO.setdefault(h, False)
+
+
+def _bf_pic_one(u):
+    s = _bf_pic_clean(u)
+    if not s.startswith("http"):
+        return s
+    h = _bf_pic_host(s)
+    if not h or _BF_PIC_MEMO.get(h, True):
+        return s
+    return _BF_PIC_BASE + s
+
+
+def _bf_pic_fix(res):
+    if not isinstance(res, dict):
+        return res
+    items = res.get("list")
+    if not isinstance(items, list) or not items:
+        return res
+    urls = []
+    for it in items:
+        if isinstance(it, dict):
+            p = it.get("vod_pic")
+            if isinstance(p, str) and p.startswith("http") and "dpdns.org" not in p:
+                urls.append(_bf_pic_clean(p))
+    if urls:
+        _bf_pic_hosts(urls)
+    for it in items:
+        if isinstance(it, dict) and isinstance(it.get("vod_pic"), str):
+            it["vod_pic"] = _bf_pic_one(it["vod_pic"])
+    return res
+
+
+def _bf_pic_wrap(cls):
+    for name in ("homeContent", "categoryContent", "searchContent", "detailContent"):
+        fn = getattr(cls, name, None)
+        if not callable(fn) or getattr(fn, "_bf_pic", False):
+            continue
+
+        def make(f):
+            def wrapper(self, *a, **kw):
+                return _bf_pic_fix(f(self, *a, **kw))
+
+            wrapper._bf_pic = True
+            return wrapper
+
+        setattr(cls, name, make(fn))
+    return cls
+
+
+_bf_pic_wrap(Spider)
