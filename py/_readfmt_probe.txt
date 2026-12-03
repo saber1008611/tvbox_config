@@ -1,5 +1,0 @@
-AAA
-(blank next)
-  two-spaces-indent
-	tab-indent
-end
