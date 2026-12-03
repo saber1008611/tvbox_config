@@ -1,6 +1,6 @@
 {
   "notice": "🦋 蝴蝶影视 · 自建线路（脚本已镜像到本仓库 py/，不再依赖原作者的 sub.lytvs.top）。只保留实测能出列表的站点。",
-  "spider": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/py/spider.jar",
+  "spider": "https://github.allproxy.dpdns.org/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/py/spider.jar",
   "sites": [
     {
       "key": "毒舌影视",
