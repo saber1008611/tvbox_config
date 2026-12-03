@@ -734,6 +734,7 @@ class Spider(BaseSpider):
             return {"parse": 1, "url": eff_host + vod_id, "header": headers}
         return {"parse": 0, "url": abs_url(url, eff_host), "header": headers}
 
+
 # --- bf relay fallback ---
 _BF_PROBE_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -850,9 +851,12 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_get', '_fetch_text'):
-    _bf_wrap(_bf_name)
+for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+    if hasattr(Spider, _bf_name):
+        _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
+
+
 
 # --- bf pic relay ---
 import base64 as _bf_b64
@@ -935,6 +939,7 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
+
 
 
 # --- bf brand strip ---
@@ -1023,6 +1028,7 @@ def _bf_brand_wrap(cls):
 
 _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
+
 
 
 # --- bf media relay ---

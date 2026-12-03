@@ -856,6 +856,47 @@ class Spider(BaseSpider):
             return [404, "text/plain", b"bad image magic"]
         return [200, mime, dec]
 
+
+
+
+# --- bf net shim (engine did not provide self.net) ---
+class _BfNet(object):
+    def req(self, url, opts=None):
+        import urllib.request as _u
+        opts = opts or {}
+        headers = opts.get('headers') or {}
+        try:
+            timeout = float(opts.get('timeout') or 15000) / 1000.0
+        except Exception:
+            timeout = 15.0
+        if timeout <= 0:
+            timeout = 15.0
+        try:
+            req = _u.Request(url, headers={str(k): str(v) for k, v in headers.items()})
+            with _u.urlopen(req, timeout=timeout) as r:
+                return {'code': r.getcode(), 'content': r.read(), 'headers': dict(r.headers), 'error': ''}
+        except Exception as exc:
+            code = getattr(exc, 'code', -1)
+            try:
+                code = int(code)
+            except Exception:
+                code = -1
+            return {'code': code, 'content': b'', 'headers': {}, 'error': str(exc)}
+
+
+_bf_orig_init = Spider.init
+
+
+def _bf_init(self, options=None):
+    _bf_orig_init(self, options)
+    if not getattr(self, 'net', None):
+        self.net = _BfNet()
+
+
+Spider.init = _bf_init
+# --- end bf net shim ---
+
+
 # --- bf relay fallback ---
 _BF_PROBE_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -972,47 +1013,12 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch',):
-    _bf_wrap(_bf_name)
+for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+    if hasattr(Spider, _bf_name):
+        _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
 
 
-# --- bf net shim (engine did not provide self.net) ---
-class _BfNet(object):
-    def req(self, url, opts=None):
-        import urllib.request as _u
-        opts = opts or {}
-        headers = opts.get('headers') or {}
-        try:
-            timeout = float(opts.get('timeout') or 15000) / 1000.0
-        except Exception:
-            timeout = 15.0
-        if timeout <= 0:
-            timeout = 15.0
-        try:
-            req = _u.Request(url, headers={str(k): str(v) for k, v in headers.items()})
-            with _u.urlopen(req, timeout=timeout) as r:
-                return {'code': r.getcode(), 'content': r.read(), 'headers': dict(r.headers), 'error': ''}
-        except Exception as exc:
-            code = getattr(exc, 'code', -1)
-            try:
-                code = int(code)
-            except Exception:
-                code = -1
-            return {'code': code, 'content': b'', 'headers': {}, 'error': str(exc)}
-
-
-_bf_orig_init = Spider.init
-
-
-def _bf_init(self, options=None):
-    _bf_orig_init(self, options)
-    if not getattr(self, 'net', None):
-        self.net = _BfNet()
-
-
-Spider.init = _bf_init
-# --- end bf net shim ---
 
 # --- bf pic relay ---
 import base64 as _bf_b64
@@ -1095,6 +1101,7 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
+
 
 
 # --- bf brand strip ---
@@ -1183,6 +1190,7 @@ def _bf_brand_wrap(cls):
 
 _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
+
 
 
 # --- bf media relay ---
