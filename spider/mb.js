@@ -185,23 +185,13 @@ export default class MBSpider extends Spider {
       const ph = unwrap(await this.fetchPage(B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html'));
       const um = ph.match(/var player_aaaa=\{[\s\S]*?"url"\s*:\s*"([0-9a-f]{32})"/);
       if (um) {
-        const r1 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + um[1],
-          { headers: { 'User-Agent': UA, Referer: B + '/' }, buffer: 1 });
-        const p1 = toText(r1.content);
-        const mm = p1.match(/api\.php\?mpd=([0-9a-f]{32})/);
-        console.log('[mb.js] play iframe=' + (r1.code) + ' len=' + p1.length + ' mpd=' + (mm ? mm[1] : 'none'));
-        if (mm) {
-          const r2 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1],
-            { headers: { 'User-Agent': UA, Referer: 'https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + um[1] }, buffer: 1 });
-          const t2 = toText(r2.content);
-          console.log('[mb.js] play mpd=' + r2.code + ' len=' + t2.length + ' m3u8=' + t2.slice(0, 7));
-          if (r2.code === 200 && t2.startsWith('#EXTM3U')) playUrl = 'https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1];
-        }
+        // mpd 令牌一次性，预取即废；只存 md5，playerContent 播放时现取
+        playUrl = 'mbmd5:' + um[1];
       } else {
-        console.log('[mb.js] play no player_aaaa md5, len=' + ph.length);
+        console.log('[mb.js] detail no md5, len=' + ph.length);
       }
     } catch (e) {
-      console.log('[mb.js] play ERR ' + (e && e.message));
+      console.log('[mb.js] detail ERR ' + (e && e.message));
     }
     out.push({
       vod_id: id,
@@ -216,11 +206,33 @@ export default class MBSpider extends Spider {
 
   async playerContent(flag, id, vipFlags) {
     const u = String(id || '');
-    if (/\.m3u8(\?|$)/i.test(u) || /api\.php\?mpd=/i.test(u)) {
-      // chisha.pplom.cn 拒 okhttp UA，给浏览器 UA
-      return { parse: 0, url: u, header: { 'User-Agent': UA, Referer: B + '/' }, format: 'application/x-mpegURL' };
+    const HDR = { 'User-Agent': UA, Referer: B + '/' };
+    // 详情预存 md5：播放瞬间现场换新鲜 mpd（令牌一次性，预取即废）
+    if (u.startsWith('mbmd5:')) {
+      const md5v = u.slice(6);
+      try {
+        const r1 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + md5v, { headers: HDR, buffer: 1 });
+        const p1 = toText(r1.content);
+        const mm = p1.match(/api\.php\?mpd=([0-9a-f]{32})/);
+        console.log('[mb.js] play iframe=' + r1.code + ' mpd=' + (mm ? mm[1] : 'none'));
+        if (mm) {
+          const r2 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1],
+            { headers: { 'User-Agent': UA, Referer: 'https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + md5v }, buffer: 1 });
+          const t2 = toText(r2.content);
+          console.log('[mb.js] play mpd=' + r2.code + ' len=' + t2.length + ' head=' + t2.slice(0, 7));
+          if (r2.code === 200 && t2.startsWith('#EXTM3U')) {
+            return { parse: 0, url: 'https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1], header: HDR, format: 'application/x-mpegURL' };
+          }
+        }
+      } catch (e) {
+        console.log('[mb.js] play ERR ' + (e && e.message));
+      }
+      return { parse: 0, url: '', header: HDR, format: 'application/x-mpegURL' };
     }
-    return { parse: 1, url: u, header: { 'User-Agent': UA, Referer: B + '/' } };
+    if (/\.m3u8(\?|$)/i.test(u) || /api\.php\?mpd=/i.test(u)) {
+      return { parse: 0, url: u, header: HDR, format: 'application/x-mpegURL' };
+    }
+    return { parse: 1, url: u, header: HDR };
   }
 
   isVideoFormat(url) {
