@@ -434,11 +434,12 @@
       "quickSearch": 1,
       "filterable": 0,
       "categories": [
-        "AI成人短剧",
-        "AI成人漫剧",
-        "AI换脸",
-        "AI魔改",
-        "专题",
+        "首页",
+        "黄果原创",
+        "AI短剧",
+        "AI漫剧",
+        "全部上新",
+        "更多热播",
         "排行榜"
       ]
     },
@@ -449,7 +450,28 @@
       "api": "https://tvboxsaber.dpdns.org/bf/xqy/",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0
+      "filterable": 0,
+      "categories": [
+        "🎬 全部视频",
+        "📸 女主播",
+        "🎭 AI换脸",
+        "🇯🇵 日韩视频",
+        "🇨🇳 国产视频",
+        "🔥 国产精品",
+        "💬 中文字幕",
+        "🔞 强奸乱伦",
+        "✨ 无码专区",
+        "🌍 欧美性爱",
+        "💋 熟女人妻",
+        "👭 女同性恋",
+        "🎨 卡通动漫",
+        "🌸 少女萝莉",
+        "👗 制服丝袜",
+        "🎞 三级伦理",
+        "🍒 巨乳美乳",
+        "🏆 精品综合",
+        "🥽 VR视角"
+      ]
     },
     {
       "key": "bf_hd",
@@ -458,7 +480,25 @@
       "api": "https://tvboxsaber.dpdns.org/bf/hd/",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0
+      "filterable": 0,
+      "categories": [
+        "中文字幕",
+        "无字幕",
+        "国产",
+        "欧美",
+        "动漫",
+        "中字有码",
+        "骑兵有码",
+        "中字无码",
+        "步兵无码",
+        "国产精品",
+        "国产传媒",
+        "欧美中字",
+        "糖心Vlog",
+        "中字里番",
+        "3D动漫",
+        "AI短剧"
+      ]
     },
     {
       "key": "bf_bh",
@@ -467,7 +507,21 @@
       "api": "https://tvboxsaber.dpdns.org/bf/bh/",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0
+      "filterable": 0,
+      "categories": [
+        "最新更新",
+        "热门推荐",
+        "骑兵破解",
+        "国产视频",
+        "自拍",
+        "日本无码",
+        "黑丝",
+        "制服",
+        "巨乳",
+        "AI短剧",
+        "母狗",
+        "反差"
+      ]
     }
   ],
   "parses": [
