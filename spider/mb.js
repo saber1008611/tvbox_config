@@ -16,7 +16,7 @@ const B = 'https://edge-us1.8k.delivery';
 const MB_ENC_KEY = 'OzoTeoS7D>6Y^@z39JmD';
 
 function b64url(s) {
-  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  s = String(s).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
   while (s.length % 4) s += '=';
   return s;
 }
@@ -110,6 +110,7 @@ export default class MBSpider extends Spider {
       try {
         const r = await this.net.req(url, { headers: { 'User-Agent': UA, Referer: referer || B + '/' }, buffer: 1 });
         const t = toText(r.content);
+        console.log('[mb.js] code=' + r.code + ' len=' + t.length + ' head=' + t.slice(0, 120).replace(/\s+/g, ' '));
         if (t.length > 2000 && /var str|vod|<html/i.test(t)) return t;
         last = t;
       } catch (e) {}
