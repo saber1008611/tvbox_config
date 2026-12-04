@@ -50,6 +50,7 @@ export default class NCSpider extends Spider {
       const url = BASE + '/Html/' + tid + '/' + (page > 1 ? 'index_' + page + '.html' : '');
       const r = await this.net.req(url, { headers: { 'User-Agent': UA }, buffer: 1 });
       const html = String(r.content || '');
+      console.log('[nc.js] code=' + r.code + ' len=' + html.length + ' head=' + html.slice(0, 150).replace(/\s+/g, ' '));
       // 卡片：a[href=play-<id>-0-1.html] ... 900 字符窗口（盖住分类页卡片 img+title）
       const re = /<a[^>]*?href="\/Html\/player\/play-(\d+)-0-1\.html"[^>]*>([\s\S]{0,900}?)<\/a>/g;
       let m;
@@ -60,7 +61,7 @@ export default class NCSpider extends Spider {
         const c = pickCard(m[0]);
         if (c && c.vod_name) { seen[id] = 1; list.push(c); }
       }
-    } catch (e) {}
+    } catch (e) { console.log('[nc.js] categoryContent ERR ' + (e && e.message || e)); }
     return { list, page, pagecount: 9999 };
   }
 
