@@ -193,8 +193,8 @@ export default class MBSpider extends Spider {
           // bkplayer 链：mpd 令牌一次性，预取即废；只存 md5，playerContent 播放时现取
           playUrl = 'mbmd5:' + rawUrl;
         } else if (/^https?:\/\//.test(rawUrl)) {
-          // mgtv 等直链
-          playUrl = rawUrl;
+          // mgtv 等直链 —— chisha.pplom.cn 拒手机 IP，一律经 worker 透传代理
+          playUrl = WORKER + '/mbprox?u=' + b64urlEncode2(rawUrl);
         } else {
           playUrl = ''; // 空壳，无播放数据
         }
@@ -236,7 +236,7 @@ export default class MBSpider extends Spider {
           const t2 = toText(r2.content);
           console.log('[mb.js] play mpd=' + r2.code + ' len=' + t2.length + ' head=' + t2.slice(0, 7));
           if (r2.code === 200 && t2.startsWith('#EXTM3U')) {
-            return { parse: 0, url: 'https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1], header: HDR, format: 'application/x-mpegURL' };
+            return { parse: 0, url: WORKER + '/mbprox?u=' + b64urlEncode2('https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1]), header: { 'User-Agent': UA }, format: 'application/x-mpegURL' };
           }
         }
       } catch (e) {
