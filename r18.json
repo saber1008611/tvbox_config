@@ -562,7 +562,7 @@
       "key": "bf_mb",
       "name": "🔞 秒播",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f0617072/spider/mb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@b270519f/spider/mb.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
