@@ -1,6 +1,5 @@
 {
-  "spider": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/fl/999.jar",
-  "lives": [],
+    "lives": [],
   "sites": [
     {
       "key": "r18_00",
