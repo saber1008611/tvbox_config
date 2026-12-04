@@ -178,13 +178,31 @@ export default class MBSpider extends Spider {
       const dm = dh.match(/src="(https?:\/\/[^"]+?\.txt)"/);
       if (dm) pic = WORKER + '/mbpic?u=' + b64urlEncode2(abs(B, dm[1]));
     } catch (e) {}
-    // 播放直连：播放页也是壳，解开后 player_data 里有 chisha.pplom.cn/m3u8/<uuid>/index.m3u8
+    // 播放链：播放页壳解开后 player_aaaa.url=<md5> → iframe chisha.ouuoou.cn/play1a5w1/index.php?url=<md5>
+    // → 页内 api.php?mpd=<md5b> 返回签名 m3u8（移动云 eos 直链，24h 有效）
     let playUrl = '';
     try {
       const ph = unwrap(await this.fetchPage(B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html'));
-      const pm = ph.match(/"url"\s*:\s*"(https?:[^"]+?\.m3u8)"/);
-      if (pm) playUrl = pm[1].replace(/\\\//g, '/');
-    } catch (e) {}
+      const um = ph.match(/var player_aaaa=\{[\s\S]*?"url"\s*:\s*"([0-9a-f]{32})"/);
+      if (um) {
+        const r1 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + um[1],
+          { headers: { 'User-Agent': UA, Referer: B + '/' }, buffer: 1 });
+        const p1 = toText(r1.content);
+        const mm = p1.match(/api\.php\?mpd=([0-9a-f]{32})/);
+        console.log('[mb.js] play iframe=' + (r1.code) + ' len=' + p1.length + ' mpd=' + (mm ? mm[1] : 'none'));
+        if (mm) {
+          const r2 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1],
+            { headers: { 'User-Agent': UA, Referer: 'https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + um[1] }, buffer: 1 });
+          const t2 = toText(r2.content);
+          console.log('[mb.js] play mpd=' + r2.code + ' len=' + t2.length + ' m3u8=' + t2.slice(0, 7));
+          if (r2.code === 200 && t2.startsWith('#EXTM3U')) playUrl = 'https://chisha.ouuoou.cn/play1a5w1/api.php?mpd=' + mm[1];
+        }
+      } else {
+        console.log('[mb.js] play no player_aaaa md5, len=' + ph.length);
+      }
+    } catch (e) {
+      console.log('[mb.js] play ERR ' + (e && e.message));
+    }
     out.push({
       vod_id: id,
       vod_name: title || ('秒播 ' + id),
@@ -198,7 +216,7 @@ export default class MBSpider extends Spider {
 
   async playerContent(flag, id, vipFlags) {
     const u = String(id || '');
-    if (/\.m3u8(\?|$)/i.test(u)) {
+    if (/\.m3u8(\?|$)/i.test(u) || /api\.php\?mpd=/i.test(u)) {
       // chisha.pplom.cn 拒 okhttp UA，给浏览器 UA
       return { parse: 0, url: u, header: { 'User-Agent': UA, Referer: B + '/' }, format: 'application/x-mpegURL' };
     }
