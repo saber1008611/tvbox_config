@@ -91,13 +91,15 @@ export default class NCSpider extends Spider {
       const name = ((html.match(/<h1 class="videotle"[^>]*>([^<]+)</) || [])[1] || ('嫩草 ' + id)).trim();
       const pic = absImg((html.match(/img_url\s*=\s*getPicUrl\('([^']+)'\)/) || [])[1]);
       const m3u8orMp4 = (html.match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+      // 播放域改写：d.9xxav.com 手机/PC 均超时，改 np 播放域 m3u8
+      const playUrl = m3u8orMp4 ? m3u8orMp4.replace('https://d.9xxav.com/', 'https://npbymfyyrcgf.com/') + '.m3u8' : '';
       out.push({
         vod_id: id,
         vod_name: name,
         vod_pic: pic,
         vod_content: '',
         vod_play_from: '嫩草',
-        vod_play_url: '播放$' + (m3u8orMp4 || 'play-' + id),
+        vod_play_url: '播放$' + (playUrl || 'play-' + id),
       });
     } catch (e) {
       out.push({ vod_id: id, vod_name: '嫩草 ' + id, vod_pic: '', vod_play_from: '嫩草', vod_play_url: '播放$err' });
@@ -119,7 +121,10 @@ export default class NCSpider extends Spider {
     try {
       const r = await this.net.req(BASE + '/Html/player/play-' + id + '-0-1.html',
         { headers: { 'User-Agent': UA }, buffer: 1 });
-      url = (toText(r.content).match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+      const html = toText(r.content);
+      // 页面 JS：d.9xxav.com/<path>.mp4 → 播放域 npbymfyyrcgf.com/<path>.mp4.m3u8（d.9xxav 直连封大陆）
+      const raw = (html.match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+      if (raw) url = raw.replace('https://d.9xxav.com/', 'https://npbymfyyrcgf.com/') + '.m3u8';
     } catch (e) {}
     if (!url) return { parse: 0, url: '', msg: '嫩草：未取到播放地址' };
     return {
