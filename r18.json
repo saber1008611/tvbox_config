@@ -535,7 +535,7 @@
       "key": "bf_nc",
       "name": "🔞 嫩草",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/spider/nc.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fca050b6/spider/nc.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
@@ -562,7 +562,7 @@
       "key": "bf_mb",
       "name": "🔞 秒播",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/spider/mb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fca050b6/spider/mb.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
@@ -571,7 +571,7 @@
       "key": "bf_uu",
       "name": "🔞 uu视频",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/spider/uu.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fca050b6/spider/uu.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
