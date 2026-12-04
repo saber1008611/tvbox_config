@@ -522,6 +522,51 @@
         "母狗",
         "反差"
       ]
+    },
+    {
+      "key": "bf_e18",
+      "name": "🔞 18J",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/e18/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "bf_nc",
+      "name": "🔞 嫩草",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/nc/",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "bf_ll",
+      "name": "🔞 爱了爱了",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/ll/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "bf_mq",
+      "name": "🔞 秘圈",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/mq/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "bf_mb",
+      "name": "🔞 秒播",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/mb/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ],
   "parses": [
