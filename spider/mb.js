@@ -251,10 +251,11 @@ export default class MBSpider extends Spider {
   }
 
   isVideoFormat(url) {
-    // 嗅探过滤：只要媒体流请求（m3u8/mp4），过滤掉图片/统计
+    // 嗅探过滤：只要媒体流请求；排除图片/字体/统计/广告
     const u = String(url || '');
-    if (/\.txt(\?|$)/i.test(u)) return false;
-    return /\.(m3u8|mp4)(\?|$)/i.test(u) || /m3u8|\/video\/|\.ts(\?|$)/i.test(u);
+    if (/\.(txt|png|jpe?g|gif|webp|svg|ico|css|js|html?)(\?|$)/i.test(u)) return false;
+    if (/byteimg|alicdn|s90i\.faiusr|unipus|zastatic|bcebos|ouuoou\.cn\/dpz|hm\.baidu|cnzz|umeng/i.test(u)) return false;
+    return /\.(m3u8|mp4|flv)(\?|$)/i.test(u) || /m3u8|\/video\/|\.ts(\?|$)/i.test(u);
   }
 
   manualVideoCheck() { return true; }
