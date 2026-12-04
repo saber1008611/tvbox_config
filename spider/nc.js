@@ -30,7 +30,7 @@ function pickCard(block) {
   return { vod_id: id, vod_name: name.trim(), vod_pic: pic, vod_remarks: '' };
 }
 
-export default class extends Spider {
+export default class NCSpider extends Spider {
   init(ext) {}
 
   homeContent(filter) {

@@ -52,7 +52,7 @@ function xorDec(data, key) {
   }
 }
 
-export default class extends Spider {
+export default class UUSpider extends Spider {
   init(ext) {
     this.tok = '';
     this.tokAt = 0;

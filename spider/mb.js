@@ -79,7 +79,7 @@ const CATES = [
   ['28', '国产大片'], ['31', '欧美劲爆'], ['34', '三级伦理'], ['35', '探花约炮'], ['69', 'AI短剧'],
 ];
 
-export default class extends Spider {
+export default class MBSpider extends Spider {
   init(ext) {}
 
   homeContent(filter) {
