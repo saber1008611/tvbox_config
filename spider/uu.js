@@ -103,6 +103,7 @@ export default class UUSpider extends Spider {
   homeVideoContent() { return { list: [] }; }
 
   async categoryContent(tid, pg, filter, extend) {
+    console.log('[uu.js] categoryContent tid=' + tid + ' pg=' + pg);
     const page = Math.max(1, parseInt(pg || '1', 10) || 1);
     let list = [];
     try {
@@ -114,7 +115,7 @@ export default class UUSpider extends Spider {
         vod_pic: '', // thumb 是 .enc 加密图，图床域未知，留空
         vod_remarks: '',
       }));
-    } catch (e) {}
+    } catch (e) { console.log('[uu.js] categoryContent ERR ' + (e && e.message || e)); }
     return { list, page, pagecount: 9999 };
   }
 
