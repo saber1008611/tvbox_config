@@ -441,6 +441,33 @@
         "专题",
         "排行榜"
       ]
+    },
+    {
+      "key": "bf_xqy",
+      "name": "🔞 兴趣院",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/xqy/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_hd",
+      "name": "🔞 花都影视",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/hd/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_bh",
+      "name": "🔞 笔盒",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/bh/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     }
   ],
   "parses": [
