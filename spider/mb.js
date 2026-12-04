@@ -14,6 +14,7 @@ import { Spider, md5X } from 'catvod';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const B = 'https://edge-us1.8k.delivery';
 const MB_ENC_KEY = 'OzoTeoS7D>6Y^@z39JmD';
+const WORKER = 'https://tvboxsaber.dpdns.org';
 
 function b64url(s) {
   s = String(s).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
@@ -136,7 +137,7 @@ export default class MBSpider extends Spider {
         list.push({
           vod_id: id,
           vod_name: htmlUnescape(name),
-          vod_pic: pic ? 'encmb:' + abs(base, pic) : '',
+          vod_pic: pic ? WORKER + '/mbpic?u=' + b64urlEncode(abs(base, pic)) : '',
           vod_remarks: '',
         });
       }
@@ -167,7 +168,7 @@ export default class MBSpider extends Spider {
       const tm = dh.match(/<title>([^<]+?)(?:详情介绍|<\/title>)/);
       if (tm) title = htmlUnescape(tm[1]);
       const dm = dh.match(/src="(https?:\/\/[^"]+?\.txt)"/);
-      if (dm) pic = 'encmb:' + abs(B, dm[1]);
+      if (dm) pic = WORKER + '/mbpic?u=' + b64urlEncode(abs(B, dm[1]));
     } catch (e) {}
     // 播放直连：播放页也是壳，解开后 player_data 里有 chisha.pplom.cn/m3u8/<uuid>/index.m3u8
     let playUrl = '';
