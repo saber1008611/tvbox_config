@@ -456,6 +456,13 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
+    },
+    {
+      "name": "黄果短剧(自动寻活)",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@a1a6805e2ee635cec5144ec20c639b635495274a/huangguo_auto.js",
+      "key": "huangguo_auto",
+      "ext": ""
     }
   ],
   "parses": [
