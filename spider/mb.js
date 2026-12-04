@@ -9,6 +9,7 @@
 //   壳页 var str='<双 base64>' → 双层 base64 → 真实页面
 //   卡片 a[href=/index.php/vod/detail/id/<id>.html] + img[src=<chisha>.txt] + <p>名</p>
 //   封面 .txt = base64(XOR(raw, MB_ENC_KEY='OzoTeoS7D>6Y^@z39JmD'))
+import Spider from 'catvod';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const B = 'https://edge-us1.8k.delivery';
@@ -78,7 +79,7 @@ const CATES = [
   ['28', '国产大片'], ['31', '欧美劲爆'], ['34', '三级伦理'], ['35', '探花约炮'], ['69', 'AI短剧'],
 ];
 
-export default class Spider {
+export default class extends Spider {
   init(ext) {}
 
   homeContent(filter) {

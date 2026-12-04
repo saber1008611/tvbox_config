@@ -11,6 +11,8 @@
 //   playerContent 用 header:{Referer, User-Agent} 设备直连，绕开 worker 中转。
 // 封面 thumb=.enc 加密图（图床域未知）→ 留空。
 
+import Spider from 'catvod';
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const B = 'https://qda.70ytw2w.com:51777';
 const REF = 'https://t8k.t8ka4ax.com:51111/';
@@ -50,7 +52,7 @@ function xorDec(data, key) {
   }
 }
 
-export default class Spider {
+export default class extends Spider {
   init(ext) {
     this.tok = '';
     this.tokAt = 0;

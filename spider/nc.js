@@ -2,6 +2,7 @@
 // 逻辑全部实测：列表 /Html/<id>/ 14 卡片；封面在 <script> getPicUrl("/...mp4.webp")；
 // 封面域实测仅 https://niuniuxbvdfwd.com 存活；播放 https://d.9xxav.com/<path>.mp4 裸直链。
 // 不做搜索（站点无可用搜索接口）。
+import Spider from 'catvod';
 
 const UA = 'okhttp/3.15';
 const BASE = 'https://198.2.225.121:30100';
@@ -29,7 +30,7 @@ function pickCard(block) {
   return { vod_id: id, vod_name: name.trim(), vod_pic: pic, vod_remarks: '' };
 }
 
-export default class Spider {
+export default class extends Spider {
   init(ext) {}
 
   homeContent(filter) {
