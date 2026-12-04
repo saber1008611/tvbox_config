@@ -153,7 +153,11 @@ export default class MBSpider extends Spider {
       const url = (tid === '1' && page === 1)
         ? B + '/'
         : B + '/index.php/vod/type/id/' + tid + (page > 1 ? '/page/' + page + '.html' : '.html');
-      list = this.parseCards(unwrap(await this.fetchPage(url)), B);
+      const raw = await this.fetchPage(url);
+      const unw = unwrap(raw);
+      console.log('[mb.js] cat raw=' + raw.length + ' unw=' + unw.length + ' head=' + unw.slice(0, 80).replace(/\s+/g, ' '));
+      list = this.parseCards(unw, B);
+      console.log('[mb.js] cards=' + list.length);
     } catch (e) {}
     return { list, page, pagecount: 9999 };
   }
