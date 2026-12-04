@@ -1,0 +1,121 @@
+// 嫩草 QuickJS 爬虫（FongMi 影視TV type 3, api: "./spider/nc.js"）
+// 逻辑全部实测：列表 /Html/<id>/ 14 卡片；封面在 <script> getPicUrl("/...mp4.webp")；
+// 封面域实测仅 https://niuniuxbvdfwd.com 存活；播放 https://d.9xxav.com/<path>.mp4 裸直链。
+// 不做搜索（站点无可用搜索接口）。
+
+const UA = 'okhttp/3.15';
+const BASE = 'https://198.2.225.121:30100';
+const PIC = 'https://niuniuxbvdfwd.com';
+
+const CATES = [
+  ['2', '国产精品'], ['94', '中文字幕'], ['1', '女优'], ['91', '网红'],
+  ['90', '少妇'], ['87', '美腿'], ['62', '欧美'], ['109', '三级'],
+  ['114', '情欲'], ['113', '重口'], ['64', '漫画'], ['101', '动漫'],
+];
+
+function absImg(p) {
+  const s = String(p || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  return PIC + (s.charAt(0) === '/' ? '' : '/') + s;
+}
+
+function pickCard(block) {
+  const id = (block.match(/play-(\d+)-0-1\.html/) || [])[1] || '';
+  if (!id) return null;
+  const name = (block.match(/class="mytle"[^>]*>([^<]+)</) || [])[1] ||
+               (block.match(/<a[^>]*title="([^"]+)"/) || [])[1] || '';
+  const pic = absImg((block.match(/getPicUrl\("([^"]+)"\)/) || [])[1]);
+  return { vod_id: id, vod_name: name.trim(), vod_pic: pic, vod_remarks: '' };
+}
+
+export default class Spider {
+  init(ext) {}
+
+  homeContent(filter) {
+    return JSON.stringify({
+      class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
+    });
+  }
+
+  homeVideoContent() {
+    return JSON.stringify({ list: [] });
+  }
+
+  async categoryContent(tid, pg, filter, extend) {
+    const page = Math.max(1, parseInt(pg || '1', 10) || 1);
+    let list = [];
+    try {
+      const url = BASE + '/Html/' + tid + '/' + (page > 1 ? 'index_' + page + '.html' : '');
+      const r = await this.net.req(url, { headers: { 'User-Agent': UA }, buffer: 1 });
+      const html = String(r.content || '');
+      // 卡片：a[href=play-<id>-0-1.html] ... 900 字符窗口（盖住分类页卡片 img+title）
+      const re = /<a[^>]*?href="\/Html\/player\/play-(\d+)-0-1\.html"[^>]*>([\s\S]{0,900}?)<\/a>/g;
+      let m;
+      const seen = {};
+      while ((m = re.exec(html)) !== null) {
+        const id = m[1];
+        if (seen[id]) continue;
+        const c = pickCard(m[0]);
+        if (c && c.vod_name) { seen[id] = 1; list.push(c); }
+      }
+    } catch (e) {}
+    return JSON.stringify({ list, page, pagecount: 9999 });
+  }
+
+  async detailContent(ids) {
+    const id = String((ids && ids[0]) || '');
+    const out = [];
+    try {
+      const url = BASE + '/Html/player/play-' + id + '-0-1.html';
+      const r = await this.net.req(url, { headers: { 'User-Agent': UA }, buffer: 1 });
+      const html = String(r.content || '');
+      const name = ((html.match(/<h1 class="videotle"[^>]*>([^<]+)</) || [])[1] || ('嫩草 ' + id)).trim();
+      const pic = absImg((html.match(/img_url\s*=\s*getPicUrl\('([^']+)'\)/) || [])[1]);
+      const m3u8orMp4 = (html.match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+      out.push({
+        vod_id: id,
+        vod_name: name,
+        vod_pic: pic,
+        vod_content: '',
+        vod_play_from: '嫩草',
+        vod_play_url: '播放$' + (m3u8orMp4 || 'play-' + id),
+      });
+    } catch (e) {
+      out.push({ vod_id: id, vod_name: '嫩草 ' + id, vod_pic: '', vod_play_from: '嫩草', vod_play_url: '播放$err' });
+    }
+    return JSON.stringify({ list: out });
+  }
+
+  async playerContent(flag, id, vipFlags) {
+    // id 即播放页 id；detail 已给出直链，但 TVBox 点击选集后走这里换真地址。
+    if (/^https?:\/\//i.test(id)) {
+      return JSON.stringify({
+        parse: 0,
+        url: id,
+        header: { 'User-Agent': UA },
+        format: /\.(mp4)$/i.test(id) ? 'video/mp4' : 'application/x-mpegURL',
+      });
+    }
+    let url = '';
+    try {
+      const r = await this.net.req(BASE + '/Html/player/play-' + id + '-0-1.html',
+        { headers: { 'User-Agent': UA }, buffer: 1 });
+      url = (String(r.content || '').match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+    } catch (e) {}
+    if (!url) return JSON.stringify({ parse: 0, url: '', msg: '嫩草：未取到播放地址' });
+    return JSON.stringify({
+      parse: 0,
+      url,
+      header: { 'User-Agent': UA },
+      format: /\.mp4$/i.test(url) ? 'video/mp4' : 'application/x-mpegURL',
+    });
+  }
+
+  async searchContent(key, quick) {
+    return JSON.stringify({ list: [] });
+  }
+
+  isVideoFormat(url) { return /\.(mp4|m3u8)(\?|$)/i.test(String(url)); }
+  manualVideoCheck() { return false; }
+}
