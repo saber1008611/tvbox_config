@@ -535,8 +535,9 @@
     {
       "key": "bf_nc",
       "name": "🔞 嫩草",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/nc/",
+      "type": 3,
+      "api": "csp_XPath",
+      "ext": "https://tvboxsaber.dpdns.org/ext/nc.json",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1

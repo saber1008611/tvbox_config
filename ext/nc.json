@@ -1,0 +1,83 @@
+{
+  "homeUrl": "https://198.2.225.121:30100",
+  "cateManual": [
+    [
+      "2",
+      "国产精品"
+    ],
+    [
+      "94",
+      "中文字幕"
+    ],
+    [
+      "1",
+      "女优"
+    ],
+    [
+      "91",
+      "网红"
+    ],
+    [
+      "90",
+      "少妇"
+    ],
+    [
+      "87",
+      "美腿"
+    ],
+    [
+      "62",
+      "欧美"
+    ],
+    [
+      "109",
+      "三级"
+    ],
+    [
+      "114",
+      "情欲"
+    ],
+    [
+      "113",
+      "重口"
+    ],
+    [
+      "64",
+      "漫画"
+    ],
+    [
+      "101",
+      "动漫"
+    ]
+  ],
+  "cateUrl": "https://198.2.225.121:30100/Html/{cateId}/",
+  "cateVodNode": "//a[contains(@href,'/Html/player/play-')]",
+  "cateVodName": "//span[@class='mytle']/text()",
+  "cateVodId": "/@href",
+  "cateVodIdR": "play-(\\d+)-0-1\\.html",
+  "cateVodImg": "https://niuniuxbvdfwd.com",
+  "cateVodImgR": "getPicUrl\\(\"(.*?)\"\\)",
+  "cateVodMark": "",
+  "dtUrl": "https://198.2.225.121:30100/Html/player/play-{vid}-0-1.html",
+  "dtNode": "//body",
+  "dtName": "//h1[@class='videotle']/text()",
+  "dtImg": "https://niuniuxbvdfwd.com",
+  "dtImgR": "img_url = getPicUrl\\('(.*?)'\\)",
+  "dtCate": "",
+  "dtArea": "",
+  "dtYear": "",
+  "dtActor": "",
+  "dtDirector": "",
+  "dtDesc": "",
+  "dtMark": "",
+  "dtFromNode": "//body",
+  "dtFromName": "嫩草",
+  "dtUrlNode": "//body",
+  "dtUrlId": "https://d\\.9xxav\\.com/[^\"'\\s]*?\\.mp4",
+  "dtUrlIdR": "https://d\\.9xxav\\.com/[^\"'\\s]*?\\.mp4",
+  "dtUrlName": "播放",
+  "playUrl": "",
+  "playUa": "okhttp/3.15",
+  "searchUrl": "",
+  "ua": "okhttp/3.15"
+}
