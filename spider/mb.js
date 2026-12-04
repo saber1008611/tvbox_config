@@ -22,6 +22,10 @@ function b64url(s) {
   return s;
 }
 
+function b64urlEncode2(s) {
+  return btoa(String(s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
 function b64dec(s) {
   // atob 出 latin1 字符串；把 UTF-8 字节还原成真实文本（同 uu.js xorDec 手法）
   const bin = atob(b64url(s));
@@ -137,7 +141,7 @@ export default class MBSpider extends Spider {
         list.push({
           vod_id: id,
           vod_name: htmlUnescape(name),
-          vod_pic: pic ? WORKER + '/mbpic?u=' + b64urlEncode(abs(base, pic)) : '',
+          vod_pic: pic ? WORKER + '/mbpic?u=' + b64urlEncode2(abs(base, pic)) : '',
           vod_remarks: '',
         });
       }
@@ -172,7 +176,7 @@ export default class MBSpider extends Spider {
       const tm = dh.match(/<title>([^<]+?)(?:详情介绍|<\/title>)/);
       if (tm) title = htmlUnescape(tm[1]);
       const dm = dh.match(/src="(https?:\/\/[^"]+?\.txt)"/);
-      if (dm) pic = WORKER + '/mbpic?u=' + b64urlEncode(abs(B, dm[1]));
+      if (dm) pic = WORKER + '/mbpic?u=' + b64urlEncode2(abs(B, dm[1]));
     } catch (e) {}
     // 播放直连：播放页也是壳，解开后 player_data 里有 chisha.pplom.cn/m3u8/<uuid>/index.m3u8
     let playUrl = '';
