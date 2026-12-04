@@ -34,13 +34,13 @@ export default class NCSpider extends Spider {
   init(ext) {}
 
   homeContent(filter) {
-    return JSON.stringify({
+    return {
       class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
     });
   }
 
   homeVideoContent() {
-    return JSON.stringify({ list: [] });
+    return { list: [] });
   }
 
   async categoryContent(tid, pg, filter, extend) {
@@ -61,7 +61,7 @@ export default class NCSpider extends Spider {
         if (c && c.vod_name) { seen[id] = 1; list.push(c); }
       }
     } catch (e) {}
-    return JSON.stringify({ list, page, pagecount: 9999 });
+    return { list, page, pagecount: 9999 });
   }
 
   async detailContent(ids) {
@@ -85,13 +85,13 @@ export default class NCSpider extends Spider {
     } catch (e) {
       out.push({ vod_id: id, vod_name: '嫩草 ' + id, vod_pic: '', vod_play_from: '嫩草', vod_play_url: '播放$err' });
     }
-    return JSON.stringify({ list: out });
+    return { list: out });
   }
 
   async playerContent(flag, id, vipFlags) {
     // id 即播放页 id；detail 已给出直链，但 TVBox 点击选集后走这里换真地址。
     if (/^https?:\/\//i.test(id)) {
-      return JSON.stringify({
+      return {
         parse: 0,
         url: id,
         header: { 'User-Agent': UA },
@@ -104,8 +104,8 @@ export default class NCSpider extends Spider {
         { headers: { 'User-Agent': UA }, buffer: 1 });
       url = (String(r.content || '').match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
     } catch (e) {}
-    if (!url) return JSON.stringify({ parse: 0, url: '', msg: '嫩草：未取到播放地址' });
-    return JSON.stringify({
+    if (!url) return { parse: 0, url: '', msg: '嫩草：未取到播放地址' });
+    return {
       parse: 0,
       url,
       header: { 'User-Agent': UA },
@@ -114,7 +114,7 @@ export default class NCSpider extends Spider {
   }
 
   async searchContent(key, quick) {
-    return JSON.stringify({ list: [] });
+    return { list: [] });
   }
 
   isVideoFormat(url) { return /\.(mp4|m3u8)(\?|$)/i.test(String(url)); }

@@ -83,12 +83,12 @@ export default class MBSpider extends Spider {
   init(ext) {}
 
   homeContent(filter) {
-    return JSON.stringify({
+    return {
       class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
     });
   }
 
-  homeVideoContent() { return JSON.stringify({ list: [] }); }
+  homeVideoContent() { return { list: [] }); }
 
   async fetchPage(url, referer) {
     // 站点有间歇 WAF（随机回 318 字节 alert 壳 / var str=' '），重试 2 次
@@ -140,7 +140,7 @@ export default class MBSpider extends Spider {
         : B + '/index.php/vod/type/id/' + tid + (page > 1 ? '/page/' + page + '.html' : '.html');
       list = this.parseCards(unwrap(await this.fetchPage(url)), B);
     } catch (e) {}
-    return JSON.stringify({ list, page, pagecount: 9999 });
+    return { list, page, pagecount: 9999 });
   }
 
   async detailContent(ids) {
@@ -165,12 +165,12 @@ export default class MBSpider extends Spider {
       vod_play_from: '嗅探',
       vod_play_url: '第1集$' + B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html',
     });
-    return JSON.stringify({ list: out });
+    return { list: out });
   }
 
   async playerContent(flag, id, vipFlags) {
     // id = 播放页 URL。parse:1 → App WebView 打开并嗅探影音请求
-    return JSON.stringify({
+    return {
       parse: 1,
       url: String(id || ''),
       header: { 'User-Agent': UA, Referer: B + '/' },
@@ -186,5 +186,5 @@ export default class MBSpider extends Spider {
 
   manualVideoCheck() { return true; }
 
-  async searchContent(key, quick) { return JSON.stringify({ list: [] }); }
+  async searchContent(key, quick) { return { list: [] }); }
 }
