@@ -9,7 +9,7 @@
 //   壳页 var str='<双 base64>' → 双层 base64 → 真实页面
 //   卡片 a[href=/index.php/vod/detail/id/<id>.html] + img[src=<chisha>.txt] + <p>名</p>
 //   封面 .txt = base64(XOR(raw, MB_ENC_KEY='OzoTeoS7D>6Y^@z39JmD'))
-import { Spider } from 'catvod';
+import { Spider, md5X } from 'catvod';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const B = 'https://edge-us1.8k.delivery';
