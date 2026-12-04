@@ -95,9 +95,9 @@ export default class UUSpider extends Spider {
   }
 
   homeContent(filter) {
-    return {
-      class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
-    };
+    const out = { class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })) };
+    console.log('[uu.js] homeContent ->', JSON.stringify(out).slice(0, 100));
+    return out;
   }
 
   homeVideoContent() { return { list: [] }; }
