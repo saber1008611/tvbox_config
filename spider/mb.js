@@ -79,6 +79,19 @@ const CATES = [
   ['28', '国产大片'], ['31', '欧美劲爆'], ['34', '三级伦理'], ['35', '探花约炮'], ['69', 'AI短剧'],
 ];
 
+function toText(content) {
+  if (typeof content === 'string') return content;
+  try {
+    let arr = content;
+    if (typeof arr === 'string') arr = arr.split(',').map(Number);
+    if (arr instanceof ArrayBuffer) arr = new Uint8Array(arr);
+    if (Array.isArray(arr) || ArrayBuffer.isView(arr)) {
+      const u8 = arr instanceof Uint8Array ? arr : new Uint8Array(arr);
+      return new TextDecoder('utf-8').decode(u8);
+    }
+    return String(arr);
+  } catch (e) { return String(content); }
+}
 export default class MBSpider extends Spider {
   init(ext) {}
 
@@ -96,7 +109,7 @@ export default class MBSpider extends Spider {
     for (let i = 0; i < 3; i++) {
       try {
         const r = await this.net.req(url, { headers: { 'User-Agent': UA, Referer: referer || B + '/' }, buffer: 1 });
-        const t = String(r.content || '');
+        const t = toText(r.content);
         if (t.length > 2000 && /var str|vod|<html/i.test(t)) return t;
         last = t;
       } catch (e) {}

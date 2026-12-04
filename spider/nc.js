@@ -21,6 +21,22 @@ function absImg(p) {
   return PIC + (s.charAt(0) === '/' ? '' : '/') + s;
 }
 
+// buffer:1 时 content 是字节数组（"60,33,68..."）→ 手动 UTF-8 解码
+function toText(content) {
+  if (typeof content === 'string') return content;
+  try {
+    let arr = content;
+    if (typeof arr === 'string') arr = arr.split(',').map(Number);
+    if (arr instanceof ArrayBuffer) arr = new Uint8Array(arr);
+    if (Array.isArray(arr) || ArrayBuffer.isView(arr)) {
+      const u8 = arr instanceof Uint8Array ? arr : new Uint8Array(arr);
+      const dec = new TextDecoder('utf-8');
+      return dec.decode(u8);
+    }
+    return String(arr);
+  } catch (e) { return String(content); }
+}
+
 function pickCard(block) {
   const id = (block.match(/play-(\d+)-0-1\.html/) || [])[1] || '';
   if (!id) return null;
@@ -49,7 +65,7 @@ export default class NCSpider extends Spider {
     try {
       const url = BASE + '/Html/' + tid + '/' + (page > 1 ? 'index_' + page + '.html' : '');
       const r = await this.net.req(url, { headers: { 'User-Agent': UA }, buffer: 1 });
-      const html = String(r.content || '');
+      const html = toText(r.content);
       console.log('[nc.js] code=' + r.code + ' len=' + html.length + ' head=' + html.slice(0, 150).replace(/\s+/g, ' '));
       // 卡片：a[href=play-<id>-0-1.html] ... 900 字符窗口（盖住分类页卡片 img+title）
       const re = /<a[^>]*?href="\/Html\/player\/play-(\d+)-0-1\.html"[^>]*>([\s\S]{0,900}?)<\/a>/g;
@@ -71,7 +87,7 @@ export default class NCSpider extends Spider {
     try {
       const url = BASE + '/Html/player/play-' + id + '-0-1.html';
       const r = await this.net.req(url, { headers: { 'User-Agent': UA }, buffer: 1 });
-      const html = String(r.content || '');
+      const html = toText(r.content);
       const name = ((html.match(/<h1 class="videotle"[^>]*>([^<]+)</) || [])[1] || ('嫩草 ' + id)).trim();
       const pic = absImg((html.match(/img_url\s*=\s*getPicUrl\('([^']+)'\)/) || [])[1]);
       const m3u8orMp4 = (html.match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
@@ -103,7 +119,7 @@ export default class NCSpider extends Spider {
     try {
       const r = await this.net.req(BASE + '/Html/player/play-' + id + '-0-1.html',
         { headers: { 'User-Agent': UA }, buffer: 1 });
-      url = (String(r.content || '').match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
+      url = (toText(r.content).match(/https:\/\/d\.9xxav\.com\/[^"'\s]*?\.(?:mp4|m3u8)/) || [])[0] || '';
     } catch (e) {}
     if (!url) return { parse: 0, url: '', msg: '嫩草：未取到播放地址' };
     return {
