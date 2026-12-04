@@ -183,12 +183,23 @@ export default class MBSpider extends Spider {
     let playUrl = '';
     try {
       const ph = unwrap(await this.fetchPage(B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html'));
-      const um = ph.match(/var player_aaaa=\{[\s\S]*?"url"\s*:\s*"([0-9a-f]{32})"/);
-      if (um) {
-        // mpd 令牌一次性，预取即废；只存 md5，playerContent 播放时现取
-        playUrl = 'mbmd5:' + um[1];
+      const am = ph.match(/var player_aaaa=\{[\s\S]*?\}<\/script>/);
+      if (am) {
+        const pa = am[0];
+        const urlm = pa.match(/"url"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+        const rawUrl = urlm ? urlm[1].replace(/\\\//g, '/') : '';
+        console.log('[mb.js] detail url=' + rawUrl.slice(0, 90));
+        if (/^[0-9a-f]{32}$/.test(rawUrl)) {
+          // bkplayer 链：mpd 令牌一次性，预取即废；只存 md5，playerContent 播放时现取
+          playUrl = 'mbmd5:' + rawUrl;
+        } else if (/^https?:\/\//.test(rawUrl)) {
+          // mgtv 等直链
+          playUrl = rawUrl;
+        } else {
+          playUrl = ''; // 空壳，无播放数据
+        }
       } else {
-        console.log('[mb.js] detail no md5, len=' + ph.length);
+        console.log('[mb.js] detail no player_aaaa, len=' + ph.length + ' head=' + ph.slice(0, 120).replace(/\s+/g, ' '));
       }
     } catch (e) {
       console.log('[mb.js] detail ERR ' + (e && e.message));
@@ -210,6 +221,10 @@ export default class MBSpider extends Spider {
     // 详情预存 md5：播放瞬间现场换新鲜 mpd（令牌一次性，预取即废）
     if (u.startsWith('mbmd5:')) {
       const md5v = u.slice(6);
+      if (!md5v) {
+        console.log('[mb.js] no play data, fallback sniff');
+        return { parse: 1, url: u, header: HDR };
+      }
       try {
         const r1 = await this.net.req('https://chisha.ouuoou.cn/play1a5w1/index.php?url=' + md5v, { headers: HDR, buffer: 1 });
         const p1 = toText(r1.content);
