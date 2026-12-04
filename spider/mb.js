@@ -169,26 +169,31 @@ export default class MBSpider extends Spider {
       const dm = dh.match(/src="(https?:\/\/[^"]+?\.txt)"/);
       if (dm) pic = 'encmb:' + abs(B, dm[1]);
     } catch (e) {}
-    // 播放交给 WebView 嗅探：给播放页 URL，parse:1 让 App 开 WebView，
-    // click 空串（站点自身 JS 完成壳跳转），嗅探到 m3u8/mp4 请求即播。
+    // 播放直连：播放页也是壳，解开后 player_data 里有 chisha.pplom.cn/m3u8/<uuid>/index.m3u8
+    let playUrl = '';
+    try {
+      const ph = unwrap(await this.fetchPage(B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html'));
+      const pm = ph.match(/"url"\s*:\s*"(https?:[^"]+?\.m3u8)"/);
+      if (pm) playUrl = pm[1].replace(/\\\//g, '/');
+    } catch (e) {}
     out.push({
       vod_id: id,
       vod_name: title || ('秒播 ' + id),
       vod_pic: pic,
       vod_content: '',
-      vod_play_from: '嗅探',
-      vod_play_url: '第1集$' + B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html',
+      vod_play_from: playUrl ? '秒播' : '嗅探',
+      vod_play_url: '第1集$' + (playUrl || B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html'),
     });
     return { list: out };
   }
 
   async playerContent(flag, id, vipFlags) {
-    // id = 播放页 URL。parse:1 → App WebView 打开并嗅探影音请求
-    return {
-      parse: 1,
-      url: String(id || ''),
-      header: { 'User-Agent': UA, Referer: B + '/' },
-    };
+    const u = String(id || '');
+    if (/\.m3u8(\?|$)/i.test(u)) {
+      // chisha.pplom.cn 拒 okhttp UA，给浏览器 UA
+      return { parse: 0, url: u, header: { 'User-Agent': UA, Referer: B + '/' }, format: 'application/x-mpegURL' };
+    }
+    return { parse: 1, url: u, header: { 'User-Agent': UA, Referer: B + '/' } };
   }
 
   isVideoFormat(url) {
