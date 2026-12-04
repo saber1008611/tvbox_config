@@ -97,10 +97,10 @@ export default class UUSpider extends Spider {
   homeContent(filter) {
     return {
       class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
-    });
+    };
   }
 
-  homeVideoContent() { return { list: [] }); }
+  homeVideoContent() { return { list: [] }; }
 
   async categoryContent(tid, pg, filter, extend) {
     const page = Math.max(1, parseInt(pg || '1', 10) || 1);
@@ -115,7 +115,7 @@ export default class UUSpider extends Spider {
         vod_remarks: '',
       }));
     } catch (e) {}
-    return { list, page, pagecount: 9999 });
+    return { list, page, pagecount: 9999 };
   }
 
   async detailContent(ids) {
@@ -135,7 +135,7 @@ export default class UUSpider extends Spider {
     } catch (e) {
       out.push({ vod_id: id, vod_name: 'uu视频 ' + id, vod_pic: '', vod_play_from: 'uu视频', vod_play_url: '720p$' + id });
     }
-    return { list: out });
+    return { list: out };
   }
 
   async playerContent(flag, id, vipFlags) {
@@ -146,7 +146,7 @@ export default class UUSpider extends Spider {
         { headers: { 'User-Agent': UA, Referer: REF, Authorization: 'Bearer ' + tok } });
       const p = this.unwrap(j);
       const mu = String(p.masterUrl || p.playUrl || (p.data && p.data.masterUrl) || '');
-      if (!mu) return { parse: 0, url: '', msg: 'uu视频：play/url 无 masterUrl' });
+      if (!mu) return { parse: 0, url: '', msg: 'uu视频：play/url 无 masterUrl' };
       const url = /^https?:\/\//i.test(mu) ? mu : B + mu;
       // master/variant/key 强制 Referer（实测无 → 403 Forbidden），ts 分段不强制
       return {
@@ -154,13 +154,13 @@ export default class UUSpider extends Spider {
         url,
         header: { 'User-Agent': UA, Referer: REF },
         format: 'application/x-mpegURL',
-      });
+      };
     } catch (e) {
-      return { parse: 0, url: '', msg: 'uu视频播放失败: ' + String(e && e.message || e).slice(0, 80) });
+      return { parse: 0, url: '', msg: 'uu视频播放失败: ' + String(e && e.message || e).slice(0, 80) };
     }
   }
 
-  async searchContent(key, quick) { return { list: [] }); }
+  async searchContent(key, quick) { return { list: [] }; }
   isVideoFormat(url) { return /\.(m3u8|mp4)(\?|$)/i.test(String(url)); }
   manualVideoCheck() { return false; }
 }

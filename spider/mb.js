@@ -85,10 +85,10 @@ export default class MBSpider extends Spider {
   homeContent(filter) {
     return {
       class: CATES.map(([id, name]) => ({ type_id: id, type_name: name })),
-    });
+    };
   }
 
-  homeVideoContent() { return { list: [] }); }
+  homeVideoContent() { return { list: [] }; }
 
   async fetchPage(url, referer) {
     // 站点有间歇 WAF（随机回 318 字节 alert 壳 / var str=' '），重试 2 次
@@ -140,7 +140,7 @@ export default class MBSpider extends Spider {
         : B + '/index.php/vod/type/id/' + tid + (page > 1 ? '/page/' + page + '.html' : '.html');
       list = this.parseCards(unwrap(await this.fetchPage(url)), B);
     } catch (e) {}
-    return { list, page, pagecount: 9999 });
+    return { list, page, pagecount: 9999 };
   }
 
   async detailContent(ids) {
@@ -165,7 +165,7 @@ export default class MBSpider extends Spider {
       vod_play_from: '嗅探',
       vod_play_url: '第1集$' + B + '/index.php/vod/play/id/' + id + '/sid/1/nid/1.html',
     });
-    return { list: out });
+    return { list: out };
   }
 
   async playerContent(flag, id, vipFlags) {
@@ -174,7 +174,7 @@ export default class MBSpider extends Spider {
       parse: 1,
       url: String(id || ''),
       header: { 'User-Agent': UA, Referer: B + '/' },
-    });
+    };
   }
 
   isVideoFormat(url) {
@@ -186,5 +186,5 @@ export default class MBSpider extends Spider {
 
   manualVideoCheck() { return true; }
 
-  async searchContent(key, quick) { return { list: [] }); }
+  async searchContent(key, quick) { return { list: [] }; }
 }
