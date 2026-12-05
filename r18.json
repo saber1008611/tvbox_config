@@ -100,15 +100,6 @@
       "filterable": 1
     },
     {
-      "key": "bf_mb",
-      "name": "🔞 秒播",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/mb/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "bf_b5x",
       "name": "🔞 5x5x影院",
       "type": 1,
@@ -547,6 +538,15 @@
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@92fd155/spider/nc.js",
       "searchable": 0,
       "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "bf_mb",
+      "name": "🔞 秒播",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/mb/",
+      "searchable": 1,
+      "quickSearch": 1,
       "filterable": 1
     }
   ],
