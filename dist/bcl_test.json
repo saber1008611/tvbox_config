@@ -52,8 +52,8 @@
     {
       "key": "bf_uu",
       "name": "🔞 uu视频（js源）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/uu.js",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/uu/",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
