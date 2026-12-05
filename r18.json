@@ -514,33 +514,6 @@
       "filterable": 0
     },
     {
-      "key": "bf_hd",
-      "name": "🔞 花都影视",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/hd/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "categories": [
-        "中文字幕",
-        "无字幕",
-        "国产",
-        "欧美",
-        "动漫",
-        "中字有码",
-        "骑兵有码",
-        "中字无码",
-        "步兵无码",
-        "国产精品",
-        "国产传媒",
-        "欧美中字",
-        "糖心Vlog",
-        "中字里番",
-        "3D动漫",
-        "AI短剧"
-      ]
-    },
-    {
       "key": "bf_mq",
       "name": "🔞 秘圈",
       "type": 1,
