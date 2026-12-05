@@ -544,7 +544,7 @@
       "key": "bf_nc",
       "name": "🔞 嫩草（FongMi专用）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@99f873f/spider/nc.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@92fd155/spider/nc.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
