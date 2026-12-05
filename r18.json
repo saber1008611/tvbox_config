@@ -548,24 +548,6 @@
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1
-    },
-    {
-      "key": "bf_uu_fongmi",
-      "name": "🔞 uu视频（FongMi专用）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/uu.js",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "bf_mb_fongmi",
-      "name": "🔞 秒播（FongMi专用）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@56619d84/spider/mb.js",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1
     }
   ],
   "parses": [
