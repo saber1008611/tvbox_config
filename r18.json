@@ -52,33 +52,6 @@
       ]
     },
     {
-      "key": "bf_nc",
-      "name": "🔞 嫩草（js源）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/nc.js",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "bf_uu",
-      "name": "🔞 uu视频（js源）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/uu.js",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "bf_mb",
-      "name": "🔞 秒播（js源）（测试）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@56619d84/spider/mb.js",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
       "key": "adapter_missav",
       "name": "🔞 MissAV",
       "type": 1,
@@ -203,7 +176,7 @@
     },
     {
       "key": "r18_00",
-      "name": "豆豆资源（测试）",
+      "name": "豆豆资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://doudouzy.com/api.php/provide/vod/",
       "searchable": 1,
@@ -241,7 +214,7 @@
     },
     {
       "key": "r18_01",
-      "name": "乐播资源（测试）",
+      "name": "乐播资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://lbapi9.com/api.php/provide/vod/",
       "searchable": 1,
@@ -269,7 +242,7 @@
     },
     {
       "key": "r18_02",
-      "name": "奶子资源（测试）",
+      "name": "奶子资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://apidanaizi.com/api.php/provide/vod/",
       "searchable": 1,
@@ -312,7 +285,7 @@
     },
     {
       "key": "r18_04",
-      "name": "爱坤资源（测试）",
+      "name": "爱坤资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://jkunzyapi.com/api.php/provide/vod",
       "searchable": 1,
@@ -340,7 +313,7 @@
     },
     {
       "key": "r18_05",
-      "name": "番号资源（测试）",
+      "name": "番号资源",
       "type": 0,
       "api": "https://tvboxsaber.dpdns.org/http://fhapi9.com/api.php/provide/vod/at/xml",
       "searchable": 1,
@@ -367,7 +340,7 @@
     },
     {
       "key": "r18_06",
-      "name": "成人站（测试）",
+      "name": "成人站",
       "type": 0,
       "api": "https://tvboxsaber.dpdns.org/http://dadiapi.com/api.php",
       "searchable": 1,
@@ -399,7 +372,7 @@
     },
     {
       "key": "r18_07",
-      "name": "滴滴资源（测试）",
+      "name": "滴滴资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://api.ddapi.cc/api.php/provide/vod/",
       "searchable": 1,
@@ -437,7 +410,7 @@
     },
     {
       "key": "r18_08",
-      "name": "黑料API（测试）",
+      "name": "黑料API",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://api.heiapi.cc/api.php/provide/vod",
       "searchable": 1,
@@ -507,7 +480,7 @@
     },
     {
       "key": "r18_09",
-      "name": "火速资源（测试）",
+      "name": "火速资源",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/https://api.huosuapi.cc/api.php/provide/vod",
       "searchable": 1,
@@ -524,7 +497,7 @@
     },
     {
       "key": "bf_avxq",
-      "name": "🔞 AV星球（测试）",
+      "name": "🔞 AV星球",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/bf/avxq/",
       "searchable": 1,
@@ -533,7 +506,7 @@
     },
     {
       "key": "bf_ixxx",
-      "name": "🔞 Ixxx（测试）",
+      "name": "🔞 Ixxx",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/bf/ixxx/",
       "searchable": 1,
@@ -542,7 +515,7 @@
     },
     {
       "key": "bf_hd",
-      "name": "🔞 花都影视（测试）",
+      "name": "🔞 花都影视",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/bf/hd/",
       "searchable": 1,
@@ -569,11 +542,38 @@
     },
     {
       "key": "bf_mq",
-      "name": "🔞 秘圈（测试）",
+      "name": "🔞 秘圈",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/bf/mq/",
       "searchable": 1,
       "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "bf_nc",
+      "name": "🔞 嫩草",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/nc.js",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "bf_uu",
+      "name": "🔞 uu视频",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/uu.js",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "bf_mb",
+      "name": "🔞 秒播",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@56619d84/spider/mb.js",
+      "searchable": 0,
+      "quickSearch": 0,
       "filterable": 1
     }
   ],
