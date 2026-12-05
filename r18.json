@@ -551,7 +551,7 @@
     },
     {
       "key": "bf_nc",
-      "name": "🔞 嫩草",
+      "name": "🔞 嫩草（js源）",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/nc.js",
       "searchable": 0,
@@ -560,7 +560,7 @@
     },
     {
       "key": "bf_uu",
-      "name": "🔞 uu视频",
+      "name": "🔞 uu视频（js源）",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c046cede/spider/uu.js",
       "searchable": 0,
@@ -569,7 +569,7 @@
     },
     {
       "key": "bf_mb",
-      "name": "🔞 秒播",
+      "name": "🔞 秒播（js源）",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@56619d84/spider/mb.js",
       "searchable": 0,
