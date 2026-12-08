@@ -11,14 +11,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -114,7 +114,7 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---

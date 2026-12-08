@@ -1,5 +1,5 @@
 {
-    "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/jar/xiaosa-spider-eed94600.jar;md5;eed94600331e52c853b7d62f621967c8",
+    "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/jar/xiaosa-spider-eed94600.zip;md5;eed94600331e52c853b7d62f621967c8",
     "logo": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/assets/logo.webp",
     "parses": [
         {

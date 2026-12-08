@@ -38,8 +38,10 @@ except Exception:
                 raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
 
     class _BfRequests(object):
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+        UA = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
 
         def _open(self, url, headers=None, timeout=10, data=None):
             hdrs = {"User-Agent": self.UA}
@@ -71,7 +73,7 @@ except Exception:
                     code = int(code)
                 except Exception:
                     code = -1
-                err = _BfResp(code, b'', url, {})
+                err = _BfResp(code, b"", url, {})
                 err.error = str(exc)
                 return err
 
@@ -120,11 +122,109 @@ SECTION_DEFAULT_ROUTE = {
     "sec_scenes": "categories/679/storyline",
 }
 
-KW_3D = ["3d", "sfm", "blender", "overwatch", "resident-evil", "final-fantasy", "dead-or-alive", "nier", "zelda", "fortnite", "league-of-legends", "warcraft", "sims"]
-KW_ANIME = ["hentai", "anime", "manga", "dragon-ball", "naruto", "one-piece", "bleach", "demon-slayer", "one-punch-man", "pokemon", "dxd", "sao", "azur-lane", "kill-la-kill"]
-KW_CHAR = ["tifa", "android-18", "nami", "ahri", "hinata", "yorha", "sakura", "d.va", "lara", "ada-wong", "jill", "tsunade", "zero-two", "nezuko", "wonder-woman", "harley", "bulma", "asuna", "aerith", "samus", "yennefer", "ciri", "bowsette", "raven", "mercy", "shinobu", "sombra", "atago", "corrin"]
-KW_PHYSIQUE = ["petite", "tits", "ass", "legs", "cock", "pussy", "bbw", "thick", "skinny", "fat", "brunette", "blonde", "redhead", "shaved", "hairy", "big-", "small-", "tall", "muscular"]
-KW_ROLEPLAY = ["uniform", "student", "maid", "nurse", "teacher", "secretary", "stewardess", "police", "bunny", "housewife", "stepmom", "milf", "nun", "model", "babysitter", "doctor", "slave", "costume"]
+KW_3D = [
+    "3d",
+    "sfm",
+    "blender",
+    "overwatch",
+    "resident-evil",
+    "final-fantasy",
+    "dead-or-alive",
+    "nier",
+    "zelda",
+    "fortnite",
+    "league-of-legends",
+    "warcraft",
+    "sims",
+]
+KW_ANIME = [
+    "hentai",
+    "anime",
+    "manga",
+    "dragon-ball",
+    "naruto",
+    "one-piece",
+    "bleach",
+    "demon-slayer",
+    "one-punch-man",
+    "pokemon",
+    "dxd",
+    "sao",
+    "azur-lane",
+    "kill-la-kill",
+]
+KW_CHAR = [
+    "tifa",
+    "android-18",
+    "nami",
+    "ahri",
+    "hinata",
+    "yorha",
+    "sakura",
+    "d.va",
+    "lara",
+    "ada-wong",
+    "jill",
+    "tsunade",
+    "zero-two",
+    "nezuko",
+    "wonder-woman",
+    "harley",
+    "bulma",
+    "asuna",
+    "aerith",
+    "samus",
+    "yennefer",
+    "ciri",
+    "bowsette",
+    "raven",
+    "mercy",
+    "shinobu",
+    "sombra",
+    "atago",
+    "corrin",
+]
+KW_PHYSIQUE = [
+    "petite",
+    "tits",
+    "ass",
+    "legs",
+    "cock",
+    "pussy",
+    "bbw",
+    "thick",
+    "skinny",
+    "fat",
+    "brunette",
+    "blonde",
+    "redhead",
+    "shaved",
+    "hairy",
+    "big-",
+    "small-",
+    "tall",
+    "muscular",
+]
+KW_ROLEPLAY = [
+    "uniform",
+    "student",
+    "maid",
+    "nurse",
+    "teacher",
+    "secretary",
+    "stewardess",
+    "police",
+    "bunny",
+    "housewife",
+    "stepmom",
+    "milf",
+    "nun",
+    "model",
+    "babysitter",
+    "doctor",
+    "slave",
+    "costume",
+]
 
 ALL_CATS = [
     ("3D性感", "categories/217/3d"),
@@ -893,7 +993,9 @@ A_TEXT_RE = re.compile(r"<a[^>]*>([\s\S]*?)</a>")
 DATA_SRC_RE = re.compile(r"data-src=[\"']([^\"']+)[\"']")
 DATA_ORIGINAL_RE = re.compile(r"data-original=[\"']([^\"']+)[\"']")
 SRC_RE = re.compile(r"src=[\"']([^\"']+)[\"']")
-DURATION_RE = re.compile(r"(?:class=[\"'][^\"']*(?:duration|time|length)[^\"']*[\"'][^>]*>|>)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*<")
+DURATION_RE = re.compile(
+    r"(?:class=[\"'][^\"']*(?:duration|time|length)[^\"']*[\"'][^>]*>|>)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*<"
+)
 TAG_RE = re.compile(r"<[^>]+>")
 H1_RE = re.compile(r"<h1[^>]*>([\s\S]*?)</h1>", re.I)
 VIDEO_POSTER_RE = re.compile(r"<video[^>]+poster=[\"']([^\"']+)[\"']")
@@ -1092,7 +1194,9 @@ class Spider(BaseSpider):
                         unquoted = unquote(decoded)
                     except Exception:
                         pass
-                if "[" in unquoted and ("cartoonporno" in unquoted.lower() or "动漫卡通" in unquoted):
+                if "[" in unquoted and (
+                    "cartoonporno" in unquoted.lower() or "动漫卡通" in unquoted
+                ):
                     try:
                         site_list = json.loads(unquoted)
                     except Exception:
@@ -1112,7 +1216,7 @@ class Spider(BaseSpider):
                                     return alive
             card_idx = text.lower().find("cartoonporno")
             if card_idx != -1:
-                snippet = text[max(0, card_idx - 100):card_idx + 500]
+                snippet = text[max(0, card_idx - 100) : card_idx + 500]
                 for hm in NAV_HREF_RE.finditer(snippet):
                     cand = extract_origin(hm.group(1))
                     if cand and "x99dh" not in cand:
@@ -1157,7 +1261,13 @@ class Spider(BaseSpider):
         absolute = self._abs_url(raw_pic, host)
         if not absolute:
             return ""
-        return absolute + "@Referer=" + quote(host + "/", safe="") + "&User-Agent=" + quote(UA, safe="")
+        return (
+            absolute
+            + "@Referer="
+            + quote(host + "/", safe="")
+            + "&User-Agent="
+            + quote(UA, safe="")
+        )
 
     def _fetch(self, path, retry=True):
         if self.custom_host:
@@ -1216,7 +1326,7 @@ class Spider(BaseSpider):
                 href = first_match(block, A_HREF_RE)
                 if href and "/v/" in href:
                     absolute = self._abs_url(href, host)
-                    detail_path = absolute[len(host):] if absolute.startswith(host) else absolute
+                    detail_path = absolute[len(host) :] if absolute.startswith(host) else absolute
             img_tag = first_match(block, IMG_TAG_RE) or block
             vid = data_i or first_match(img_tag, DATA_VID_RE) or first_match(detail_path, V_PATH_RE)
             if not vid or not detail_path or vid in seen:
@@ -1258,7 +1368,7 @@ class Spider(BaseSpider):
         h1 = H1_RE.search(str(html or ""))
         if not h1:
             return []
-        seg = str(html)[h1.start():h1.start() + 7000]
+        seg = str(html)[h1.start() : h1.start() + 7000]
         genres = []
         seen = set()
         for m in GENRE_RE.finditer(seg):
@@ -1309,16 +1419,26 @@ class Spider(BaseSpider):
         return options
 
     def homeContent(self, filter):
-        classes = [{"type_id": sid, "type_name": sname} for sid, sname, _fname, _all in SECTION_DEFS]
+        classes = [
+            {"type_id": sid, "type_name": sname} for sid, sname, _fname, _all in SECTION_DEFS
+        ]
         result = {"class": classes}
         if filter:
             filters = {}
             for sid, _sname, filter_name, all_label in SECTION_DEFS:
                 filters[sid] = [
-                    {"key": "s", "name": "排序", "init": "",
-                     "value": [{"n": "最受欢迎", "v": ""}, {"n": "最新发布", "v": "n"}]},
-                    {"key": "cat", "name": filter_name, "init": "",
-                     "value": self._section_options(sid, all_label)},
+                    {
+                        "key": "s",
+                        "name": "排序",
+                        "init": "",
+                        "value": [{"n": "最受欢迎", "v": ""}, {"n": "最新发布", "v": "n"}],
+                    },
+                    {
+                        "key": "cat",
+                        "name": filter_name,
+                        "init": "",
+                        "value": self._section_options(sid, all_label),
+                    },
                 ]
             result["filters"] = filters
         return result
@@ -1330,10 +1450,14 @@ class Spider(BaseSpider):
 
     def _page_form(self, vods, page):
         if vods:
-            return {"list": vods, "page": page, "pagecount": page + 1,
-                    "limit": PAGE_SIZE, "total": (page + 1) * PAGE_SIZE}
-        return {"list": [], "page": page, "pagecount": page,
-                "limit": PAGE_SIZE, "total": 0}
+            return {
+                "list": vods,
+                "page": page,
+                "pagecount": page + 1,
+                "limit": PAGE_SIZE,
+                "total": (page + 1) * PAGE_SIZE,
+            }
+        return {"list": [], "page": page, "pagecount": page, "limit": PAGE_SIZE, "total": 0}
 
     def categoryContent(self, tid, pg, filter, extend):
         try:
@@ -1416,7 +1540,9 @@ class Spider(BaseSpider):
 
         episode_strs = []
         first_name = title.replace("$", "_").replace("#", "_")
-        episode_strs.append(first_name + "$" + json.dumps({"path": detail_path}, ensure_ascii=False))
+        episode_strs.append(
+            first_name + "$" + json.dumps({"path": detail_path}, ensure_ascii=False)
+        )
         rel_titles = []
         related = self._parse_cards(text, host)
         for card in related:
@@ -1425,7 +1551,9 @@ class Spider(BaseSpider):
             if len(episode_strs) >= 20:
                 break
             ep_name = card["title"].replace("$", "_").replace("#", "_")
-            episode_strs.append(ep_name + "$" + json.dumps({"path": card["path"]}, ensure_ascii=False))
+            episode_strs.append(
+                ep_name + "$" + json.dumps({"path": card["path"]}, ensure_ascii=False)
+            )
             rel_titles.append(card["title"])
 
         fallback = [
@@ -1474,15 +1602,34 @@ class Spider(BaseSpider):
                 if stream:
                     final_url = stream
                     try:
-                        r = requests.get(stream, headers={"User-Agent": UA, "Referer": eff_host + "/", "Range": "bytes=0-0"}, timeout=8)
-                        if r is not None and r.url and str(r.url) != stream and str(r.url).startswith("http"):
+                        r = requests.get(
+                            stream,
+                            headers={
+                                "User-Agent": UA,
+                                "Referer": eff_host + "/",
+                                "Range": "bytes=0-0",
+                            },
+                            timeout=8,
+                        )
+                        if (
+                            r is not None
+                            and r.url
+                            and str(r.url) != stream
+                            and str(r.url).startswith("http")
+                        ):
                             final_url = str(r.url)
                     except Exception:
                         pass
-                    return {"parse": 0, "url": final_url,
-                            "header": {"User-Agent": UA, "Referer": eff_host + "/"}}
-            return {"parse": 1, "url": self._abs_url(path, eff_host if text else host),
-                    "header": headers}
+                    return {
+                        "parse": 0,
+                        "url": final_url,
+                        "header": {"User-Agent": UA, "Referer": eff_host + "/"},
+                    }
+            return {
+                "parse": 1,
+                "url": self._abs_url(path, eff_host if text else host),
+                "header": headers,
+            }
         if isinstance(pid, str) and pid.startswith("http"):
             return {"parse": 0, "url": pid, "header": headers}
         return {"parse": 1, "url": host + "/", "header": headers}
@@ -1501,14 +1648,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -1604,11 +1751,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -1641,7 +1787,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -1694,7 +1850,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -1702,7 +1857,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -1783,16 +1938,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

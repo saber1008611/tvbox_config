@@ -12,14 +12,14 @@
 | 本地文件 | 大小 (B) | md5 |
 | --- | --- | --- |
 | `xiaosa/assets/dytt.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
-| `xiaosa/assets/huayi.txt` | 66 | `19d71e23d751477fdcffbf5a242d8250` |
+| `xiaosa/assets/huayi.txt` | 63 | `5b121f969a195c2a2d1f4f2aad9225a7` |
 | `xiaosa/assets/juzhi.txt` | 50 | `603037841ccd336551a4278bbd7cc49e` |
 | `xiaosa/assets/ky4kbgq7b273.json` | 49 | `d5774008375bdedc2dadfe7d066a6921` |
 | `xiaosa/assets/logo.webp` | 11504 | `60772f11534dd34e18835cc5c0aadd5f` |
 | `xiaosa/assets/lyjszx.txt` | 25 | `b48a34ee8f44543f7c88e8685e3be5d8` |
 | `xiaosa/assets/moli9.txt` | 26 | `ba79d9eaa53770dd9a93ed6fde45524a` |
 | `xiaosa/assets/xpg.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
-| `xiaosa/jar/xiaosa-spider-eed94600.jar` | 1777940 | `eed94600331e52c853b7d62f621967c8` |
+| `xiaosa/jar/xiaosa-spider-eed94600.zip` | 1777940 | `eed94600331e52c853b7d62f621967c8` |
 
 ## 线路探测
 

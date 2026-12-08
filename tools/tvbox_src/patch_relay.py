@@ -8,6 +8,7 @@ https://tvboxsaber.dpdns.org/ 再取一次。
 
 这样被墙的页面域名能取到，而播放地址仍然是 CDN 直连（不经中转，不卡）。
 """
+
 import io
 import os
 
@@ -28,7 +29,7 @@ TARGETS = {
     "yinghua.py": ["_fetch"],
 }
 
-TEMPLATE = '''
+TEMPLATE = """
 # --- bf relay fallback ---
 _BF_RELAY = "https://tvboxsaber.dpdns.org/"
 
@@ -82,7 +83,7 @@ def _bf_wrap(name):
 for _bf_name in {names!r}:
     _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-'''
+"""
 
 
 def main():

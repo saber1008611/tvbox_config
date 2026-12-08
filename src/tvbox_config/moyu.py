@@ -36,7 +36,8 @@ MOYU = Mirror(
         "https://qiniu.gongxueyun.com/upload/4919333/2026-11-29/report/"
         "905948676_2_1795953602223.jar"
     ),
-    jar_pattern="moyu-spider-*.jar",
+    jar_pattern="moyu-spider-*.zip",
+    jar_suffix=".zip",
     merge_sources=(engine.PROJECT_ROOT / "xiaosa" / "source" / "xiaosa-app.raw.json",),
     tool_keys=frozenset({"FishConfig", "Local", "Market", "push_agent", "Wallpaper"}),
 )

@@ -31,8 +31,10 @@ except Exception:
                 raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
 
     class _BfRequests(object):
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+        UA = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
 
         def _open(self, url, headers=None, timeout=10, data=None):
             hdrs = {"User-Agent": self.UA}
@@ -64,7 +66,7 @@ except Exception:
                     code = int(code)
                 except Exception:
                     code = -1
-                err = _BfResp(code, b'', url, {})
+                err = _BfResp(code, b"", url, {})
                 err.error = str(exc)
                 return err
 

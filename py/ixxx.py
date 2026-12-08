@@ -13,6 +13,7 @@ import zlib
 try:
     from base.spider import Spider as BaseSpider
 except Exception:
+
     class BaseSpider(object):
         def getCache(self, key):
             return None
@@ -22,6 +23,7 @@ except Exception:
 
         def delCache(self, key):
             return "fail"
+
 
 SITE_NAME = "iXXX-XnX"
 DEFAULT_HOST = "https://ixxx-xnx.click"
@@ -33,211 +35,212 @@ BAR7 = "━" * 7
 GROUP_LINE = "iXXX-XnX"
 
 CATEGORIES = [
-    ('zAdd', '全部', 'zAdd'),
-    ('tits', '乳房', 'tits'),
-    ('blowjob', '口交', 'blowjob'),
-    ('big-tits', '巨乳', 'big tits'),
-    ('big-ass', '大屁股', 'big ass'),
-    ('hardcore', '重口味', 'hardcore'),
-    ('asian', '亚洲', 'asian'),
-    ('amateur', '素人', 'amateur'),
-    ('big-dick', '大鸡巴', 'big dick'),
-    ('milf', '熟女', 'milf'),
-    ('creampie', '内射', 'creampie'),
-    ('cumshot', '射精', 'cumshot'),
-    ('model', '模特', 'model'),
-    ('babe', '美女', 'babe'),
-    ('anal', '肛交', 'anal'),
-    ('cock-riding', '骑乘', 'cock riding'),
-    ('tit-fucking', '乳交', 'tit fucking'),
-    ('doggystyle', '后入式', 'doggystyle'),
-    ('brunette', '棕发', 'brunette'),
-    ('petite', '娇小', 'petite'),
-    ('young', '年轻', 'young'),
-    ('blonde', '金发', 'blonde'),
-    ('cum-on-ass', '射臀', 'cum on ass'),
-    ('boobs', '奶子', 'boobs'),
-    ('japanese', '日本', 'japanese'),
-    ('deepthroat', '深喉', 'deepthroat'),
-    ('group-sex', '群交', 'group sex'),
-    ('cum-on-tits', '射奶', 'cum on tits'),
-    ('sexy', '性感', 'sexy'),
-    ('orgasm', '高潮', 'orgasm'),
-    ('black-cock', '黑人巨根', 'black cock'),
-    ('licking', '舔舐', 'licking'),
-    ('homemade', '自拍', 'homemade'),
-    ('rough', '粗暴', 'rough'),
-    ('cowgirl', '女牛仔', 'cowgirl'),
-    ('interracial', '跨种族', 'interracial'),
-    ('small-tits', '贫乳', 'small tits'),
-    ('facial-cumshot', '颜射', 'facial cumshot'),
-    ('cum-on-pussy', '射穴', 'cum on pussy'),
-    ('threesome', '三人行', 'threesome'),
-    ('pov', '第一视角', 'pov'),
-    ('natural-tits', '天然巨乳', 'natural tits'),
-    ('indian', '印度', 'indian'),
-    ('pussy-licking', '舔穴', 'pussy licking'),
-    ('masturbation', '自慰', 'masturbation'),
-    ('oral-sex', '口活', 'oral sex'),
-    ('latin', '拉丁', 'latin'),
-    ('shaved-pussy', '白虎', 'shaved pussy'),
-    ('pornstar', 'AV明星', 'pornstar'),
-    ('pussy-fingering', '指插', 'pussy fingering'),
-    ('reality', '真实', 'reality'),
-    ('wife', '人妻', 'wife'),
-    ('fingering', '指交', 'fingering'),
-    ('handjob', '打手枪', 'handjob'),
-    ('slut', '荡妇', 'slut'),
-    ('jerking', '打飞机', 'jerking'),
-    ('ass-licking', '舔臀', 'ass licking'),
-    ('ebony', '黑人', 'ebony'),
-    ('horny', '发情', 'horny'),
-    ('compilation', '合集', 'compilation'),
-    ('lesbian', '女同', 'lesbian'),
-    ('cum-in-mouth', '口爆', 'cum in mouth'),
-    ('fetish', '恋物', 'fetish'),
-    ('chinese', '中国', 'chinese'),
-    ('stepmom', '继母', 'stepmom'),
-    ('ass-to-mouth', '臀口', 'ass to mouth'),
-    ('couple', '情侣', 'couple'),
-    ('cute', '可爱', 'cute'),
-    ('skinny', '骨感', 'skinny'),
-    ('tied', '被绑', 'tied'),
-    ('old-and-young', '老少配', 'old and young'),
-    ('sex-toys', '性玩具', 'sex toys'),
-    ('tattoo', '纹身', 'tattoo'),
-    ('squirting', '潮吹', 'squirting'),
-    ('family-sex', '家庭性爱', 'family sex'),
-    ('girlfriend', '女友', 'girlfriend'),
-    ('hairy-pussy', '毛穴', 'hairy pussy'),
-    ('naughty', '调皮', 'naughty'),
-    ('lingerie', '内衣', 'lingerie'),
-    ('gangbang', '轮奸', 'gangbang'),
-    ('table', '桌子', 'table'),
-    ('solo', '单人', 'solo'),
-    ('public', '公共场合', 'public'),
-    ('european', '欧洲', 'european'),
-    ('reverse-cowgirl', '反向女牛仔', 'reverse cowgirl'),
-    ('swallow', '吞精', 'swallow'),
-    ('domination', '支配', 'domination'),
-    ('moaning', '呻吟', 'moaning'),
-    ('huge-cock', '巨根', 'huge cock'),
-    ('massage', '按摩', 'massage'),
-    ('dildo', '假阳具', 'dildo'),
-    ('kissing', '接吻', 'kissing'),
-    ('stockings', '丝袜', 'stockings'),
-    ('fun', '欢乐', 'fun'),
-    ('outdoors', '野外', 'outdoors'),
-    ('redhead', '红发', 'redhead'),
-    ('stepsister', '继姐妹', 'stepsister'),
-    ('toys', '玩具', 'toys'),
-    ('beautiful', '美丽', 'beautiful'),
-    ('orgy', '淫乱派对', 'orgy'),
-    ('double-penetration', '双插', 'double penetration'),
-    ('closeup', '特写', 'closeup'),
-    ('russian', '俄罗斯', 'russian'),
-    ('double-blowjob', '双口交', 'double blowjob'),
-    ('cuckold', '绿帽', 'cuckold'),
-    ('submission', '臣服', 'submission'),
-    ('high-heels', '高跟鞋', 'high heels'),
-    ('erotic', '情色', 'erotic'),
-    ('stepdad', '继父', 'stepdad'),
-    ('stripping', '脱衣舞', 'stripping'),
-    ('bdsm', 'SM调教', 'bdsm'),
-    ('casting', '试镜', 'casting'),
-    ('stepdaughter', '继女', 'stepdaughter'),
-    ('voyeur', '偷窥', 'voyeur'),
-    ('stepbrother', '继兄', 'stepbrother'),
-    ('anal-orgasm', '肛交高潮', 'anal orgasm'),
-    ('femdom', '女主', 'femdom'),
-    ('dirty-talk', '淫语', 'dirty talk'),
-    ('panties', '内裤', 'panties'),
-    ('pretty', '漂亮', 'pretty'),
-    ('american', '美国', 'american'),
-    ('sport', '运动', 'sport'),
-    ('party', '派对', 'party'),
-    ('juicy', '多汁', 'juicy'),
-    ('college', '校园', 'college'),
-    ('gorgeous', '艳丽', 'gorgeous'),
-    ('sweet', '甜美', 'sweet'),
-    ('69', '69式', '69'),
-    ('bondage', '捆绑', 'bondage'),
-    ('shower', '淋浴', 'shower'),
-    ('bubble-butt', '蜜桃臀', 'bubble butt'),
-    ('nude', '裸体', 'nude'),
-    ('thai', '泰国', 'thai'),
-    ('webcam', '摄像头', 'webcam'),
-    ('office', '办公室', 'office'),
-    ('teacher', '教师', 'teacher'),
-    ('innocent', '清纯', 'innocent'),
-    ('18-year-old', '18岁', '18-year-old'),
-    ('housewife', '家庭主妇', 'housewife'),
-    ('piercing', '穿孔', 'piercing'),
-    ('spanish', '西班牙', 'spanish'),
-    ('uniform', '制服', 'uniform'),
-    ('romantic', '浪漫', 'romantic'),
-    ('ass-worship', '恋臀', 'ass worship'),
-    ('ball-licking', '舔蛋', 'ball licking'),
-    ('facesitting', '坐脸', 'facesitting'),
-    ('czech', '捷克', 'czech'),
-    ('glasses', '眼镜', 'glasses'),
-    ('punishment', '惩罚', 'punishment'),
-    ('long-hair', '长发', 'long hair'),
-    ('3d', '3D', '3d'),
-    ('money', '金钱', 'money'),
-    ('ffm', '两女一男', 'ffm'),
-    ('humiliation', '羞辱', 'humiliation'),
-    ('sofa', '沙发', 'sofa'),
-    ('british', '英国', 'british'),
-    ('oiled', '抹油', 'oiled'),
-    ('german', '德国', 'german'),
-    ('vibrator', '振动棒', 'vibrator'),
-    ('hotel', '酒店', 'hotel'),
-    ('pantyhose', '连裤袜', 'pantyhose'),
-    ('foot-fetish', '恋足', 'foot fetish'),
-    ('korean', '韩国', 'korean'),
-    ('interview', '采访', 'interview'),
-    ('french', '法国', 'french'),
-    ('bedroom', '卧室', 'bedroom'),
-    ('bukkake', '多人颜射', 'bukkake'),
-    ('foursome', '四人行', 'foursome'),
-    ('bitch', '贱货', 'bitch'),
-    ('doll', '洋娃娃', 'doll'),
-    ('philippine', '菲律宾', 'philippine'),
-    ('doctor', '医生', 'doctor'),
-    ('bikini', '比基尼', 'bikini'),
-    ('kitchen', '厨房', 'kitchen'),
-    ('exotic', '异域风情', 'exotic'),
-    ('upskirt', '裙底', 'upskirt'),
-    ('short-hair', '短发', 'short hair'),
-    ('pool', '泳池', 'pool'),
-    ('bathroom', '浴室', 'bathroom'),
-    ('softcore', '软色情', 'softcore'),
-    ('cfnm', '着衣女裸男', 'cfnm'),
-    ('nurse', '护士', 'nurse'),
-    ('gonzo', '纪实', 'gonzo'),
-    ('private', '私密', 'private'),
-    ('crazy', '疯狂', 'crazy'),
-    ('brazilian', '巴西', 'brazilian'),
-    ('club', '夜店', 'club'),
-    ('secretary', '秘书', 'secretary'),
-    ('on-knees', '跪姿', 'on knees'),
-    ('pickup', '搭讪', 'pickup'),
-    ('peeing', '撒尿', 'peeing'),
-    ('mini-skirt', '超短裙', 'mini skirt'),
-    ('brutal', '残暴', 'brutal'),
-    ('pigtails', '双马尾', 'pigtails'),
-    ('cum-swapping', '换精', 'cum swapping'),
-    ('cameltoe', '骆驼趾', 'cameltoe'),
-    ('dorm', '宿舍', 'dorm'),
-    ('latex', '乳胶', 'latex'),
-    ('blue-eyes', '蓝眼睛', 'blue eyes'),
-    ('19-year-old', '19岁', '19-year-old'),
-    ('long-legs', '长腿', 'long legs'),
-    ('hungarian', '匈牙利', 'hungarian'),
-    ('campus', '校园风', 'campus'),
-    ('schoolgirl', '女学生', 'schoolgirl'),
-    ('puffynips', '凸乳头', 'puffynips'),]
+    ("zAdd", "全部", "zAdd"),
+    ("tits", "乳房", "tits"),
+    ("blowjob", "口交", "blowjob"),
+    ("big-tits", "巨乳", "big tits"),
+    ("big-ass", "大屁股", "big ass"),
+    ("hardcore", "重口味", "hardcore"),
+    ("asian", "亚洲", "asian"),
+    ("amateur", "素人", "amateur"),
+    ("big-dick", "大鸡巴", "big dick"),
+    ("milf", "熟女", "milf"),
+    ("creampie", "内射", "creampie"),
+    ("cumshot", "射精", "cumshot"),
+    ("model", "模特", "model"),
+    ("babe", "美女", "babe"),
+    ("anal", "肛交", "anal"),
+    ("cock-riding", "骑乘", "cock riding"),
+    ("tit-fucking", "乳交", "tit fucking"),
+    ("doggystyle", "后入式", "doggystyle"),
+    ("brunette", "棕发", "brunette"),
+    ("petite", "娇小", "petite"),
+    ("young", "年轻", "young"),
+    ("blonde", "金发", "blonde"),
+    ("cum-on-ass", "射臀", "cum on ass"),
+    ("boobs", "奶子", "boobs"),
+    ("japanese", "日本", "japanese"),
+    ("deepthroat", "深喉", "deepthroat"),
+    ("group-sex", "群交", "group sex"),
+    ("cum-on-tits", "射奶", "cum on tits"),
+    ("sexy", "性感", "sexy"),
+    ("orgasm", "高潮", "orgasm"),
+    ("black-cock", "黑人巨根", "black cock"),
+    ("licking", "舔舐", "licking"),
+    ("homemade", "自拍", "homemade"),
+    ("rough", "粗暴", "rough"),
+    ("cowgirl", "女牛仔", "cowgirl"),
+    ("interracial", "跨种族", "interracial"),
+    ("small-tits", "贫乳", "small tits"),
+    ("facial-cumshot", "颜射", "facial cumshot"),
+    ("cum-on-pussy", "射穴", "cum on pussy"),
+    ("threesome", "三人行", "threesome"),
+    ("pov", "第一视角", "pov"),
+    ("natural-tits", "天然巨乳", "natural tits"),
+    ("indian", "印度", "indian"),
+    ("pussy-licking", "舔穴", "pussy licking"),
+    ("masturbation", "自慰", "masturbation"),
+    ("oral-sex", "口活", "oral sex"),
+    ("latin", "拉丁", "latin"),
+    ("shaved-pussy", "白虎", "shaved pussy"),
+    ("pornstar", "AV明星", "pornstar"),
+    ("pussy-fingering", "指插", "pussy fingering"),
+    ("reality", "真实", "reality"),
+    ("wife", "人妻", "wife"),
+    ("fingering", "指交", "fingering"),
+    ("handjob", "打手枪", "handjob"),
+    ("slut", "荡妇", "slut"),
+    ("jerking", "打飞机", "jerking"),
+    ("ass-licking", "舔臀", "ass licking"),
+    ("ebony", "黑人", "ebony"),
+    ("horny", "发情", "horny"),
+    ("compilation", "合集", "compilation"),
+    ("lesbian", "女同", "lesbian"),
+    ("cum-in-mouth", "口爆", "cum in mouth"),
+    ("fetish", "恋物", "fetish"),
+    ("chinese", "中国", "chinese"),
+    ("stepmom", "继母", "stepmom"),
+    ("ass-to-mouth", "臀口", "ass to mouth"),
+    ("couple", "情侣", "couple"),
+    ("cute", "可爱", "cute"),
+    ("skinny", "骨感", "skinny"),
+    ("tied", "被绑", "tied"),
+    ("old-and-young", "老少配", "old and young"),
+    ("sex-toys", "性玩具", "sex toys"),
+    ("tattoo", "纹身", "tattoo"),
+    ("squirting", "潮吹", "squirting"),
+    ("family-sex", "家庭性爱", "family sex"),
+    ("girlfriend", "女友", "girlfriend"),
+    ("hairy-pussy", "毛穴", "hairy pussy"),
+    ("naughty", "调皮", "naughty"),
+    ("lingerie", "内衣", "lingerie"),
+    ("gangbang", "轮奸", "gangbang"),
+    ("table", "桌子", "table"),
+    ("solo", "单人", "solo"),
+    ("public", "公共场合", "public"),
+    ("european", "欧洲", "european"),
+    ("reverse-cowgirl", "反向女牛仔", "reverse cowgirl"),
+    ("swallow", "吞精", "swallow"),
+    ("domination", "支配", "domination"),
+    ("moaning", "呻吟", "moaning"),
+    ("huge-cock", "巨根", "huge cock"),
+    ("massage", "按摩", "massage"),
+    ("dildo", "假阳具", "dildo"),
+    ("kissing", "接吻", "kissing"),
+    ("stockings", "丝袜", "stockings"),
+    ("fun", "欢乐", "fun"),
+    ("outdoors", "野外", "outdoors"),
+    ("redhead", "红发", "redhead"),
+    ("stepsister", "继姐妹", "stepsister"),
+    ("toys", "玩具", "toys"),
+    ("beautiful", "美丽", "beautiful"),
+    ("orgy", "淫乱派对", "orgy"),
+    ("double-penetration", "双插", "double penetration"),
+    ("closeup", "特写", "closeup"),
+    ("russian", "俄罗斯", "russian"),
+    ("double-blowjob", "双口交", "double blowjob"),
+    ("cuckold", "绿帽", "cuckold"),
+    ("submission", "臣服", "submission"),
+    ("high-heels", "高跟鞋", "high heels"),
+    ("erotic", "情色", "erotic"),
+    ("stepdad", "继父", "stepdad"),
+    ("stripping", "脱衣舞", "stripping"),
+    ("bdsm", "SM调教", "bdsm"),
+    ("casting", "试镜", "casting"),
+    ("stepdaughter", "继女", "stepdaughter"),
+    ("voyeur", "偷窥", "voyeur"),
+    ("stepbrother", "继兄", "stepbrother"),
+    ("anal-orgasm", "肛交高潮", "anal orgasm"),
+    ("femdom", "女主", "femdom"),
+    ("dirty-talk", "淫语", "dirty talk"),
+    ("panties", "内裤", "panties"),
+    ("pretty", "漂亮", "pretty"),
+    ("american", "美国", "american"),
+    ("sport", "运动", "sport"),
+    ("party", "派对", "party"),
+    ("juicy", "多汁", "juicy"),
+    ("college", "校园", "college"),
+    ("gorgeous", "艳丽", "gorgeous"),
+    ("sweet", "甜美", "sweet"),
+    ("69", "69式", "69"),
+    ("bondage", "捆绑", "bondage"),
+    ("shower", "淋浴", "shower"),
+    ("bubble-butt", "蜜桃臀", "bubble butt"),
+    ("nude", "裸体", "nude"),
+    ("thai", "泰国", "thai"),
+    ("webcam", "摄像头", "webcam"),
+    ("office", "办公室", "office"),
+    ("teacher", "教师", "teacher"),
+    ("innocent", "清纯", "innocent"),
+    ("18-year-old", "18岁", "18-year-old"),
+    ("housewife", "家庭主妇", "housewife"),
+    ("piercing", "穿孔", "piercing"),
+    ("spanish", "西班牙", "spanish"),
+    ("uniform", "制服", "uniform"),
+    ("romantic", "浪漫", "romantic"),
+    ("ass-worship", "恋臀", "ass worship"),
+    ("ball-licking", "舔蛋", "ball licking"),
+    ("facesitting", "坐脸", "facesitting"),
+    ("czech", "捷克", "czech"),
+    ("glasses", "眼镜", "glasses"),
+    ("punishment", "惩罚", "punishment"),
+    ("long-hair", "长发", "long hair"),
+    ("3d", "3D", "3d"),
+    ("money", "金钱", "money"),
+    ("ffm", "两女一男", "ffm"),
+    ("humiliation", "羞辱", "humiliation"),
+    ("sofa", "沙发", "sofa"),
+    ("british", "英国", "british"),
+    ("oiled", "抹油", "oiled"),
+    ("german", "德国", "german"),
+    ("vibrator", "振动棒", "vibrator"),
+    ("hotel", "酒店", "hotel"),
+    ("pantyhose", "连裤袜", "pantyhose"),
+    ("foot-fetish", "恋足", "foot fetish"),
+    ("korean", "韩国", "korean"),
+    ("interview", "采访", "interview"),
+    ("french", "法国", "french"),
+    ("bedroom", "卧室", "bedroom"),
+    ("bukkake", "多人颜射", "bukkake"),
+    ("foursome", "四人行", "foursome"),
+    ("bitch", "贱货", "bitch"),
+    ("doll", "洋娃娃", "doll"),
+    ("philippine", "菲律宾", "philippine"),
+    ("doctor", "医生", "doctor"),
+    ("bikini", "比基尼", "bikini"),
+    ("kitchen", "厨房", "kitchen"),
+    ("exotic", "异域风情", "exotic"),
+    ("upskirt", "裙底", "upskirt"),
+    ("short-hair", "短发", "short hair"),
+    ("pool", "泳池", "pool"),
+    ("bathroom", "浴室", "bathroom"),
+    ("softcore", "软色情", "softcore"),
+    ("cfnm", "着衣女裸男", "cfnm"),
+    ("nurse", "护士", "nurse"),
+    ("gonzo", "纪实", "gonzo"),
+    ("private", "私密", "private"),
+    ("crazy", "疯狂", "crazy"),
+    ("brazilian", "巴西", "brazilian"),
+    ("club", "夜店", "club"),
+    ("secretary", "秘书", "secretary"),
+    ("on-knees", "跪姿", "on knees"),
+    ("pickup", "搭讪", "pickup"),
+    ("peeing", "撒尿", "peeing"),
+    ("mini-skirt", "超短裙", "mini skirt"),
+    ("brutal", "残暴", "brutal"),
+    ("pigtails", "双马尾", "pigtails"),
+    ("cum-swapping", "换精", "cum swapping"),
+    ("cameltoe", "骆驼趾", "cameltoe"),
+    ("dorm", "宿舍", "dorm"),
+    ("latex", "乳胶", "latex"),
+    ("blue-eyes", "蓝眼睛", "blue eyes"),
+    ("19-year-old", "19岁", "19-year-old"),
+    ("long-legs", "长腿", "long legs"),
+    ("hungarian", "匈牙利", "hungarian"),
+    ("campus", "校园风", "campus"),
+    ("schoolgirl", "女学生", "schoolgirl"),
+    ("puffynips", "凸乳头", "puffynips"),
+]
 
 CATEGORY_NAMES = dict([(s, z) for s, z, _e in CATEGORIES])
 SLUGS = set(CATEGORY_NAMES)
@@ -339,10 +342,16 @@ class Spider(BaseSpider):
         if parts.path.endswith("/video.php") and "video=" in parts.query:
             return True
         u = low.split("?")[0]
-        return (u.endswith(".m3u8") or u.endswith(".mp4")
-                or u.endswith(".mkv") or u.endswith(".ts")
-                or u.endswith(".flv") or u.endswith(".avi")
-                or u.endswith(".mov") or u.endswith(".webm"))
+        return (
+            u.endswith(".m3u8")
+            or u.endswith(".mp4")
+            or u.endswith(".mkv")
+            or u.endswith(".ts")
+            or u.endswith(".flv")
+            or u.endswith(".avi")
+            or u.endswith(".mov")
+            or u.endswith(".webm")
+        )
 
     def manualVideoCheck(self):
         return False
@@ -429,13 +438,15 @@ class Spider(BaseSpider):
             remarks = ""
             if dur:
                 remarks += " | " + dur
-            items.append({
-                "vod_id": slug + "@@" + dur,
-                "vod_name": title,
-                "vod_pic": pic,
-                "vod_remarks": remarks,
-                "style": {"type": "rect", "ratio": ASPECT},
-            })
+            items.append(
+                {
+                    "vod_id": slug + "@@" + dur,
+                    "vod_name": title,
+                    "vod_pic": pic,
+                    "vod_remarks": remarks,
+                    "style": {"type": "rect", "ratio": ASPECT},
+                }
+            )
         return items
 
     def _page_no(self, pg):
@@ -463,8 +474,7 @@ class Spider(BaseSpider):
         return pg
 
     def homeContent(self, filter=False):
-        classes = [{"type_id": slug, "type_name": zh}
-                   for slug, zh, _e in CATEGORIES[:100]]
+        classes = [{"type_id": slug, "type_name": zh} for slug, zh, _e in CATEGORIES[:100]]
         result = {"class": classes}
         if filter:
             result["filters"] = {}
@@ -486,48 +496,51 @@ class Spider(BaseSpider):
             url += str(pg) + "/"
         code, html_text = self._fetch(url)
         if code != 200 or not html_text:
-            return {"list": [], "page": pg, "pagecount": 1,
-                    "limit": PAGE_SIZE, "total": 0}
+            return {"list": [], "page": pg, "pagecount": 1, "limit": PAGE_SIZE, "total": 0}
         items = self._parse_cards(html_text)
         if not items:
-            return {"list": [], "page": pg, "pagecount": 1,
-                    "limit": PAGE_SIZE, "total": 0}
+            return {"list": [], "page": pg, "pagecount": 1, "limit": PAGE_SIZE, "total": 0}
         pagecount = self._pagecount(html_text, pg, len(items))
         if pg >= pagecount:
             total = (pagecount - 1) * PAGE_SIZE + len(items)
         else:
             total = pagecount * PAGE_SIZE
-        return {"list": items, "page": pg, "pagecount": pagecount,
-                "limit": PAGE_SIZE, "total": total}
+        return {
+            "list": items,
+            "page": pg,
+            "pagecount": pagecount,
+            "limit": PAGE_SIZE,
+            "total": total,
+        }
 
     def searchContent(self, key, quick, pg="1"):
         pg = self._page_no(pg)
         if not key or not str(key).strip():
-            return {"list": [], "page": pg, "pagecount": 1,
-                    "limit": PAGE_SIZE, "total": 0}
-        q = urllib.parse.quote(
-            re.sub(r"\s+", "+", str(key).strip()), safe="+")
+            return {"list": [], "page": pg, "pagecount": 1, "limit": PAGE_SIZE, "total": 0}
+        q = urllib.parse.quote(re.sub(r"\s+", "+", str(key).strip()), safe="+")
         url = self.host + "/search/" + q + "/"
         if pg > 1:
             url += str(pg) + "/"
         code, html_text = self._fetch(
-            url,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-            data=b"")
+            url, headers={"Content-Type": "application/x-www-form-urlencoded"}, data=b""
+        )
         if code != 200 or not html_text:
-            return {"list": [], "page": pg, "pagecount": 1,
-                    "limit": PAGE_SIZE, "total": 0}
+            return {"list": [], "page": pg, "pagecount": 1, "limit": PAGE_SIZE, "total": 0}
         items = self._parse_cards(html_text)
         if not items:
-            return {"list": [], "page": pg, "pagecount": 1,
-                    "limit": PAGE_SIZE, "total": 0}
+            return {"list": [], "page": pg, "pagecount": 1, "limit": PAGE_SIZE, "total": 0}
         pagecount = self._pagecount(html_text, pg, len(items))
         if pg >= pagecount:
             total = (pagecount - 1) * PAGE_SIZE + len(items)
         else:
             total = pagecount * PAGE_SIZE
-        return {"list": items, "page": pg, "pagecount": pagecount,
-                "limit": PAGE_SIZE, "total": total}
+        return {
+            "list": items,
+            "page": pg,
+            "pagecount": pagecount,
+            "limit": PAGE_SIZE,
+            "total": total,
+        }
 
     def searchContentPage(self, key, quick, pg="1"):
         return self.searchContent(key, quick, pg)
@@ -541,7 +554,7 @@ class Spider(BaseSpider):
                 title = _strip_tags(tm.group(1))
                 suffix = " - iXXX-XnX Porn"
                 if title.endswith(suffix):
-                    title = title[:-len(suffix)].strip()
+                    title = title[: -len(suffix)].strip()
         if not title:
             return None
         poster = ""
@@ -552,7 +565,7 @@ class Spider(BaseSpider):
         tags = []
         ti = html_text.find("categories-row")
         if ti >= 0:
-            window = html_text[ti:ti + 2000]
+            window = html_text[ti : ti + 2000]
             for t in TAGLINK_RE.findall(window):
                 if t not in tags:
                     tags.append(t)
@@ -568,13 +581,14 @@ class Spider(BaseSpider):
                 cat = t
                 break
         cat_name = CATEGORY_NAMES.get(cat, "")
-        lines = [GROUP_LINE, "导演：",
-                 "当前主站：" + self.host, BAR28, BAR7]
+        lines = [GROUP_LINE, "导演：", "当前主站：" + self.host, BAR28, BAR7]
         fb = ["标题：" + title]
         cat_line = "分类：" + cat_name
-        tag_names = [CATEGORY_NAMES[t] for t in tags
-                     if t != "zAdd" and t in CATEGORY_NAMES
-                     and CATEGORY_NAMES[t] != cat_name]
+        tag_names = [
+            CATEGORY_NAMES[t]
+            for t in tags
+            if t != "zAdd" and t in CATEGORY_NAMES and CATEGORY_NAMES[t] != cat_name
+        ]
         if tag_names:
             cat_line += " · " + "、".join(tag_names)
         fb.append(cat_line)
@@ -597,8 +611,7 @@ class Spider(BaseSpider):
             urls.append("正片$" + watch_url)
         if related:
             froms.append("相关推荐")
-            urls.append("#".join([_clean_ep_name(name) + "$rel:" + rid
-                                  for rid, name in related]))
+            urls.append("#".join([_clean_ep_name(name) + "$rel:" + rid for rid, name in related]))
         year = ""
         ym = YEAR_RE.search(title)
         if ym:
@@ -665,8 +678,7 @@ class Spider(BaseSpider):
             detail = self.detailContent([vid])
             vods = detail.get("list") or []
             if not vods:
-                return {"parse": 0, "url": "", "msg":
-                        detail.get("msg") or "相关视频详情加载失败"}
+                return {"parse": 0, "url": "", "msg": detail.get("msg") or "相关视频详情加载失败"}
             play_url = vods[0].get("vod_play_url", "")
             if not play_url:
                 return {"parse": 0, "url": "", "msg": "相关视频无播放源"}
@@ -685,8 +697,7 @@ class Spider(BaseSpider):
             return {"parse": 0, "url": "", "msg": str(e)}
         except Exception:
             return {"parse": 0, "url": "", "msg": "播放解析失败"}
-        result = {"parse": parse, "url": url, "header": header,
-                  "format": "mp4"}
+        result = {"parse": parse, "url": url, "header": header, "format": "mp4"}
         if desc:
             result["desc"] = desc
         return result
@@ -717,14 +728,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -820,11 +831,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -857,7 +867,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -910,7 +930,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -918,7 +937,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -999,12 +1018,13 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf mp4 resolve ---
 _BF_RESOLVE_UAS = (
     _BF_PROBE_UA,
-    ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
-     "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"),
+    (
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
+        "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+    ),
 )
 
 
@@ -1031,6 +1051,7 @@ def _bf_no_redirect(u, referer=""):
         last = res
         try:
             import time as _bf_t
+
             _bf_t.sleep(0.35)
         except Exception:
             pass
@@ -1097,16 +1118,37 @@ Spider.playerContent = _bf_playerContent
 # --- end bf mp4 resolve ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

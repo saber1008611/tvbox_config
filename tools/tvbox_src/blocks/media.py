@@ -1,12 +1,33 @@
 # --- bf media relay ---
-_BF_CF_PORTS = {"", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

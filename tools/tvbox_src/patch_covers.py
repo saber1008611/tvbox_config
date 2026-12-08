@@ -4,7 +4,7 @@ import os
 MARK = "# --- bf pic relay ---"
 REPO = r"G:\code\tvbox\myrepo\repo\py"
 
-BLOCK = r'''
+BLOCK = r"""
 # --- bf pic relay ---
 import base64 as _bf_b64
 import urllib.parse as _bf_up
@@ -86,7 +86,7 @@ def _bf_pic_wrap(cls):
 
 
 _bf_pic_wrap(Spider)
-'''
+"""
 
 for f in sorted(os.listdir(REPO)):
     if not f.endswith(".py"):

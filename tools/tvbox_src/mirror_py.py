@@ -17,6 +17,7 @@
     python mirror_py.py            # 处理 parts 里已有的站点
     python mirror_py.py --check    # 只打印会替换哪些 host，不写文件
 """
+
 import argparse
 import glob
 import json
@@ -27,6 +28,7 @@ import urllib.parse
 try:
     import requests
     import urllib3
+
     urllib3.disable_warnings()
 except ImportError:
     sys.exit("需要 requests")
@@ -38,12 +40,18 @@ OUT_CFG = os.path.join(HERE, "butterfly.json")
 SRC = r"C:\Users\saber\Desktop\TVBOX.txt"
 
 RELAY = "https://tvboxsaber.dpdns.org"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
 
 # 这些 host 是「站点自身」，替换；其余一律不动
 SKIP_HOSTS = {
-    "t.me", "telegram.org", "dummyimage.com", "www.w3.org", "googletagmanager.com",
+    "t.me",
+    "telegram.org",
+    "dummyimage.com",
+    "www.w3.org",
+    "googletagmanager.com",
 }
 
 
@@ -57,7 +65,7 @@ def load_parts():
                     continue
                 hosts = set()
                 for field in ("defaultDomains", "siteHosts", "domains", "publishUrls"):
-                    for u in (r.get(field) or []):
+                    for u in r.get(field) or []:
                         if not isinstance(u, str):
                             continue
                         u = u.strip()
@@ -140,8 +148,7 @@ def main():
         # 配置里的 api 指向仓库里的镜像文件
         for s in cfg.get("sites", []):
             if s.get("key") == key:
-                s["api"] = ("https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config"
-                            "@main/py/" + fn)
+                s["api"] = "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@main/py/" + fn
                 s["ext"] = ""
 
     if args.check:

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """深挖：1) 封面图能不能取到  2) 5x5x 详情页为什么没有播放地址  3) 51黑料哪些分类有数据"""
+
 import importlib.util
 import os
 import re
@@ -15,8 +16,10 @@ except Exception:
     pass
 
 PY_DIR = r"G:\code\tvbox\myrepo\repo\py"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE

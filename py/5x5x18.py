@@ -17,10 +17,16 @@ import ssl
 try:
     from base.spider import Spider as SpiderBase
 except ImportError:
+
     class SpiderBase(object):
-        def getCache(self, key): return None
-        def setCache(self, key, value): return "fail"
-        def delCache(self, key): return "fail"
+        def getCache(self, key):
+            return None
+
+        def setCache(self, key, value):
+            return "fail"
+
+        def delCache(self, key):
+            return "fail"
 
 
 def format_remarks(brand="", meta=""):
@@ -34,15 +40,13 @@ def format_remarks(brand="", meta=""):
 class Spider(SpiderBase):
     def __init__(self):
         super(Spider, self).__init__()
-        self.publishUrls = [
-            "https://5x5x.tv"
-        ]
+        self.publishUrls = ["https://5x5x.tv"]
         self.defaultDomains = [
             "https://www.grko8wh.vip",
             "https://www.8lk5cso.vip",
             "https://www.51miscl.vip",
             "https://www.uqhf6f3.vip",
-            "https://uqhf6f3.vip"
+            "https://uqhf6f3.vip",
         ]
         self.siteUrl = self.defaultDomains[0]
         self.tgGroup = ""
@@ -63,13 +67,10 @@ class Spider(SpiderBase):
     def _init_opener(self, proxy_url=None):
         handlers = [
             urllib.request.HTTPCookieProcessor(self.cj),
-            urllib.request.HTTPSHandler(context=self.ctx)
+            urllib.request.HTTPSHandler(context=self.ctx),
         ]
         if proxy_url:
-            handlers.append(urllib.request.ProxyHandler({
-                "http": proxy_url,
-                "https": proxy_url
-            }))
+            handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
         self.opener = urllib.request.build_opener(*handlers)
 
     def init(self, extend=""):
@@ -115,7 +116,7 @@ class Spider(SpiderBase):
 
         headers = {
             "User-Agent": self._ua,
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         }
 
         for domain in cand_domains:
@@ -139,7 +140,9 @@ class Spider(SpiderBase):
                     except Exception:
                         html_text = raw.decode("latin1", errors="ignore")
 
-                    found_urls = re.findall(r'https?://[a-zA-Z0-9_\-\.]+\.(?:vip|com|top|tv|me|xyz)', html_text)
+                    found_urls = re.findall(
+                        r"https?://[a-zA-Z0-9_\-\.]+\.(?:vip|com|top|tv|me|xyz)", html_text
+                    )
                     for u in found_urls:
                         clean_u = u.rstrip("/")
                         if "5x5x.tv" in clean_u:
@@ -167,7 +170,7 @@ class Spider(SpiderBase):
             "Referer": referer if referer else (self.siteUrl + "/"),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8,ja;q=0.7",
-            "Connection": "close"
+            "Connection": "close",
         }
 
         for attempt in range(2):
@@ -193,6 +196,7 @@ class Spider(SpiderBase):
             except Exception as e:
                 if attempt == 0:
                     import time as _bt
+
                     if _bt.time() - getattr(self, "_drift_at", 0) > 3.0:
                         self._drift_at = _bt.time()
                         self._check_drift_domain()
@@ -213,7 +217,7 @@ class Spider(SpiderBase):
             {"type_name": "🔥 热门黑料", "type_id": "/tags/%e7%83%ad%e9%97%a8%e9%bb%91%e6%96%99/"},
             {"type_name": "💬 中文字幕", "type_id": "/tags/%e4%b8%ad%e6%96%87%e5%ad%97%e5%b9%95/"},
             {"type_name": "📸 网红主播", "type_id": "/tags/%e7%bd%91%e7%ba%a2%e4%b8%bb%e6%92%ad/"},
-            {"type_name": "✨ 高清无码", "type_id": "/tags/%e9%ab%98%e6%b8%85%e6%97%a0%e7%a0%81/"}
+            {"type_name": "✨ 高清无码", "type_id": "/tags/%e9%ab%98%e6%b8%85%e6%97%a0%e7%a0%81/"},
         ]
         classes = _bf_prune_empty_cats(self, classes)
         result = {"class": classes}
@@ -244,6 +248,7 @@ class Spider(SpiderBase):
         if "/vd/" not in html_text:
             for _try in range(2):
                 import time as _ct
+
                 _ct.sleep(0.35 + 0.35 * _try)
                 res = self._fetch(target_path)
                 html_text = res.get("text", "")
@@ -253,7 +258,7 @@ class Spider(SpiderBase):
         videos = []
         seen_ids = set()
 
-        blocks = re.split(r'<a\s+(?:[^>]*\s+)?href=', html_text, flags=re.I)
+        blocks = re.split(r"<a\s+(?:[^>]*\s+)?href=", html_text, flags=re.I)
         for block in blocks[1:]:
             href_m = re.match(r'["\']?([^"\'\s>]+)["\']?', block)
             if not href_m:
@@ -278,34 +283,44 @@ class Spider(SpiderBase):
                 if alt_m:
                     title = alt_m.group(1).strip()
 
-            title = re.sub(r'<[^>]+>', '', title).strip()
+            title = re.sub(r"<[^>]+>", "", title).strip()
 
             raw_duration = ""
-            dur_m = re.search(r'class=["\']?(?:duration|badge|card-remark|time)["\']?[^>]*>([\s\S]*?)</span>', block, re.I)
+            dur_m = re.search(
+                r'class=["\']?(?:duration|badge|card-remark|time)["\']?[^>]*>([\s\S]*?)</span>',
+                block,
+                re.I,
+            )
             if dur_m:
-                raw_duration = re.sub(r'<[^>]+>', '', dur_m.group(1)).strip()
+                raw_duration = re.sub(r"<[^>]+>", "", dur_m.group(1)).strip()
 
             remarks = format_remarks("", raw_duration if raw_duration else "高清")
 
             if href and (title or pic):
                 seen_ids.add(href)
-                videos.append({
-                    "vod_id": href,
-                    "vod_name": html_lib.unescape(title) if title else "精彩视频",
-                    "vod_pic": pic if pic else "https://dummyimage.com/600x338/1a1a1a/ffffff.png&text=No+Pic",
-                    "vod_remarks": remarks,
-                    "style": {"type": "rect", "ratio": 1.78}
-                })
+                videos.append(
+                    {
+                        "vod_id": href,
+                        "vod_name": html_lib.unescape(title) if title else "精彩视频",
+                        "vod_pic": pic
+                        if pic
+                        else "https://dummyimage.com/600x338/1a1a1a/ffffff.png&text=No+Pic",
+                        "vod_remarks": remarks,
+                        "style": {"type": "rect", "ratio": 1.78},
+                    }
+                )
 
         page_count = pg_num + 1 if len(videos) >= 15 else (pg_num if len(videos) > 0 else 1)
-        total_count = 9999 if len(videos) >= 15 else (pg_num * len(videos) if len(videos) > 0 else 0)
+        total_count = (
+            9999 if len(videos) >= 15 else (pg_num * len(videos) if len(videos) > 0 else 0)
+        )
 
         return {
             "page": pg_num,
             "pagecount": page_count,
             "limit": len(videos),
             "total": total_count,
-            "list": videos
+            "list": videos,
         }
 
     def detailContent(self, ids):
@@ -347,7 +362,7 @@ class Spider(SpiderBase):
         if not play_entries:
             play_entries.append("暂无直链$http://127.0.0.1")
 
-        title_m = re.search(r'<title>(.*?)</title>', html_text, re.I)
+        title_m = re.search(r"<title>(.*?)</title>", html_text, re.I)
         vod_name = title_m.group(1).split("-")[0].strip() if title_m else "精彩影视"
 
         desc_lines = [
@@ -356,16 +371,20 @@ class Spider(SpiderBase):
             "• 影片名称: %s" % vod_name,
             "• 当前活跃节点: %s" % self.siteUrl,
             "• 播放模式: 纯直链零嗅探秒播",
-            "• 已启用动态域名漂移防护机制。"
+            "• 已启用动态域名漂移防护机制。",
         ]
-        escaped_desc = "\n".join(desc_lines).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        escaped_desc = (
+            "\n".join(desc_lines).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        )
 
         cover = ""
         # 站点把每部的海报放在 video 标签的 data-poster 上，形如
         # https://<pic_host>:1443/p2/<videokey>.jpg
-        for _pat in (r'data-poster=["\']?([^"\'\s>]+)',
-                     r'(https?://[^"\'\s>]+?/cover\.(?:webp|jpe?g|png))',
-                     r'<meta[^>]+og:image[^>]+content=["\']([^"\']+)["\']'):
+        for _pat in (
+            r'data-poster=["\']?([^"\'\s>]+)',
+            r'(https?://[^"\'\s>]+?/cover\.(?:webp|jpe?g|png))',
+            r'<meta[^>]+og:image[^>]+content=["\']([^"\']+)["\']',
+        ):
             _cm = re.search(_pat, html_text, re.I)
             if _cm and _cm.group(1).strip():
                 cover = _cm.group(1).strip()
@@ -374,17 +393,19 @@ class Spider(SpiderBase):
             cover = "https:" + cover
 
         return {
-            "list": [{
-                "vod_id": raw_id,
-                "vod_name": html_lib.unescape(vod_name),
-                "vod_pic": cover,
-                "vod_actor": self.brandActor,
-                "vod_director": self.brandDirector,
-                "vod_remarks": format_remarks("", "1080P直链"),
-                "vod_content": escaped_desc,
-                "vod_play_from": "极速线路",
-                "vod_play_url": "#".join(play_entries)
-            }]
+            "list": [
+                {
+                    "vod_id": raw_id,
+                    "vod_name": html_lib.unescape(vod_name),
+                    "vod_pic": cover,
+                    "vod_actor": self.brandActor,
+                    "vod_director": self.brandDirector,
+                    "vod_remarks": format_remarks("", "1080P直链"),
+                    "vod_content": escaped_desc,
+                    "vod_play_from": "极速线路",
+                    "vod_play_url": "#".join(play_entries),
+                }
+            ]
         }
 
     def playerContent(self, flag, id, vipFlags):
@@ -393,10 +414,7 @@ class Spider(SpiderBase):
             "parse": 0,
             "jx": 0,
             "url": real_url,
-            "header": {
-                "User-Agent": self._ua,
-                "Referer": self.siteUrl + "/"
-            }
+            "header": {"User-Agent": self._ua, "Referer": self.siteUrl + "/"},
         }
 
     def searchContent(self, key, quick, pg="1"):
@@ -411,7 +429,7 @@ class Spider(SpiderBase):
         videos = []
         seen_ids = set()
 
-        blocks = re.split(r'<a\s+(?:[^>]*\s+)?href=', html_text, flags=re.I)
+        blocks = re.split(r"<a\s+(?:[^>]*\s+)?href=", html_text, flags=re.I)
         for block in blocks[1:]:
             href_m = re.match(r'["\']?([^"\'\s>]+)["\']?', block)
             if not href_m:
@@ -436,24 +454,28 @@ class Spider(SpiderBase):
                 if alt_m:
                     title = alt_m.group(1).strip()
 
-            title = re.sub(r'<[^>]+>', '', title).strip()
+            title = re.sub(r"<[^>]+>", "", title).strip()
 
             if href and (title or pic):
                 seen_ids.add(href)
-                videos.append({
-                    "vod_id": href,
-                    "vod_name": html_lib.unescape(title) if title else key,
-                    "vod_pic": pic if pic else "https://dummyimage.com/600x338/1a1a1a/ffffff.png&text=Search",
-                    "vod_remarks": format_remarks("", "搜索"),
-                    "style": {"type": "rect", "ratio": 1.78}
-                })
+                videos.append(
+                    {
+                        "vod_id": href,
+                        "vod_name": html_lib.unescape(title) if title else key,
+                        "vod_pic": pic
+                        if pic
+                        else "https://dummyimage.com/600x338/1a1a1a/ffffff.png&text=Search",
+                        "vod_remarks": format_remarks("", "搜索"),
+                        "style": {"type": "rect", "ratio": 1.78},
+                    }
+                )
 
         return {
             "page": pg_num,
             "pagecount": pg_num + 1 if len(videos) >= 15 else 1,
             "limit": len(videos),
             "total": 9999 if len(videos) >= 15 else len(videos),
-            "list": videos
+            "list": videos,
         }
 
     def action(self, action):
@@ -484,14 +506,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -587,11 +609,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -624,7 +645,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -677,7 +708,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -685,7 +715,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -766,16 +796,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):
@@ -967,7 +1018,7 @@ def _bf_prune_empty_cats(spider, classes, workers=1, cap=4.0, limit=2):
             if _t.time() > deadline:
                 return
             try:
-                html = (spider._fetch(item["type_id"]).get("text") or "")
+                html = spider._fetch(item["type_id"]).get("text") or ""
                 if re.search(r'href=["\']?/vd/\d+', html):
                     with lock:
                         keep.append(item)

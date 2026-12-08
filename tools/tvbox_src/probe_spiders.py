@@ -6,6 +6,7 @@
     python probe_spiders.py            # 全部
     python probe_spiders.py dushe 5x5x18
 """
+
 import importlib.util
 import os
 import sys
@@ -23,6 +24,7 @@ except Exception:
 
 # 模拟 TVBox 引擎没有 requests 的情况：BF_NO_REQUESTS=1
 if os.environ.get("BF_NO_REQUESTS") == "1":
+
     class _BlockRequests(object):
         def find_module(self, name, path=None):
             return None
@@ -78,10 +80,16 @@ def main():
 
             r = sp.homeContent(False)
             classes = (r or {}).get("class") or []
-            print("  home: %d classes  %s" % (
-                len(classes),
-                ", ".join("%s=%s" % (c.get("type_name"), c.get("type_id")) for c in classes[:4]),
-            ), flush=True)
+            print(
+                "  home: %d classes  %s"
+                % (
+                    len(classes),
+                    ", ".join(
+                        "%s=%s" % (c.get("type_name"), c.get("type_id")) for c in classes[:4]
+                    ),
+                ),
+                flush=True,
+            )
             if not classes:
                 print("  -> 没有分类，停止", flush=True)
                 continue
@@ -95,21 +103,32 @@ def main():
                 continue
 
             it = items[0]
-            print("  first: id=%s name=%s" % (brief(it.get("vod_id"), 30), brief(it.get("vod_name"), 40)), flush=True)
+            print(
+                "  first: id=%s name=%s"
+                % (brief(it.get("vod_id"), 30), brief(it.get("vod_name"), 40)),
+                flush=True,
+            )
             pic = it.get("vod_pic") or ""
             print("  pic: %s" % brief(pic, 90), flush=True)
 
             d = sp.detailContent([it.get("vod_id")])
             v = ((d or {}).get("list") or [{}])[0]
             play = v.get("vod_play_url") or ""
-            print("  detail: name=%s play=%s" % (brief(v.get("vod_name"), 30), brief(play, 110)), flush=True)
+            print(
+                "  detail: name=%s play=%s" % (brief(v.get("vod_name"), 30), brief(play, 110)),
+                flush=True,
+            )
 
             first_url = ""
             if "$" in play:
                 first_url = play.split("#")[0].split("$")[-1]
             if first_url:
                 pc = sp.playerContent(v.get("vod_play_from") or "", first_url, [])
-                print("  player: parse=%s url=%s" % ((pc or {}).get("parse"), brief((pc or {}).get("url"), 100)), flush=True)
+                print(
+                    "  player: parse=%s url=%s"
+                    % ((pc or {}).get("parse"), brief((pc or {}).get("url"), 100)),
+                    flush=True,
+                )
             print("  total %.1fs" % (time.time() - t0), flush=True)
         except Exception as exc:
             print("  EXC %s: %s" % (type(exc).__name__, brief(exc, 160)), flush=True)

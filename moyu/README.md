@@ -39,6 +39,8 @@ moyu/
 
 `jar` 用内容 md5 命名，是为了避免 TVBox 端按旧文件名复用缓存里的死 jar——仓库历史上 `huangguo*.js` 就是踩过这个坑。
 
+文件后缀是 `.zip` 而不是 `.jar`：jsDelivr 对 `.jar` 直接返回 403，播放器下载后按 md5(URL) 存成 `<md5>.jar` 再 `DexClassLoader` 加载（takagen99/Box `ApiConfig.loadJar`），根本不看 URL 后缀，所以改名不影响加载。
+
 ## 优化内容
 
 1. **资源本地化**：12 个 ext 外链资源（`tc-new.z.wiki` 6 个 + `nos.netease.com` 6 个）全部下载进 `moyu/assets/`，生成时改写成镜像地址，上游删除或换域名都不影响。

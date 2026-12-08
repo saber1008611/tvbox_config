@@ -18,36 +18,278 @@ _LINE_FEED = "线路$$$沉浸连刷"
 try:
     from base.spider import Spider as BaseSpider
 except Exception:
+
     class BaseSpider(object):
         pass
 
+
 _AES_SBOX = (
-    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
-    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
-    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
-    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
-    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
-    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
-    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
-    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
-    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
-    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
-    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
-    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
-    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
-    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
-    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
-    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+    0x63,
+    0x7C,
+    0x77,
+    0x7B,
+    0xF2,
+    0x6B,
+    0x6F,
+    0xC5,
+    0x30,
+    0x01,
+    0x67,
+    0x2B,
+    0xFE,
+    0xD7,
+    0xAB,
+    0x76,
+    0xCA,
+    0x82,
+    0xC9,
+    0x7D,
+    0xFA,
+    0x59,
+    0x47,
+    0xF0,
+    0xAD,
+    0xD4,
+    0xA2,
+    0xAF,
+    0x9C,
+    0xA4,
+    0x72,
+    0xC0,
+    0xB7,
+    0xFD,
+    0x93,
+    0x26,
+    0x36,
+    0x3F,
+    0xF7,
+    0xCC,
+    0x34,
+    0xA5,
+    0xE5,
+    0xF1,
+    0x71,
+    0xD8,
+    0x31,
+    0x15,
+    0x04,
+    0xC7,
+    0x23,
+    0xC3,
+    0x18,
+    0x96,
+    0x05,
+    0x9A,
+    0x07,
+    0x12,
+    0x80,
+    0xE2,
+    0xEB,
+    0x27,
+    0xB2,
+    0x75,
+    0x09,
+    0x83,
+    0x2C,
+    0x1A,
+    0x1B,
+    0x6E,
+    0x5A,
+    0xA0,
+    0x52,
+    0x3B,
+    0xD6,
+    0xB3,
+    0x29,
+    0xE3,
+    0x2F,
+    0x84,
+    0x53,
+    0xD1,
+    0x00,
+    0xED,
+    0x20,
+    0xFC,
+    0xB1,
+    0x5B,
+    0x6A,
+    0xCB,
+    0xBE,
+    0x39,
+    0x4A,
+    0x4C,
+    0x58,
+    0xCF,
+    0xD0,
+    0xEF,
+    0xAA,
+    0xFB,
+    0x43,
+    0x4D,
+    0x33,
+    0x85,
+    0x45,
+    0xF9,
+    0x02,
+    0x7F,
+    0x50,
+    0x3C,
+    0x9F,
+    0xA8,
+    0x51,
+    0xA3,
+    0x40,
+    0x8F,
+    0x92,
+    0x9D,
+    0x38,
+    0xF5,
+    0xBC,
+    0xB6,
+    0xDA,
+    0x21,
+    0x10,
+    0xFF,
+    0xF3,
+    0xD2,
+    0xCD,
+    0x0C,
+    0x13,
+    0xEC,
+    0x5F,
+    0x97,
+    0x44,
+    0x17,
+    0xC4,
+    0xA7,
+    0x7E,
+    0x3D,
+    0x64,
+    0x5D,
+    0x19,
+    0x73,
+    0x60,
+    0x81,
+    0x4F,
+    0xDC,
+    0x22,
+    0x2A,
+    0x90,
+    0x88,
+    0x46,
+    0xEE,
+    0xB8,
+    0x14,
+    0xDE,
+    0x5E,
+    0x0B,
+    0xDB,
+    0xE0,
+    0x32,
+    0x3A,
+    0x0A,
+    0x49,
+    0x06,
+    0x24,
+    0x5C,
+    0xC2,
+    0xD3,
+    0xAC,
+    0x62,
+    0x91,
+    0x95,
+    0xE4,
+    0x79,
+    0xE7,
+    0xC8,
+    0x37,
+    0x6D,
+    0x8D,
+    0xD5,
+    0x4E,
+    0xA9,
+    0x6C,
+    0x56,
+    0xF4,
+    0xEA,
+    0x65,
+    0x7A,
+    0xAE,
+    0x08,
+    0xBA,
+    0x78,
+    0x25,
+    0x2E,
+    0x1C,
+    0xA6,
+    0xB4,
+    0xC6,
+    0xE8,
+    0xDD,
+    0x74,
+    0x1F,
+    0x4B,
+    0xBD,
+    0x8B,
+    0x8A,
+    0x70,
+    0x3E,
+    0xB5,
+    0x66,
+    0x48,
+    0x03,
+    0xF6,
+    0x0E,
+    0x61,
+    0x35,
+    0x57,
+    0xB9,
+    0x86,
+    0xC1,
+    0x1D,
+    0x9E,
+    0xE1,
+    0xF8,
+    0x98,
+    0x11,
+    0x69,
+    0xD9,
+    0x8E,
+    0x94,
+    0x9B,
+    0x1E,
+    0x87,
+    0xE9,
+    0xCE,
+    0x55,
+    0x28,
+    0xDF,
+    0x8C,
+    0xA1,
+    0x89,
+    0x0D,
+    0xBF,
+    0xE6,
+    0x42,
+    0x68,
+    0x41,
+    0x99,
+    0x2D,
+    0x0F,
+    0xB0,
+    0x54,
+    0xBB,
+    0x16,
 )
 _AES_INV_SBOX = [0] * 256
 for _i, _v in enumerate(_AES_SBOX):
     _AES_INV_SBOX[_v] = _i
 _AES_INV_SBOX = tuple(_AES_INV_SBOX)
-_AES_RCON = (0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36)
+_AES_RCON = (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36)
 
 
 def _aes_xtime(a):
-    return (((a << 1) ^ 0x1b) & 0xff) if (a & 0x80) else ((a << 1) & 0xff)
+    return (((a << 1) ^ 0x1B) & 0xFF) if (a & 0x80) else ((a << 1) & 0xFF)
 
 
 def _aes_gmul(a, b):
@@ -61,9 +303,9 @@ def _aes_gmul(a, b):
 
 
 _AES_M09 = tuple(_aes_gmul(i, 0x09) for i in range(256))
-_AES_M0B = tuple(_aes_gmul(i, 0x0b) for i in range(256))
-_AES_M0D = tuple(_aes_gmul(i, 0x0d) for i in range(256))
-_AES_M0E = tuple(_aes_gmul(i, 0x0e) for i in range(256))
+_AES_M0B = tuple(_aes_gmul(i, 0x0B) for i in range(256))
+_AES_M0D = tuple(_aes_gmul(i, 0x0D) for i in range(256))
+_AES_M0E = tuple(_aes_gmul(i, 0x0E) for i in range(256))
 
 
 def _aes_expand_key(key):
@@ -74,26 +316,60 @@ def _aes_expand_key(key):
         t = [_AES_SBOX[b] for b in t]
         t[0] ^= _AES_RCON[i]
         for _j in range(4):
-            t = [t[k] ^ ek[-16+k] for k in range(4)]
+            t = [t[k] ^ ek[-16 + k] for k in range(4)]
             ek += t
-    return [ek[i:i+16] for i in range(0, 176, 16)]
+    return [ek[i : i + 16] for i in range(0, 176, 16)]
 
 
 def _aes_decrypt_block(blk, rk):
     s = [a ^ b for a, b in zip(blk, rk[10])]
     for r in range(9, 0, -1):
-        s = [s[0],s[13],s[10],s[7],s[4],s[1],s[14],s[11],s[8],s[5],s[2],s[15],s[12],s[9],s[6],s[3]]
+        s = [
+            s[0],
+            s[13],
+            s[10],
+            s[7],
+            s[4],
+            s[1],
+            s[14],
+            s[11],
+            s[8],
+            s[5],
+            s[2],
+            s[15],
+            s[12],
+            s[9],
+            s[6],
+            s[3],
+        ]
         s = [_AES_INV_SBOX[b] for b in s]
         s = [a ^ b for a, b in zip(s, rk[r])]
         o = [0] * 16
         for c in range(4):
-            a0, a1, a2, a3 = s[c*4], s[c*4+1], s[c*4+2], s[c*4+3]
-            o[c*4] = _AES_M0E[a0] ^ _AES_M0B[a1] ^ _AES_M0D[a2] ^ _AES_M09[a3]
-            o[c*4+1] = _AES_M09[a0] ^ _AES_M0E[a1] ^ _AES_M0B[a2] ^ _AES_M0D[a3]
-            o[c*4+2] = _AES_M0D[a0] ^ _AES_M09[a1] ^ _AES_M0E[a2] ^ _AES_M0B[a3]
-            o[c*4+3] = _AES_M0B[a0] ^ _AES_M0D[a1] ^ _AES_M09[a2] ^ _AES_M0E[a3]
+            a0, a1, a2, a3 = s[c * 4], s[c * 4 + 1], s[c * 4 + 2], s[c * 4 + 3]
+            o[c * 4] = _AES_M0E[a0] ^ _AES_M0B[a1] ^ _AES_M0D[a2] ^ _AES_M09[a3]
+            o[c * 4 + 1] = _AES_M09[a0] ^ _AES_M0E[a1] ^ _AES_M0B[a2] ^ _AES_M0D[a3]
+            o[c * 4 + 2] = _AES_M0D[a0] ^ _AES_M09[a1] ^ _AES_M0E[a2] ^ _AES_M0B[a3]
+            o[c * 4 + 3] = _AES_M0B[a0] ^ _AES_M0D[a1] ^ _AES_M09[a2] ^ _AES_M0E[a3]
         s = o
-    s = [s[0],s[13],s[10],s[7],s[4],s[1],s[14],s[11],s[8],s[5],s[2],s[15],s[12],s[9],s[6],s[3]]
+    s = [
+        s[0],
+        s[13],
+        s[10],
+        s[7],
+        s[4],
+        s[1],
+        s[14],
+        s[11],
+        s[8],
+        s[5],
+        s[2],
+        s[15],
+        s[12],
+        s[9],
+        s[6],
+        s[3],
+    ]
     s = [_AES_INV_SBOX[b] for b in s]
     return bytes(a ^ b for a, b in zip(s, rk[0]))
 
@@ -107,9 +383,9 @@ class FastAesCbc(object):
         out = bytearray()
         prev = self.iv
         for i in range(0, len(data) - 15, 16):
-            blk = _aes_decrypt_block(data[i:i+16], self.rk)
+            blk = _aes_decrypt_block(data[i : i + 16], self.rk)
             out += bytes(a ^ b for a, b in zip(blk, prev))
-            prev = data[i:i+16]
+            prev = data[i : i + 16]
         if not out:
             return b""
         pad = out[-1]
@@ -152,7 +428,7 @@ class Spider(BaseSpider):
             ("toupaixiemi", "偷拍泄密"),
             ("wanghongheiliao", "明星网红"),
             ("xiaoyuanyinluan", "校园淫乱"),
-            ("zhutidasai", "主题大赛")
+            ("zhutidasai", "主题大赛"),
         ]
 
     def init(self, extend=""):
@@ -211,27 +487,42 @@ class Spider(BaseSpider):
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
             "Accept-Encoding": "gzip, deflate",
-            "Connection": "keep-alive"
+            "Connection": "keep-alive",
         }
 
         last_err = ""
         for attempt in range(2):
             try:
-                resp = self.net.req(target_url, {
-                    "headers": headers,
-                    "timeout": TIMEOUT_MS,
-                    "buffer": 3,
-                })
+                resp = self.net.req(
+                    target_url,
+                    {
+                        "headers": headers,
+                        "timeout": TIMEOUT_MS,
+                        "buffer": 3,
+                    },
+                )
             except Exception as e:
                 last_err = str(e)
                 if attempt == 0:
                     continue
-                return {"code": -1, "text": "", "bytes": b"", "err": last_err, "final_url": target_url}
+                return {
+                    "code": -1,
+                    "text": "",
+                    "bytes": b"",
+                    "err": last_err,
+                    "final_url": target_url,
+                }
             if resp.get("error"):
                 last_err = str(resp.get("error"))
                 if attempt == 0:
                     continue
-                return {"code": -1, "text": "", "bytes": b"", "err": last_err, "final_url": target_url}
+                return {
+                    "code": -1,
+                    "text": "",
+                    "bytes": b"",
+                    "err": last_err,
+                    "final_url": target_url,
+                }
             code = resp.get("code", 0)
             raw = resp.get("content", b"")
             if isinstance(raw, str):
@@ -243,7 +534,13 @@ class Spider(BaseSpider):
                     text = raw.decode("utf-8")
                 except Exception:
                     text = raw.decode("latin1", errors="ignore")
-                return {"code": code, "text": text, "bytes": b"", "err": "HTTP %s" % code, "final_url": target_url}
+                return {
+                    "code": code,
+                    "text": text,
+                    "bytes": b"",
+                    "err": "HTTP %s" % code,
+                    "final_url": target_url,
+                }
             headers_out = resp.get("headers") or {}
             enc = ""
             if isinstance(headers_out, dict):
@@ -326,7 +623,7 @@ class Spider(BaseSpider):
             return "%s@Referer=%s@User-Agent=%s" % (
                 url,
                 self.siteUrl + "/",
-                urllib.parse.quote(self._ua, safe="")
+                urllib.parse.quote(self._ua, safe=""),
             )
 
     def _parse_vod_list(self, html_data, feed=False):
@@ -357,13 +654,15 @@ class Spider(BaseSpider):
                 card_id = "feed/" + vid
             else:
                 card_id = "vod/" + vid
-            cards.append({
-                "vod_id": card_id,
-                "vod_name": title,
-                "vod_pic": pic,
-                "vod_remarks": format_remarks("", "现场实录"),
-                "style": {"type": "rect", "ratio": 2.03}
-            })
+            cards.append(
+                {
+                    "vod_id": card_id,
+                    "vod_name": title,
+                    "vod_pic": pic,
+                    "vod_remarks": format_remarks("", "现场实录"),
+                    "style": {"type": "rect", "ratio": 2.03},
+                }
+            )
         return cards
 
     def _page(self, cards, pg, limit=30):
@@ -372,16 +671,17 @@ class Spider(BaseSpider):
             pg = 1
         if not cards:
             return {"list": [], "page": pg, "pagecount": 1, "limit": limit, "total": 0}
-        return {"list": cards, "page": pg, "pagecount": pg + 1, "limit": limit, "total": pg * len(cards) + 100}
+        return {
+            "list": cards,
+            "page": pg,
+            "pagecount": pg + 1,
+            "limit": limit,
+            "total": pg * len(cards) + 100,
+        }
 
     def _brand_head(self):
         host = self.siteUrl.replace("https://", "").replace("http://", "")
-        return [
-            "",
-            "当前主站：" + host,
-            "━" * 28,
-            "━" * 7
-        ]
+        return ["", "当前主站：" + host, "━" * 28, "━" * 7]
 
     def _brand_content(self, title, type_name, vid, rec_names):
         lines = self._brand_head()
@@ -427,7 +727,7 @@ class Spider(BaseSpider):
         idx = html_data.find("相关文章推荐")
         if idx < 0:
             return recs
-        win = html_data[idx:idx + 2000]
+        win = html_data[idx : idx + 2000]
         cut_a = win.find("关键词")
         cut_b = win.find("post-entry-actions")
         cut = -1
@@ -469,9 +769,11 @@ class Spider(BaseSpider):
         start = html_data.find("post-content")
         if start < 0:
             return subs
-        seg = html_data[start:start + 40000]
+        seg = html_data[start : start + 40000]
         seen = set()
-        for m in re.finditer(r'<a[^>]*href="(?:https?://[^"/]+)?/archives/(\d+)/"[^>]*>([^<]*)</a>', seg):
+        for m in re.finditer(
+            r'<a[^>]*href="(?:https?://[^"/]+)?/archives/(\d+)/"[^>]*>([^<]*)</a>', seg
+        ):
             aid = m.group(1)
             if not aid or aid == self_aid or aid in seen:
                 continue
@@ -521,7 +823,7 @@ class Spider(BaseSpider):
             "pic": pic,
             "players": players,
             "recs": recs,
-            "subs": subs
+            "subs": subs,
         }
 
     def _detail(self, video_id):
@@ -597,7 +899,7 @@ class Spider(BaseSpider):
             "vod_content": content,
             "vod_play_from": _LINE_MAIN,
             "vod_play_url": "#".join(episodes),
-            "style": {"type": "rect", "ratio": 2.03}
+            "style": {"type": "rect", "ratio": 2.03},
         }
         if det["section"]:
             vod["type_name"] = det["section"]
@@ -654,7 +956,7 @@ class Spider(BaseSpider):
             "vod_content": content,
             "vod_play_from": _LINE_FEED,
             "vod_play_url": "#".join(episodes) + "$$$" + "#".join(episodes),
-            "style": {"type": "rect", "ratio": 2.03}
+            "style": {"type": "rect", "ratio": 2.03},
         }
         if det["section"]:
             vod["type_name"] = "沉浸连刷"
@@ -671,7 +973,9 @@ class Spider(BaseSpider):
         for slug, _name in self.cats:
             slugs.append(slug)
         random.shuffle(slugs)
-        cat_html = self._fetch_html("%s/category/%s/" % (self.siteUrl, slugs[0]), referer=self.siteUrl + "/")
+        cat_html = self._fetch_html(
+            "%s/category/%s/" % (self.siteUrl, slugs[0]), referer=self.siteUrl + "/"
+        )
         sources.append(cat_html)
         for html_data in sources:
             cards = self._parse_vod_list(html_data)
@@ -683,7 +987,9 @@ class Spider(BaseSpider):
                 if card_aid in seen:
                     continue
                 seen.add(card_aid)
-                pool.append((card_aid, str(card.get("vod_name") or ""), str(card.get("vod_pic") or "")))
+                pool.append(
+                    (card_aid, str(card.get("vod_name") or ""), str(card.get("vod_pic") or ""))
+                )
         random.shuffle(pool)
         return pool[:30]
 
@@ -694,7 +1000,10 @@ class Spider(BaseSpider):
         for response in responses:
             if not response.get("list"):
                 return {"list": [], "msg": response.get("msg", "详情解析失败")}
-        return {**responses[0], "list": [item for response in responses for item in response["list"]]}
+        return {
+            **responses[0],
+            "list": [item for response in responses for item in response["list"]],
+        }
 
     def playerContent(self, flag, id, vipFlags):
         if not isinstance(vipFlags, list):
@@ -702,11 +1011,7 @@ class Spider(BaseSpider):
         raw_id = str(id or "").strip()
         if "@@@" in raw_id:
             raw_id = raw_id.split("@@@", 1)[0]
-        headers = {
-            "User-Agent": self._ua,
-            "Referer": self.siteUrl + "/",
-            "Origin": self.siteUrl
-        }
+        headers = {"User-Agent": self._ua, "Referer": self.siteUrl + "/", "Origin": self.siteUrl}
         aid = ""
         index = 0
         m = re.match(r"^vod/(\d+)/(\d+)$", raw_id)
@@ -755,13 +1060,15 @@ class Spider(BaseSpider):
             pool = self._sample_pool("")
             cards = []
             for pool_aid, pool_title, pool_pic in pool:
-                cards.append({
-                    "vod_id": "feed/" + pool_aid,
-                    "vod_name": pool_title,
-                    "vod_pic": pool_pic,
-                    "vod_remarks": format_remarks("", "现场实录"),
-                    "style": {"type": "rect", "ratio": 2.03}
-                })
+                cards.append(
+                    {
+                        "vod_id": "feed/" + pool_aid,
+                        "vod_name": pool_title,
+                        "vod_pic": pool_pic,
+                        "vod_remarks": format_remarks("", "现场实录"),
+                        "style": {"type": "rect", "ratio": 2.03},
+                    }
+                )
             return self._page(cards, pg)
         if pg <= 1:
             url = "%s/category/%s/" % (self.siteUrl, tid)
@@ -796,6 +1103,7 @@ class Spider(BaseSpider):
         if self._crypto is None:
             try:
                 from java import jclass
+
                 self._crypto = jclass("com.github.catvod.utils.Crypto")
             except Exception:
                 self._crypto = False
@@ -818,15 +1126,18 @@ class Spider(BaseSpider):
         if not url.startswith("http"):
             return [400, "text/plain", b"bad url"]
         try:
-            resp = self.net.req(url, {
-                "headers": {
-                    "User-Agent": self._ua,
-                    "Referer": self.siteUrl + "/",
-                    "Accept": "*/*"
+            resp = self.net.req(
+                url,
+                {
+                    "headers": {
+                        "User-Agent": self._ua,
+                        "Referer": self.siteUrl + "/",
+                        "Accept": "*/*",
+                    },
+                    "timeout": TIMEOUT_MS,
+                    "buffer": 3,
                 },
-                "timeout": TIMEOUT_MS,
-                "buffer": 3
-            })
+            )
         except Exception:
             return [502, "text/plain", b"proxy fetch failed"]
         if resp.get("error"):
@@ -857,16 +1168,15 @@ class Spider(BaseSpider):
         return [200, mime, dec]
 
 
-
-
 # --- bf net shim (engine did not provide self.net) ---
 class _BfNet(object):
     def req(self, url, opts=None):
         import urllib.request as _u
+
         opts = opts or {}
-        headers = opts.get('headers') or {}
+        headers = opts.get("headers") or {}
         try:
-            timeout = float(opts.get('timeout') or 15000) / 1000.0
+            timeout = float(opts.get("timeout") or 15000) / 1000.0
         except Exception:
             timeout = 15.0
         if timeout <= 0:
@@ -874,14 +1184,19 @@ class _BfNet(object):
         try:
             req = _u.Request(url, headers={str(k): str(v) for k, v in headers.items()})
             with _u.urlopen(req, timeout=timeout) as r:
-                return {'code': r.getcode(), 'content': r.read(), 'headers': dict(r.headers), 'error': ''}
+                return {
+                    "code": r.getcode(),
+                    "content": r.read(),
+                    "headers": dict(r.headers),
+                    "error": "",
+                }
         except Exception as exc:
-            code = getattr(exc, 'code', -1)
+            code = getattr(exc, "code", -1)
             try:
                 code = int(code)
             except Exception:
                 code = -1
-            return {'code': code, 'content': b'', 'headers': {}, 'error': str(exc)}
+            return {"code": code, "content": b"", "headers": {}, "error": str(exc)}
 
 
 _bf_orig_init = Spider.init
@@ -889,7 +1204,7 @@ _bf_orig_init = Spider.init
 
 def _bf_init(self, options=None):
     _bf_orig_init(self, options)
-    if not getattr(self, 'net', None):
+    if not getattr(self, "net", None):
         self.net = _BfNet()
 
 
@@ -910,14 +1225,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -1013,11 +1328,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -1050,7 +1364,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -1103,7 +1427,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -1111,7 +1434,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -1192,16 +1515,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

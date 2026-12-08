@@ -49,7 +49,7 @@ uv run xiaosa-build --refresh    # 重拉上游 api.json、jar 与 ext 配置
 moyu/                       # 摸鱼源
 ├── source/moyu.raw.json    # 上游接口快照（唯一真源，不手改）
 ├── assets/                 # ext 外链资源本地化副本（14 个）
-├── jar/                    # 摸鱼 spider（内容 md5 命名）
+├── jar/                    # 摸鱼 spider（内容 md5 命名，.zip 后缀以避开 jsDelivr 的 jar 拦截）
 ├── moyu.json               # 全量（raw 镜像）
 ├── moyu-jsdelivr.json      # 全量（jsDelivr 镜像）
 ├── moyu-ghproxy.json       # 全量（gh-proxy 镜像）

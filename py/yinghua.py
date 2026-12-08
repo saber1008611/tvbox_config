@@ -39,8 +39,10 @@ except Exception:
                 raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
 
     class _BfRequests(object):
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+        UA = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
 
         def _open(self, url, headers=None, timeout=10, data=None):
             hdrs = {"User-Agent": self.UA}
@@ -72,7 +74,7 @@ except Exception:
                     code = int(code)
                 except Exception:
                     code = -1
-                err = _BfResp(code, b'', url, {})
+                err = _BfResp(code, b"", url, {})
                 err.error = str(exc)
                 return err
 
@@ -106,34 +108,543 @@ CATEGORIES = [
     ("20", "动漫电影"),
 ]
 
-FILTERS = {'1': [{'key': 'class', 'name': '剧情', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '喜剧', 'v': '喜剧'}, {'n': '爱情', 'v': '爱情'}, {'n': '恐怖', 'v': '恐怖'}, {'n': '动作', 'v': '动作'}, {'n': '科幻', 'v': '科幻'}, {'n': '剧情', 'v': '剧情'}, {'n': '战争', 'v': '战争'}, {'n': '警匪', 'v': '警匪'}, {'n': '犯罪', 'v': '犯罪'}, {'n': '动画', 'v': '动画'}, {'n': '奇幻', 'v': '奇幻'}, {'n': '武侠', 'v': '武侠'}, {'n': '冒险', 'v': '冒险'}]}, {'key': 'area', 'name': '地区', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '大陆', 'v': '大陆'}, {'n': '香港', 'v': '香港'}, {'n': '台湾', 'v': '台湾'}, {'n': '澳门', 'v': '澳门'}]}, {'key': 'year', 'name': '年份', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '2026', 'v': '2026'}, {'n': '2025', 'v': '2025'}, {'n': '2024', 'v': '2024'}, {'n': '2023', 'v': '2023'}, {'n': '2022', 'v': '2022'}, {'n': '2021', 'v': '2021'}, {'n': '2020', 'v': '2020'}, {'n': '2019', 'v': '2019'}, {'n': '2018', 'v': '2018'}, {'n': '2017', 'v': '2017'}, {'n': '2016', 'v': '2016'}]}, {'key': 'lang', 'name': '语言', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '国语', 'v': '国语'}, {'n': '粤语', 'v': '粤语'}, {'n': '英语', 'v': '英语'}]}, {'key': 'by', 'name': '排序', 'init': '', 'value': [{'n': '默认', 'v': ''}, {'n': '最新', 'v': 'time'}, {'n': '人气', 'v': 'hits'}, {'n': '评分', 'v': 'score'}]}, {'key': 'letter', 'name': '字母', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': 'A', 'v': 'A'}, {'n': 'B', 'v': 'B'}, {'n': 'C', 'v': 'C'}, {'n': 'D', 'v': 'D'}, {'n': 'E', 'v': 'E'}, {'n': 'F', 'v': 'F'}, {'n': 'G', 'v': 'G'}, {'n': 'H', 'v': 'H'}, {'n': 'I', 'v': 'I'}, {'n': 'J', 'v': 'J'}, {'n': 'K', 'v': 'K'}, {'n': 'L', 'v': 'L'}, {'n': 'M', 'v': 'M'}, {'n': 'N', 'v': 'N'}, {'n': 'O', 'v': 'O'}, {'n': 'P', 'v': 'P'}, {'n': 'Q', 'v': 'Q'}, {'n': 'R', 'v': 'R'}, {'n': 'S', 'v': 'S'}, {'n': 'T', 'v': 'T'}, {'n': 'U', 'v': 'U'}, {'n': 'V', 'v': 'V'}, {'n': 'W', 'v': 'W'}, {'n': 'X', 'v': 'X'}, {'n': 'Y', 'v': 'Y'}, {'n': 'Z', 'v': 'Z'}, {'n': '0-9', 'v': '0'}]}], '2': [{'key': 'class', 'name': '剧情', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '喜剧', 'v': '喜剧'}, {'n': '爱情', 'v': '爱情'}, {'n': '恐怖', 'v': '恐怖'}, {'n': '动作', 'v': '动作'}, {'n': '科幻', 'v': '科幻'}, {'n': '剧情', 'v': '剧情'}, {'n': '战争', 'v': '战争'}, {'n': '警匪', 'v': '警匪'}, {'n': '犯罪', 'v': '犯罪'}, {'n': '动画', 'v': '动画'}, {'n': '奇幻', 'v': '奇幻'}, {'n': '武侠', 'v': '武侠'}, {'n': '冒险', 'v': '冒险'}]}, {'key': 'area', 'name': '地区', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '日本', 'v': '日本'}, {'n': '韩国', 'v': '韩国'}]}, {'key': 'year', 'name': '年份', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '2026', 'v': '2026'}, {'n': '2025', 'v': '2025'}, {'n': '2024', 'v': '2024'}, {'n': '2023', 'v': '2023'}, {'n': '2022', 'v': '2022'}, {'n': '2021', 'v': '2021'}, {'n': '2020', 'v': '2020'}, {'n': '2019', 'v': '2019'}, {'n': '2018', 'v': '2018'}, {'n': '2017', 'v': '2017'}, {'n': '2016', 'v': '2016'}]}, {'key': 'lang', 'name': '语言', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '日语', 'v': '日语'}, {'n': '韩语', 'v': '韩语'}, {'n': '国语', 'v': '国语'}, {'n': '粤语', 'v': '粤语'}, {'n': '英语', 'v': '英语'}]}, {'key': 'by', 'name': '排序', 'init': '', 'value': [{'n': '默认', 'v': ''}, {'n': '最新', 'v': 'time'}, {'n': '人气', 'v': 'hits'}, {'n': '评分', 'v': 'score'}]}, {'key': 'letter', 'name': '字母', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': 'A', 'v': 'A'}, {'n': 'B', 'v': 'B'}, {'n': 'C', 'v': 'C'}, {'n': 'D', 'v': 'D'}, {'n': 'E', 'v': 'E'}, {'n': 'F', 'v': 'F'}, {'n': 'G', 'v': 'G'}, {'n': 'H', 'v': 'H'}, {'n': 'I', 'v': 'I'}, {'n': 'J', 'v': 'J'}, {'n': 'K', 'v': 'K'}, {'n': 'L', 'v': 'L'}, {'n': 'M', 'v': 'M'}, {'n': 'N', 'v': 'N'}, {'n': 'O', 'v': 'O'}, {'n': 'P', 'v': 'P'}, {'n': 'Q', 'v': 'Q'}, {'n': 'R', 'v': 'R'}, {'n': 'S', 'v': 'S'}, {'n': 'T', 'v': 'T'}, {'n': 'U', 'v': 'U'}, {'n': 'V', 'v': 'V'}, {'n': 'W', 'v': 'W'}, {'n': 'X', 'v': 'X'}, {'n': 'Y', 'v': 'Y'}, {'n': 'Z', 'v': 'Z'}, {'n': '0-9', 'v': '0'}]}], '3': [{'key': 'class', 'name': '剧情', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '喜剧', 'v': '喜剧'}, {'n': '爱情', 'v': '爱情'}, {'n': '恐怖', 'v': '恐怖'}, {'n': '动作', 'v': '动作'}, {'n': '科幻', 'v': '科幻'}, {'n': '剧情', 'v': '剧情'}, {'n': '战争', 'v': '战争'}, {'n': '警匪', 'v': '警匪'}, {'n': '犯罪', 'v': '犯罪'}, {'n': '动画', 'v': '动画'}, {'n': '奇幻', 'v': '奇幻'}, {'n': '武侠', 'v': '武侠'}, {'n': '冒险', 'v': '冒险'}]}, {'key': 'area', 'name': '地区', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '美国', 'v': '美国'}, {'n': '法国', 'v': '法国'}, {'n': '英国', 'v': '英国'}, {'n': '德国', 'v': '德国'}, {'n': '意大利', 'v': '意大利'}, {'n': '西班牙', 'v': '西班牙'}, {'n': '葡萄牙', 'v': '葡萄牙'}, {'n': '比利时', 'v': '比利时'}, {'n': '挪威', 'v': '挪威'}, {'n': '丹麦', 'v': '丹麦'}, {'n': '俄罗斯', 'v': '俄罗斯'}]}, {'key': 'year', 'name': '年份', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '2026', 'v': '2026'}, {'n': '2025', 'v': '2025'}, {'n': '2024', 'v': '2024'}, {'n': '2023', 'v': '2023'}, {'n': '2022', 'v': '2022'}, {'n': '2021', 'v': '2021'}, {'n': '2020', 'v': '2020'}, {'n': '2019', 'v': '2019'}, {'n': '2018', 'v': '2018'}, {'n': '2017', 'v': '2017'}, {'n': '2016', 'v': '2016'}]}, {'key': 'lang', 'name': '语言', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '英语', 'v': '英语'}, {'n': '法语', 'v': '法语'}, {'n': '德语', 'v': '德语'}, {'n': '国语', 'v': '国语'}, {'n': '粤语', 'v': '粤语'}]}, {'key': 'by', 'name': '排序', 'init': '', 'value': [{'n': '默认', 'v': ''}, {'n': '最新', 'v': 'time'}, {'n': '人气', 'v': 'hits'}, {'n': '评分', 'v': 'score'}]}, {'key': 'letter', 'name': '字母', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': 'A', 'v': 'A'}, {'n': 'B', 'v': 'B'}, {'n': 'C', 'v': 'C'}, {'n': 'D', 'v': 'D'}, {'n': 'E', 'v': 'E'}, {'n': 'F', 'v': 'F'}, {'n': 'G', 'v': 'G'}, {'n': 'H', 'v': 'H'}, {'n': 'I', 'v': 'I'}, {'n': 'J', 'v': 'J'}, {'n': 'K', 'v': 'K'}, {'n': 'L', 'v': 'L'}, {'n': 'M', 'v': 'M'}, {'n': 'N', 'v': 'N'}, {'n': 'O', 'v': 'O'}, {'n': 'P', 'v': 'P'}, {'n': 'Q', 'v': 'Q'}, {'n': 'R', 'v': 'R'}, {'n': 'S', 'v': 'S'}, {'n': 'T', 'v': 'T'}, {'n': 'U', 'v': 'U'}, {'n': 'V', 'v': 'V'}, {'n': 'W', 'v': 'W'}, {'n': 'X', 'v': 'X'}, {'n': 'Y', 'v': 'Y'}, {'n': 'Z', 'v': 'Z'}, {'n': '0-9', 'v': '0'}]}], '20': [{'key': 'class', 'name': '剧情', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '喜剧', 'v': '喜剧'}, {'n': '爱情', 'v': '爱情'}, {'n': '恐怖', 'v': '恐怖'}, {'n': '动作', 'v': '动作'}, {'n': '科幻', 'v': '科幻'}, {'n': '剧情', 'v': '剧情'}, {'n': '战争', 'v': '战争'}, {'n': '警匪', 'v': '警匪'}, {'n': '犯罪', 'v': '犯罪'}, {'n': '动画', 'v': '动画'}, {'n': '奇幻', 'v': '奇幻'}, {'n': '武侠', 'v': '武侠'}, {'n': '冒险', 'v': '冒险'}]}, {'key': 'area', 'name': '地区', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '大陆', 'v': '大陆'}, {'n': '香港', 'v': '香港'}, {'n': '台湾', 'v': '台湾'}, {'n': '日本', 'v': '日本'}, {'n': '韩国', 'v': '韩国'}, {'n': '美国', 'v': '美国'}, {'n': '法国', 'v': '法国'}, {'n': '英国', 'v': '英国'}, {'n': '德国', 'v': '德国'}, {'n': '意大利', 'v': '意大利'}, {'n': '西班牙', 'v': '西班牙'}, {'n': '葡萄牙', 'v': '葡萄牙'}, {'n': '比利时', 'v': '比利时'}, {'n': '挪威', 'v': '挪威'}, {'n': '丹麦', 'v': '丹麦'}, {'n': '俄罗斯', 'v': '俄罗斯'}, {'n': '泰国', 'v': '泰国'}, {'n': '印度', 'v': '印度'}]}, {'key': 'year', 'name': '年份', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '2026', 'v': '2026'}, {'n': '2025', 'v': '2025'}, {'n': '2024', 'v': '2024'}, {'n': '2023', 'v': '2023'}, {'n': '2022', 'v': '2022'}, {'n': '2021', 'v': '2021'}, {'n': '2020', 'v': '2020'}, {'n': '2019', 'v': '2019'}, {'n': '2018', 'v': '2018'}, {'n': '2017', 'v': '2017'}, {'n': '2016', 'v': '2016'}]}, {'key': 'lang', 'name': '语言', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': '国语', 'v': '国语'}, {'n': '粤语', 'v': '粤语'}, {'n': '日语', 'v': '日语'}, {'n': '韩语', 'v': '韩语'}, {'n': '英语', 'v': '英语'}, {'n': '法语', 'v': '法语'}, {'n': '德语', 'v': '德语'}]}, {'key': 'by', 'name': '排序', 'init': '', 'value': [{'n': '默认', 'v': ''}, {'n': '最新', 'v': 'time'}, {'n': '人气', 'v': 'hits'}, {'n': '评分', 'v': 'score'}]}, {'key': 'letter', 'name': '字母', 'init': '', 'value': [{'n': '全部', 'v': ''}, {'n': 'A', 'v': 'A'}, {'n': 'B', 'v': 'B'}, {'n': 'C', 'v': 'C'}, {'n': 'D', 'v': 'D'}, {'n': 'E', 'v': 'E'}, {'n': 'F', 'v': 'F'}, {'n': 'G', 'v': 'G'}, {'n': 'H', 'v': 'H'}, {'n': 'I', 'v': 'I'}, {'n': 'J', 'v': 'J'}, {'n': 'K', 'v': 'K'}, {'n': 'L', 'v': 'L'}, {'n': 'M', 'v': 'M'}, {'n': 'N', 'v': 'N'}, {'n': 'O', 'v': 'O'}, {'n': 'P', 'v': 'P'}, {'n': 'Q', 'v': 'Q'}, {'n': 'R', 'v': 'R'}, {'n': 'S', 'v': 'S'}, {'n': 'T', 'v': 'T'}, {'n': 'U', 'v': 'U'}, {'n': 'V', 'v': 'V'}, {'n': 'W', 'v': 'W'}, {'n': 'X', 'v': 'X'}, {'n': 'Y', 'v': 'Y'}, {'n': 'Z', 'v': 'Z'}, {'n': '0-9', 'v': '0'}]}]}
-
-FILTER_SLOT = {
-    "tid": 0, "area": 1, "by": 2, "class": 3, "lang": 4, "letter": 5,
-    "plot": 6, "state": 7, "page": 8, "tag": 9, "version": 10, "year": 11,
+FILTERS = {
+    "1": [
+        {
+            "key": "class",
+            "name": "剧情",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "喜剧", "v": "喜剧"},
+                {"n": "爱情", "v": "爱情"},
+                {"n": "恐怖", "v": "恐怖"},
+                {"n": "动作", "v": "动作"},
+                {"n": "科幻", "v": "科幻"},
+                {"n": "剧情", "v": "剧情"},
+                {"n": "战争", "v": "战争"},
+                {"n": "警匪", "v": "警匪"},
+                {"n": "犯罪", "v": "犯罪"},
+                {"n": "动画", "v": "动画"},
+                {"n": "奇幻", "v": "奇幻"},
+                {"n": "武侠", "v": "武侠"},
+                {"n": "冒险", "v": "冒险"},
+            ],
+        },
+        {
+            "key": "area",
+            "name": "地区",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "大陆", "v": "大陆"},
+                {"n": "香港", "v": "香港"},
+                {"n": "台湾", "v": "台湾"},
+                {"n": "澳门", "v": "澳门"},
+            ],
+        },
+        {
+            "key": "year",
+            "name": "年份",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "2026", "v": "2026"},
+                {"n": "2025", "v": "2025"},
+                {"n": "2024", "v": "2024"},
+                {"n": "2023", "v": "2023"},
+                {"n": "2022", "v": "2022"},
+                {"n": "2021", "v": "2021"},
+                {"n": "2020", "v": "2020"},
+                {"n": "2019", "v": "2019"},
+                {"n": "2018", "v": "2018"},
+                {"n": "2017", "v": "2017"},
+                {"n": "2016", "v": "2016"},
+            ],
+        },
+        {
+            "key": "lang",
+            "name": "语言",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "国语", "v": "国语"},
+                {"n": "粤语", "v": "粤语"},
+                {"n": "英语", "v": "英语"},
+            ],
+        },
+        {
+            "key": "by",
+            "name": "排序",
+            "init": "",
+            "value": [
+                {"n": "默认", "v": ""},
+                {"n": "最新", "v": "time"},
+                {"n": "人气", "v": "hits"},
+                {"n": "评分", "v": "score"},
+            ],
+        },
+        {
+            "key": "letter",
+            "name": "字母",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "A", "v": "A"},
+                {"n": "B", "v": "B"},
+                {"n": "C", "v": "C"},
+                {"n": "D", "v": "D"},
+                {"n": "E", "v": "E"},
+                {"n": "F", "v": "F"},
+                {"n": "G", "v": "G"},
+                {"n": "H", "v": "H"},
+                {"n": "I", "v": "I"},
+                {"n": "J", "v": "J"},
+                {"n": "K", "v": "K"},
+                {"n": "L", "v": "L"},
+                {"n": "M", "v": "M"},
+                {"n": "N", "v": "N"},
+                {"n": "O", "v": "O"},
+                {"n": "P", "v": "P"},
+                {"n": "Q", "v": "Q"},
+                {"n": "R", "v": "R"},
+                {"n": "S", "v": "S"},
+                {"n": "T", "v": "T"},
+                {"n": "U", "v": "U"},
+                {"n": "V", "v": "V"},
+                {"n": "W", "v": "W"},
+                {"n": "X", "v": "X"},
+                {"n": "Y", "v": "Y"},
+                {"n": "Z", "v": "Z"},
+                {"n": "0-9", "v": "0"},
+            ],
+        },
+    ],
+    "2": [
+        {
+            "key": "class",
+            "name": "剧情",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "喜剧", "v": "喜剧"},
+                {"n": "爱情", "v": "爱情"},
+                {"n": "恐怖", "v": "恐怖"},
+                {"n": "动作", "v": "动作"},
+                {"n": "科幻", "v": "科幻"},
+                {"n": "剧情", "v": "剧情"},
+                {"n": "战争", "v": "战争"},
+                {"n": "警匪", "v": "警匪"},
+                {"n": "犯罪", "v": "犯罪"},
+                {"n": "动画", "v": "动画"},
+                {"n": "奇幻", "v": "奇幻"},
+                {"n": "武侠", "v": "武侠"},
+                {"n": "冒险", "v": "冒险"},
+            ],
+        },
+        {
+            "key": "area",
+            "name": "地区",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "日本", "v": "日本"},
+                {"n": "韩国", "v": "韩国"},
+            ],
+        },
+        {
+            "key": "year",
+            "name": "年份",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "2026", "v": "2026"},
+                {"n": "2025", "v": "2025"},
+                {"n": "2024", "v": "2024"},
+                {"n": "2023", "v": "2023"},
+                {"n": "2022", "v": "2022"},
+                {"n": "2021", "v": "2021"},
+                {"n": "2020", "v": "2020"},
+                {"n": "2019", "v": "2019"},
+                {"n": "2018", "v": "2018"},
+                {"n": "2017", "v": "2017"},
+                {"n": "2016", "v": "2016"},
+            ],
+        },
+        {
+            "key": "lang",
+            "name": "语言",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "日语", "v": "日语"},
+                {"n": "韩语", "v": "韩语"},
+                {"n": "国语", "v": "国语"},
+                {"n": "粤语", "v": "粤语"},
+                {"n": "英语", "v": "英语"},
+            ],
+        },
+        {
+            "key": "by",
+            "name": "排序",
+            "init": "",
+            "value": [
+                {"n": "默认", "v": ""},
+                {"n": "最新", "v": "time"},
+                {"n": "人气", "v": "hits"},
+                {"n": "评分", "v": "score"},
+            ],
+        },
+        {
+            "key": "letter",
+            "name": "字母",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "A", "v": "A"},
+                {"n": "B", "v": "B"},
+                {"n": "C", "v": "C"},
+                {"n": "D", "v": "D"},
+                {"n": "E", "v": "E"},
+                {"n": "F", "v": "F"},
+                {"n": "G", "v": "G"},
+                {"n": "H", "v": "H"},
+                {"n": "I", "v": "I"},
+                {"n": "J", "v": "J"},
+                {"n": "K", "v": "K"},
+                {"n": "L", "v": "L"},
+                {"n": "M", "v": "M"},
+                {"n": "N", "v": "N"},
+                {"n": "O", "v": "O"},
+                {"n": "P", "v": "P"},
+                {"n": "Q", "v": "Q"},
+                {"n": "R", "v": "R"},
+                {"n": "S", "v": "S"},
+                {"n": "T", "v": "T"},
+                {"n": "U", "v": "U"},
+                {"n": "V", "v": "V"},
+                {"n": "W", "v": "W"},
+                {"n": "X", "v": "X"},
+                {"n": "Y", "v": "Y"},
+                {"n": "Z", "v": "Z"},
+                {"n": "0-9", "v": "0"},
+            ],
+        },
+    ],
+    "3": [
+        {
+            "key": "class",
+            "name": "剧情",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "喜剧", "v": "喜剧"},
+                {"n": "爱情", "v": "爱情"},
+                {"n": "恐怖", "v": "恐怖"},
+                {"n": "动作", "v": "动作"},
+                {"n": "科幻", "v": "科幻"},
+                {"n": "剧情", "v": "剧情"},
+                {"n": "战争", "v": "战争"},
+                {"n": "警匪", "v": "警匪"},
+                {"n": "犯罪", "v": "犯罪"},
+                {"n": "动画", "v": "动画"},
+                {"n": "奇幻", "v": "奇幻"},
+                {"n": "武侠", "v": "武侠"},
+                {"n": "冒险", "v": "冒险"},
+            ],
+        },
+        {
+            "key": "area",
+            "name": "地区",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "美国", "v": "美国"},
+                {"n": "法国", "v": "法国"},
+                {"n": "英国", "v": "英国"},
+                {"n": "德国", "v": "德国"},
+                {"n": "意大利", "v": "意大利"},
+                {"n": "西班牙", "v": "西班牙"},
+                {"n": "葡萄牙", "v": "葡萄牙"},
+                {"n": "比利时", "v": "比利时"},
+                {"n": "挪威", "v": "挪威"},
+                {"n": "丹麦", "v": "丹麦"},
+                {"n": "俄罗斯", "v": "俄罗斯"},
+            ],
+        },
+        {
+            "key": "year",
+            "name": "年份",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "2026", "v": "2026"},
+                {"n": "2025", "v": "2025"},
+                {"n": "2024", "v": "2024"},
+                {"n": "2023", "v": "2023"},
+                {"n": "2022", "v": "2022"},
+                {"n": "2021", "v": "2021"},
+                {"n": "2020", "v": "2020"},
+                {"n": "2019", "v": "2019"},
+                {"n": "2018", "v": "2018"},
+                {"n": "2017", "v": "2017"},
+                {"n": "2016", "v": "2016"},
+            ],
+        },
+        {
+            "key": "lang",
+            "name": "语言",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "英语", "v": "英语"},
+                {"n": "法语", "v": "法语"},
+                {"n": "德语", "v": "德语"},
+                {"n": "国语", "v": "国语"},
+                {"n": "粤语", "v": "粤语"},
+            ],
+        },
+        {
+            "key": "by",
+            "name": "排序",
+            "init": "",
+            "value": [
+                {"n": "默认", "v": ""},
+                {"n": "最新", "v": "time"},
+                {"n": "人气", "v": "hits"},
+                {"n": "评分", "v": "score"},
+            ],
+        },
+        {
+            "key": "letter",
+            "name": "字母",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "A", "v": "A"},
+                {"n": "B", "v": "B"},
+                {"n": "C", "v": "C"},
+                {"n": "D", "v": "D"},
+                {"n": "E", "v": "E"},
+                {"n": "F", "v": "F"},
+                {"n": "G", "v": "G"},
+                {"n": "H", "v": "H"},
+                {"n": "I", "v": "I"},
+                {"n": "J", "v": "J"},
+                {"n": "K", "v": "K"},
+                {"n": "L", "v": "L"},
+                {"n": "M", "v": "M"},
+                {"n": "N", "v": "N"},
+                {"n": "O", "v": "O"},
+                {"n": "P", "v": "P"},
+                {"n": "Q", "v": "Q"},
+                {"n": "R", "v": "R"},
+                {"n": "S", "v": "S"},
+                {"n": "T", "v": "T"},
+                {"n": "U", "v": "U"},
+                {"n": "V", "v": "V"},
+                {"n": "W", "v": "W"},
+                {"n": "X", "v": "X"},
+                {"n": "Y", "v": "Y"},
+                {"n": "Z", "v": "Z"},
+                {"n": "0-9", "v": "0"},
+            ],
+        },
+    ],
+    "20": [
+        {
+            "key": "class",
+            "name": "剧情",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "喜剧", "v": "喜剧"},
+                {"n": "爱情", "v": "爱情"},
+                {"n": "恐怖", "v": "恐怖"},
+                {"n": "动作", "v": "动作"},
+                {"n": "科幻", "v": "科幻"},
+                {"n": "剧情", "v": "剧情"},
+                {"n": "战争", "v": "战争"},
+                {"n": "警匪", "v": "警匪"},
+                {"n": "犯罪", "v": "犯罪"},
+                {"n": "动画", "v": "动画"},
+                {"n": "奇幻", "v": "奇幻"},
+                {"n": "武侠", "v": "武侠"},
+                {"n": "冒险", "v": "冒险"},
+            ],
+        },
+        {
+            "key": "area",
+            "name": "地区",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "大陆", "v": "大陆"},
+                {"n": "香港", "v": "香港"},
+                {"n": "台湾", "v": "台湾"},
+                {"n": "日本", "v": "日本"},
+                {"n": "韩国", "v": "韩国"},
+                {"n": "美国", "v": "美国"},
+                {"n": "法国", "v": "法国"},
+                {"n": "英国", "v": "英国"},
+                {"n": "德国", "v": "德国"},
+                {"n": "意大利", "v": "意大利"},
+                {"n": "西班牙", "v": "西班牙"},
+                {"n": "葡萄牙", "v": "葡萄牙"},
+                {"n": "比利时", "v": "比利时"},
+                {"n": "挪威", "v": "挪威"},
+                {"n": "丹麦", "v": "丹麦"},
+                {"n": "俄罗斯", "v": "俄罗斯"},
+                {"n": "泰国", "v": "泰国"},
+                {"n": "印度", "v": "印度"},
+            ],
+        },
+        {
+            "key": "year",
+            "name": "年份",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "2026", "v": "2026"},
+                {"n": "2025", "v": "2025"},
+                {"n": "2024", "v": "2024"},
+                {"n": "2023", "v": "2023"},
+                {"n": "2022", "v": "2022"},
+                {"n": "2021", "v": "2021"},
+                {"n": "2020", "v": "2020"},
+                {"n": "2019", "v": "2019"},
+                {"n": "2018", "v": "2018"},
+                {"n": "2017", "v": "2017"},
+                {"n": "2016", "v": "2016"},
+            ],
+        },
+        {
+            "key": "lang",
+            "name": "语言",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "国语", "v": "国语"},
+                {"n": "粤语", "v": "粤语"},
+                {"n": "日语", "v": "日语"},
+                {"n": "韩语", "v": "韩语"},
+                {"n": "英语", "v": "英语"},
+                {"n": "法语", "v": "法语"},
+                {"n": "德语", "v": "德语"},
+            ],
+        },
+        {
+            "key": "by",
+            "name": "排序",
+            "init": "",
+            "value": [
+                {"n": "默认", "v": ""},
+                {"n": "最新", "v": "time"},
+                {"n": "人气", "v": "hits"},
+                {"n": "评分", "v": "score"},
+            ],
+        },
+        {
+            "key": "letter",
+            "name": "字母",
+            "init": "",
+            "value": [
+                {"n": "全部", "v": ""},
+                {"n": "A", "v": "A"},
+                {"n": "B", "v": "B"},
+                {"n": "C", "v": "C"},
+                {"n": "D", "v": "D"},
+                {"n": "E", "v": "E"},
+                {"n": "F", "v": "F"},
+                {"n": "G", "v": "G"},
+                {"n": "H", "v": "H"},
+                {"n": "I", "v": "I"},
+                {"n": "J", "v": "J"},
+                {"n": "K", "v": "K"},
+                {"n": "L", "v": "L"},
+                {"n": "M", "v": "M"},
+                {"n": "N", "v": "N"},
+                {"n": "O", "v": "O"},
+                {"n": "P", "v": "P"},
+                {"n": "Q", "v": "Q"},
+                {"n": "R", "v": "R"},
+                {"n": "S", "v": "S"},
+                {"n": "T", "v": "T"},
+                {"n": "U", "v": "U"},
+                {"n": "V", "v": "V"},
+                {"n": "W", "v": "W"},
+                {"n": "X", "v": "X"},
+                {"n": "Y", "v": "Y"},
+                {"n": "Z", "v": "Z"},
+                {"n": "0-9", "v": "0"},
+            ],
+        },
+    ],
 }
 
-CARD_PRIMARY_RE = re.compile(r'<a[^>]+class=["\'][^"\']*stui-vodlist__thumb[^"\']*["\'][^>]*>([\s\S]{0,600}?)</a>', re.I)
-CARD_FALLBACK_RE = re.compile(r'class=["\']title text-overflow["\'][^>]*>\s*<a[^>]+href=["\']/vodhtml/(\d+)\.html["\'][^>]*title=["\']([^"\']*)["\']', re.I)
+FILTER_SLOT = {
+    "tid": 0,
+    "area": 1,
+    "by": 2,
+    "class": 3,
+    "lang": 4,
+    "letter": 5,
+    "plot": 6,
+    "state": 7,
+    "page": 8,
+    "tag": 9,
+    "version": 10,
+    "year": 11,
+}
+
+CARD_PRIMARY_RE = re.compile(
+    r'<a[^>]+class=["\'][^"\']*stui-vodlist__thumb[^"\']*["\'][^>]*>([\s\S]{0,600}?)</a>', re.I
+)
+CARD_FALLBACK_RE = re.compile(
+    r'class=["\']title text-overflow["\'][^>]*>\s*<a[^>]+href=["\']/vodhtml/(\d+)\.html["\'][^>]*title=["\']([^"\']*)["\']',
+    re.I,
+)
 HREF_VID_RE = re.compile(r'href=["\']/vodhtml/(\d+)\.html["\']', re.I)
 TITLE_ATTR_RE = re.compile(r'title=["\']([^"\']*)["\']', re.I)
-PIC_TEXT_RE = re.compile(r'<span[^>]+class=["\'][^"\']*pic-text[^"\']*["\'][^>]*>([\s\S]*?)</span>', re.I)
-DETAIL_BLOCK_RE1 = re.compile(r'<div[^>]+class=["\']stui-content__detail["\'][^>]*>([\s\S]*?)<div[^>]+class=["\']play-btn', re.I)
-DETAIL_BLOCK_RE2 = re.compile(r'<div[^>]+class=["\']stui-content__detail["\'][^>]*>([\s\S]{0,4000})', re.I)
+PIC_TEXT_RE = re.compile(
+    r'<span[^>]+class=["\'][^"\']*pic-text[^"\']*["\'][^>]*>([\s\S]*?)</span>', re.I
+)
+DETAIL_BLOCK_RE1 = re.compile(
+    r'<div[^>]+class=["\']stui-content__detail["\'][^>]*>([\s\S]*?)<div[^>]+class=["\']play-btn',
+    re.I,
+)
+DETAIL_BLOCK_RE2 = re.compile(
+    r'<div[^>]+class=["\']stui-content__detail["\'][^>]*>([\s\S]{0,4000})', re.I
+)
 H1_RE = re.compile(r"<h1[^>]*>([\s\S]*?)</h1>", re.I)
-DETAIL_PIC_RE = re.compile(r'<div[^>]+class=["\']stui-content__thumb["\'][^>]*>[\s\S]{0,400}?data-original=["\']([^"\']+)["\']', re.I)
-OG_IMAGE_RE = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', re.I)
-THUMB_REM_RE = re.compile(r'<div[^>]+class=["\']stui-content__thumb["\'][^>]*>[\s\S]{0,600}?<span[^>]+class=["\'][^"\']*pic-text[^"\']*["\'][^>]*>([\s\S]*?)</span>', re.I)
-DESC_RE1 = re.compile(r'id=["\']desc["\'][\s\S]{0,800}?<div[^>]+class=["\']stui-pannel_bd["\'][^>]*>\s*<p[^>]*>([\s\S]*?)</p>', re.I)
+DETAIL_PIC_RE = re.compile(
+    r'<div[^>]+class=["\']stui-content__thumb["\'][^>]*>[\s\S]{0,400}?data-original=["\']([^"\']+)["\']',
+    re.I,
+)
+OG_IMAGE_RE = re.compile(
+    r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', re.I
+)
+THUMB_REM_RE = re.compile(
+    r'<div[^>]+class=["\']stui-content__thumb["\'][^>]*>[\s\S]{0,600}?<span[^>]+class=["\'][^"\']*pic-text[^"\']*["\'][^>]*>([\s\S]*?)</span>',
+    re.I,
+)
+DESC_RE1 = re.compile(
+    r'id=["\']desc["\'][\s\S]{0,800}?<div[^>]+class=["\']stui-pannel_bd["\'][^>]*>\s*<p[^>]*>([\s\S]*?)</p>',
+    re.I,
+)
 DESC_RE2 = re.compile(r'<p[^>]+class=["\']desc[^"\']*["\'][^>]*>([\s\S]*?)</p>', re.I)
-YEAR_FALLBACK_RE = re.compile(r'年份：\s*</span>\s*<a[^>]*>\s*((?:19|20)\d{2})', re.I)
+YEAR_FALLBACK_RE = re.compile(r"年份：\s*</span>\s*<a[^>]*>\s*((?:19|20)\d{2})", re.I)
 YEAR_VALID_RE = re.compile(r"^(19|20)\d{2}$")
 TABS_UL_RE = re.compile(r'<ul[^>]+class=["\']nav nav-tabs[^"\']*["\'][^>]*>([\s\S]*?)</ul>', re.I)
 TAB_A_RE = re.compile(r'<a[^>]+data-toggle=["\']tab["\'][^>]*>([\s\S]*?)</a>', re.I)
 SMALL_RE = re.compile(r"<small>[\s\S]*?</small>", re.I)
-PLAYLIST_UL_RE = re.compile(r'<ul[^>]+class=["\']stui-content__playlist[^"\']*["\'][^>]*>([\s\S]*?)</ul>', re.I)
+PLAYLIST_UL_RE = re.compile(
+    r'<ul[^>]+class=["\']stui-content__playlist[^"\']*["\'][^>]*>([\s\S]*?)</ul>', re.I
+)
 EP_A_RE = re.compile(r'<a[^>]+href=["\'](/vodplay/[^"\']+\.html)["\'][^>]*>([^<]*)</a>', re.I)
-GUESS_UL_RE = re.compile(r'<ul[^>]+class=["\'][^"\']*stui-vodlist__bd[^"\']*["\'][^>]*>([\s\S]*?)</ul>', re.I)
+GUESS_UL_RE = re.compile(
+    r'<ul[^>]+class=["\'][^"\']*stui-vodlist__bd[^"\']*["\'][^>]*>([\s\S]*?)</ul>', re.I
+)
 PLAYER_AAAA_RE = re.compile(r"player_aaaa\s*=\s*(\{[\s\S]*?\})\s*</script>", re.I)
 CFG_URL_RE = re.compile(r'"url"\s*:\s*"([^"]*)"')
 CFG_ENC_RE = re.compile(r'"encrypt"\s*:\s*"?(\d)"?')
@@ -281,13 +792,15 @@ class Spider(BaseSpider):
             remark = strip_tags(rm.group(1)) if rm else ""
             status = (BRAND + " | " + remark) if remark else BRAND
             seen.add(vid)
-            items.append({
-                "vod_id": vid,
-                "vod_name": title,
-                "vod_pic": self._format_poster(raw_pic),
-                "vod_remarks": status,
-                "style": {"type": "rect", "ratio": POSTER_RATIO},
-            })
+            items.append(
+                {
+                    "vod_id": vid,
+                    "vod_name": title,
+                    "vod_pic": self._format_poster(raw_pic),
+                    "vod_remarks": status,
+                    "style": {"type": "rect", "ratio": POSTER_RATIO},
+                }
+            )
         if items:
             return items
         for m in CARD_FALLBACK_RE.finditer(text):
@@ -295,13 +808,15 @@ class Spider(BaseSpider):
             if not f_vid or f_vid in seen:
                 continue
             seen.add(f_vid)
-            items.append({
-                "vod_id": f_vid,
-                "vod_name": strip_tags(m.group(2)) or f_vid,
-                "vod_pic": "",
-                "vod_remarks": BRAND,
-                "style": {"type": "rect", "ratio": POSTER_RATIO},
-            })
+            items.append(
+                {
+                    "vod_id": f_vid,
+                    "vod_name": strip_tags(m.group(2)) or f_vid,
+                    "vod_pic": "",
+                    "vod_remarks": BRAND,
+                    "style": {"type": "rect", "ratio": POSTER_RATIO},
+                }
+            )
         return items
 
     # ---------- url builders ----------
@@ -423,7 +938,12 @@ class Spider(BaseSpider):
     # ---------- detail ----------
 
     def _extract_field(self, block, label):
-        reg = re.compile(r'<span[^>]+class=["\']text-muted[^"\']*["\'][^>]*>\s*' + label + r'：\s*</span>([\s\S]*?)(?:<span[^>]+class=["\']split-line["\']|</p>)', re.I)
+        reg = re.compile(
+            r'<span[^>]+class=["\']text-muted[^"\']*["\'][^>]*>\s*'
+            + label
+            + r'：\s*</span>([\s\S]*?)(?:<span[^>]+class=["\']split-line["\']|</p>)',
+            re.I,
+        )
         m = reg.search(block or "")
         return strip_tags(m.group(1)) if m else ""
 
@@ -447,7 +967,11 @@ class Spider(BaseSpider):
                 ep_name = ep_name.replace("$", "_").replace("#", "_")
                 episodes.append((ep_name, play_path))
             if episodes:
-                raw_name = tab_names[idx] if idx < len(tab_names) and tab_names[idx] else ("专线" + str(idx + 1))
+                raw_name = (
+                    tab_names[idx]
+                    if idx < len(tab_names) and tab_names[idx]
+                    else ("专线" + str(idx + 1))
+                )
                 sources.append(("" + raw_name, episodes))
             idx += 1
         return sources
@@ -516,7 +1040,11 @@ class Spider(BaseSpider):
             year_text = ym.group(1) if ym else ""
 
         rem_m = THUMB_REM_RE.search(html)
-        remark = strip_tags(rem_m.group(1)) if rem_m else (("更新：" + update_text) if update_text else "")
+        remark = (
+            strip_tags(rem_m.group(1))
+            if rem_m
+            else (("更新：" + update_text) if update_text else "")
+        )
         status = (BRAND + " | " + remark) if remark else BRAND
 
         desc_m = DESC_RE1.search(html)
@@ -674,14 +1202,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -777,11 +1305,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -814,7 +1341,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -867,7 +1404,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -875,7 +1411,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -956,16 +1492,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

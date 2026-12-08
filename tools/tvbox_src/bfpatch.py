@@ -158,7 +158,11 @@ def check_file(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     have = [n for n, m in BLOCK_START.items() if m in text]
     miss = [n for n in BLOCK_START if n not in have]
-    shim = "shim" if SHIM_MARK in text else ("NO-shim(has import requests)" if "import requests" in text else "no-requests")
+    shim = (
+        "shim"
+        if SHIM_MARK in text
+        else ("NO-shim(has import requests)" if "import requests" in text else "no-requests")
+    )
     return f"{shim:>26} | have={','.join(have) or '-'} | miss={','.join(miss) or '-'}"
 
 

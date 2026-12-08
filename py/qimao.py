@@ -28,16 +28,24 @@ class Spider(BaseSpider):
         ("10000000-0000-4000-8000-0000000000b4", "影视综艺"),
     ]
     LINE_FILTERS = [
-        {"key": "sort", "name": "排序", "value": [
-            {"n": "默认", "v": "default"},
-            {"n": "最新", "v": "latest"},
-            {"n": "最热", "v": "hot"},
-        ]},
-        {"key": "status", "name": "状态", "value": [
-            {"n": "全部", "v": "all"},
-            {"n": "连载中", "v": "ongoing"},
-            {"n": "已完结", "v": "completed"},
-        ]},
+        {
+            "key": "sort",
+            "name": "排序",
+            "value": [
+                {"n": "默认", "v": "default"},
+                {"n": "最新", "v": "latest"},
+                {"n": "最热", "v": "hot"},
+            ],
+        },
+        {
+            "key": "status",
+            "name": "状态",
+            "value": [
+                {"n": "全部", "v": "all"},
+                {"n": "连载中", "v": "ongoing"},
+                {"n": "已完结", "v": "completed"},
+            ],
+        },
     ]
 
     def getName(self):
@@ -184,13 +192,15 @@ class Spider(BaseSpider):
         for e in raw_eps:
             if not isinstance(e, dict):
                 continue
-            episodes.append({
-                "id": str(e.get("id") or ""),
-                "index": self._num(e.get("indexNo")),
-                "title": str(e.get("title") or ""),
-                "locked": bool(e.get("locked")),
-                "seo": str(e.get("seoContentUrl") or ""),
-            })
+            episodes.append(
+                {
+                    "id": str(e.get("id") or ""),
+                    "index": self._num(e.get("indexNo")),
+                    "title": str(e.get("title") or ""),
+                    "locked": bool(e.get("locked")),
+                    "seo": str(e.get("seoContentUrl") or ""),
+                }
+            )
         episodes.sort(key=lambda x: x["index"])
         prefix = ""
         for ep in episodes:
@@ -250,7 +260,13 @@ class Spider(BaseSpider):
                 pagecount = (total + self.PAGE_SIZE - 1) // self.PAGE_SIZE
             elif res.get("hasMore"):
                 pagecount = page + 1
-        return {"list": items, "page": page, "pagecount": pagecount, "limit": len(items), "total": len(items)}
+        return {
+            "list": items,
+            "page": page,
+            "pagecount": pagecount,
+            "limit": len(items),
+            "total": len(items),
+        }
 
     def searchContent(self, key, quick, pg="1"):
         try:
@@ -265,7 +281,13 @@ class Spider(BaseSpider):
             items = self._card_list(res)
         elif isinstance(res, dict):
             items = self._card_list(res.get("items"))
-        return {"list": items, "page": page, "pagecount": page, "limit": len(items), "total": len(items)}
+        return {
+            "list": items,
+            "page": page,
+            "pagecount": page,
+            "limit": len(items),
+            "total": len(items),
+        }
 
     def detailContent(self, ids):
         if not ids:
@@ -289,7 +311,9 @@ class Spider(BaseSpider):
             idx = ep["index"]
             name = ep["title"] or ("第" + str(idx) + "集")
             candidate = ep["seo"] or self._build_seo(prefix, idx)
-            val = json.dumps({"did": did, "epId": ep["id"], "idx": idx, "seo": candidate}, ensure_ascii=False)
+            val = json.dumps(
+                {"did": did, "epId": ep["id"], "idx": idx, "seo": candidate}, ensure_ascii=False
+            )
             episodes.append(name + "$" + val)
         notes = []
         eps_n = self._num(drama.get("episodeCount")) if isinstance(drama, dict) else len(raw_eps)
@@ -358,7 +382,14 @@ class Spider(BaseSpider):
         if not target and did and ep_id:
             tok = self._device_token()
             if tok:
-                res = self._api("/dramas/" + urllib.parse.quote(did, safe="") + "/episodes/" + urllib.parse.quote(ep_id, safe="") + "/play", token=tok)
+                res = self._api(
+                    "/dramas/"
+                    + urllib.parse.quote(did, safe="")
+                    + "/episodes/"
+                    + urllib.parse.quote(ep_id, safe="")
+                    + "/play",
+                    token=tok,
+                )
                 if isinstance(res, dict) and res.get("playUrl"):
                     target = str(res["playUrl"]).strip()
         headers = {"User-Agent": self.UA, "Referer": self.host + "/"}
@@ -393,14 +424,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -496,11 +527,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -533,7 +563,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -586,7 +626,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -594,7 +633,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -675,16 +714,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

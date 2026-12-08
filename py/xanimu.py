@@ -38,8 +38,10 @@ except Exception:
                 raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
 
     class _BfRequests(object):
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+        UA = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
 
         def _open(self, url, headers=None, timeout=10, data=None):
             hdrs = {"User-Agent": self.UA}
@@ -71,7 +73,7 @@ except Exception:
                     code = int(code)
                 except Exception:
                     code = -1
-                err = _BfResp(code, b'', url, {})
+                err = _BfResp(code, b"", url, {})
                 err.error = str(exc)
                 return err
 
@@ -107,7 +109,10 @@ STATIC_CATS = [
     ("/zh-CN/36900-2d/", "2D"),
     ("/zh-CN/5-3d-%E6%97%A0%E5%B0%BD/", "3D"),
     ("/zh-CN/17-ahegao-%E6%97%A0%E5%B0%BD/", "Ahegao"),
-    ("/zh-CN/%E7%94%9F%E6%88%90%E4%BA%86-61627-%E4%B8%AA%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/", "AI色情"),
+    (
+        "/zh-CN/%E7%94%9F%E6%88%90%E4%BA%86-61627-%E4%B8%AA%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/",
+        "AI色情",
+    ),
     ("/zh-CN/47418%E5%A4%96%E6%98%9F%E4%BA%BA/", "外侨"),
 ]
 
@@ -115,7 +120,10 @@ FALLBACK_CATS = [
     ("/zh-CN/36900-2d/", "2D"),
     ("/zh-CN/5-3d-%E6%97%A0%E5%B0%BD/", "3D"),
     ("/zh-CN/17-ahegao-%E6%97%A0%E5%B0%BD/", "Ahegao"),
-    ("/zh-CN/%E7%94%9F%E6%88%90%E4%BA%86-61627-%E4%B8%AA%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/", "AI色情"),
+    (
+        "/zh-CN/%E7%94%9F%E6%88%90%E4%BA%86-61627-%E4%B8%AA%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/",
+        "AI色情",
+    ),
     ("/zh-CN/47418%E5%A4%96%E6%98%9F%E4%BA%BA/", "外侨"),
 ]
 
@@ -141,7 +149,9 @@ FALLBACK_TAGS = [
 
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
-BLOCK_RE = re.compile(r'<div[^>]*class=["\']([^"\']*video-block[^"\']*)["\'][^>]*>([\s\S]*?)</div>\s*</div>')
+BLOCK_RE = re.compile(
+    r'<div[^>]*class=["\']([^"\']*video-block[^"\']*)["\'][^>]*>([\s\S]*?)</div>\s*</div>'
+)
 HREF_RE = re.compile(r'href=["\']([^"\']+)["\']')
 IMG_RE = re.compile(r'(?:data-src|src)=["\']([^"\']+)["\']')
 TITLE_ATTR_RE = re.compile(r'title=["\']([^"\']+)["\']')
@@ -150,11 +160,15 @@ DUR_RE = re.compile(r'class=["\'][^"\']*(?:duration|time)[^"\']*["\'][^>]*>([^<]
 SLUG_RE = re.compile(r"/zh-CN/\d+-([^/]+)/?")
 ANCHOR_RE = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>([\s\S]*?)</a>')
 TITLE_TAG_RE = re.compile(r"<title>([\s\S]*?)</title>", re.I)
-OG_IMAGE_RE = re.compile(r'<meta[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', re.I)
+OG_IMAGE_RE = re.compile(
+    r'<meta[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', re.I
+)
 VIDEO_POSTER_RE = re.compile(r'<video[^>]+poster=["\']([^"\']+)["\']', re.I)
 VIDEO_SRC_RE = re.compile(r'<video[^>]+src=["\']([^"\']+)["\']', re.I)
 MP4_POOL_RE = re.compile(r'["\'](https?:[^"\']+\.mp4[^"\']*)["\']', re.I)
-DURATION_JSON_RE = re.compile(r'"duration":\s*"P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?"')
+DURATION_JSON_RE = re.compile(
+    r'"duration":\s*"P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?"'
+)
 NAV_B64_RE = re.compile(r'["\']([A-Za-z0-9+/=]{100,})["\']')
 NAV_HREF_RE = re.compile(r'href=["\'](https?://[^"\'/?#]+)[^"\']*["\']', re.I)
 HOST_ORIGIN_RE = re.compile(r"^(https?://[^/?#]+)", re.I)
@@ -162,6 +176,7 @@ ABS_PATH_RE = re.compile(r"^https?://[^/]+(/[^\"']*)$")
 
 
 # ---------- text helpers ----------
+
 
 def strip_tags(s):
     return TAG_RE.sub("", str(s or ""))
@@ -223,7 +238,7 @@ def path_of(raw, host):
     if not u:
         return ""
     if host and u.startswith(host):
-        u = u[len(host):]
+        u = u[len(host) :]
     m = ABS_PATH_RE.match(u)
     if m:
         u = m.group(1)
@@ -231,6 +246,7 @@ def path_of(raw, host):
 
 
 # ---------- spider ----------
+
 
 class Spider(BaseSpider):
     def __init__(self):
@@ -337,7 +353,9 @@ class Spider(BaseSpider):
     def _fetch_nav_host(self):
         for nav in NAV_URLS:
             try:
-                resp = requests.get(nav, headers={"User-Agent": UA, "Accept": "text/html,*/*"}, timeout=8)
+                resp = requests.get(
+                    nav, headers={"User-Agent": UA, "Accept": "text/html,*/*"}, timeout=8
+                )
                 text = resp.text if resp is not None else ""
             except Exception:
                 text = ""
@@ -375,7 +393,7 @@ class Spider(BaseSpider):
                                 return alive
             card_idx = text.lower().find(SITE_NAME.lower())
             if card_idx != -1:
-                snippet = text[max(0, card_idx - 100):card_idx + 500]
+                snippet = text[max(0, card_idx - 100) : card_idx + 500]
                 for hm in NAV_HREF_RE.finditer(snippet):
                     cand = normalize_host(hm.group(1))
                     if cand and "x99dh" not in cand:
@@ -422,7 +440,6 @@ class Spider(BaseSpider):
             return best
         return "", host
 
-
     # ---------- posters and cards ----------
 
     def _image_address(self, raw_url, host):
@@ -454,7 +471,11 @@ class Spider(BaseSpider):
             path = path_of(href_m.group(1), host)
             if not path.startswith("/zh-CN/"):
                 continue
-            if "/%E7%B1%BB%E5%88%AB/" in path or "/4875-" in path or "/%E8%A1%8C%E6%9D%8E%E7%89%8C/" in path:
+            if (
+                "/%E7%B1%BB%E5%88%AB/" in path
+                or "/4875-" in path
+                or "/%E8%A1%8C%E6%9D%8E%E7%89%8C/" in path
+            ):
                 continue
             if path in ("/zh-CN/", "/zh-CN"):
                 continue
@@ -591,7 +612,6 @@ class Spider(BaseSpider):
                     items = retry_items
         return self._page_form(items, page)
 
-
     # ---------- detail ----------
 
     def _parse_duration_text(self, html):
@@ -609,7 +629,13 @@ class Spider(BaseSpider):
         mm = (total % 3600) // 60
         ss = total % 60
         if h > 0:
-            return str(h) + ":" + ("0" + str(mm) if mm < 10 else str(mm)) + ":" + ("0" + str(ss) if ss < 10 else str(ss))
+            return (
+                str(h)
+                + ":"
+                + ("0" + str(mm) if mm < 10 else str(mm))
+                + ":"
+                + ("0" + str(ss) if ss < 10 else str(ss))
+            )
         return str(mm) + ":" + ("0" + str(ss) if ss < 10 else str(ss))
 
     def _parse_detail_tags(self, html):
@@ -724,7 +750,11 @@ class Spider(BaseSpider):
     def playerContent(self, flag, id, vipFlags):
         vod_id = str(id or "")
         if not vod_id:
-            return {"parse": 1, "url": self.host + "/", "header": {"User-Agent": UA, "Referer": self.host + "/"}}
+            return {
+                "parse": 1,
+                "url": self.host + "/",
+                "header": {"User-Agent": UA, "Referer": self.host + "/"},
+            }
         text, eff_host = self._fetch_text(self.host + vod_id, self.host)
         headers = {"User-Agent": UA, "Referer": eff_host + "/"}
         if not text:
@@ -748,14 +778,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -851,11 +881,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -888,7 +917,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -941,7 +980,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -949,7 +987,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -1030,16 +1068,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):

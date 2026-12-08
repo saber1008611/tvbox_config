@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """追踪蜘蛛内部真实发出的 HTTP 请求（url / 状态码 / 长度 / 是否含关键标记）。"""
+
 import importlib.util
 import io
 import os
@@ -17,6 +18,7 @@ PY_DIR = r"G:\code\tvbox\myrepo\repo\py"
 LOG = []
 
 if os.environ.get("BF_NO_REQUESTS") == "1":
+
     class _BlockRequests(object):
         def find_spec(self, name, path=None, target=None):
             if name == "requests" or name.startswith("requests."):
@@ -87,7 +89,7 @@ def run(name, cls_id, page="1"):
     print("categoryContent(%r) -> %d items" % (cls_id, len(res.get("list", []))))
     for u, code, ln, head in LOG:
         flag = ""
-        for mark in (b"<li", b"class=\"", b"video", b"m3u8", b"item"):
+        for mark in (b"<li", b'class="', b"video", b"m3u8", b"item"):
             if mark in head:
                 flag += " " + mark.decode()
         print("  HTTP %-4s len=%-7d %s %s" % (code, ln, u[:130], flag))

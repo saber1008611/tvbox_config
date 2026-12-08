@@ -4,11 +4,20 @@ import pathlib
 D = pathlib.Path(r"G:\code\tvbox\myrepo\repo\py")
 
 FILES = [
-    "dushe.py", "5x5x18.py", "51heiliao.py", "cartoon18.py", "qimao.py",
-    "taolu.py", "yinghua.py", "lubo.py", "avxingqiu.py", "ixxx.py", "xanimu.py",
+    "dushe.py",
+    "5x5x18.py",
+    "51heiliao.py",
+    "cartoon18.py",
+    "qimao.py",
+    "taolu.py",
+    "yinghua.py",
+    "lubo.py",
+    "avxingqiu.py",
+    "ixxx.py",
+    "xanimu.py",
 ]
 
-NEW_WRAP = '''def _bf_max_host(url):
+NEW_WRAP = """def _bf_max_host(url):
     try:
         return url.split("://", 1)[1].split("/", 1)[0].lower()
     except Exception:
@@ -75,9 +84,9 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('''
+for _bf_name in ("""
 
-BRAND_BLOCK = '''
+BRAND_BLOCK = """
 
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
@@ -158,9 +167,9 @@ def _bf_brand_wrap(cls):
 
 _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
-'''
+"""
 
-IX_MP4_BLOCK = '''
+IX_MP4_BLOCK = """
 
 # --- bf mp4 resolve ---
 def _bf_no_redirect(u, referer=""):
@@ -217,7 +226,7 @@ def _bf_playerContent(self, flag, vid, vip_flags=None):
 
 Spider.playerContent = _bf_playerContent
 # --- end bf mp4 resolve ---
-'''
+"""
 
 
 def patch_relay_wrap(text):
@@ -228,8 +237,12 @@ def patch_relay_wrap(text):
     idx = rest.find(marker)
     if idx < 0:
         return text
-    tail = rest[idx + 1:]
-    head = head.replace("_BF_RELAY = ", '_BF_PROBE_UA = (\n    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "\n    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"\n)\n\n_BF_RELAY = ', 1)
+    tail = rest[idx + 1 :]
+    head = head.replace(
+        "_BF_RELAY = ",
+        '_BF_PROBE_UA = (\n    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "\n    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"\n)\n\n_BF_RELAY = ',
+        1,
+    )
     return head + NEW_WRAP + tail.lstrip("\n")
 
 
@@ -246,9 +259,9 @@ def main():
         if name == "avxingqiu.py":
             old = (
                 "    def _wash_url(self, url):\n"
-                "        if not M3U8_WASH_RE.search(url or \"\"):\n"
+                '        if not M3U8_WASH_RE.search(url or ""):\n'
                 "            return url\n"
-                "        return CLEAN_WORKER + \"?u=\" + quote(url, safe=\"\") + \"&r=\" + quote(self.host + \"/\", safe=\"\")\n"
+                '        return CLEAN_WORKER + "?u=" + quote(url, safe="") + "&r=" + quote(self.host + "/", safe="")\n'
             )
             new = "    def _wash_url(self, url):\n        return url\n"
             if old in text:

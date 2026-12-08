@@ -17,6 +17,7 @@ Python spider 的 _check_drift_domain() 会优先读 options["domain"]，
     python gen_butterfly.py            # 全量
     python gen_butterfly.py --limit 8  # 只处理前 8 个（试跑）
 """
+
 import argparse
 import json
 import os
@@ -27,6 +28,7 @@ import urllib.parse
 try:
     import requests
     import urllib3
+
     urllib3.disable_warnings()
 except ImportError:
     sys.exit("需要 requests：pip install requests")
@@ -41,8 +43,10 @@ REPORT = os.path.join(HERE, "probe_report.json")
 RELAY = "https://tvboxsaber.dpdns.org"
 PY_BASE = "https://sub.lytvs.top/pydl/"
 PY_TK = "?tk=tk_7ffd681f"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+)
 
 DOMAIN_RE = re.compile(r'"(https?://[^"\s]+)"')
 
@@ -78,8 +82,13 @@ def parse_domains(src):
 def probe(url, timeout=8):
     """直连探测。返回 (ok, note)。"""
     try:
-        r = requests.get(url.rstrip("/") + "/", headers={"User-Agent": UA},
-                         timeout=timeout, verify=False, allow_redirects=True)
+        r = requests.get(
+            url.rstrip("/") + "/",
+            headers={"User-Agent": UA},
+            timeout=timeout,
+            verify=False,
+            allow_redirects=True,
+        )
         if r.status_code < 400:
             return True, "direct:%d" % r.status_code
         return False, "direct:%d" % r.status_code
@@ -126,7 +135,7 @@ def main():
 
     keys = load_keys()
     if args.limit:
-        keys = keys[:args.limit]
+        keys = keys[: args.limit]
     keyset = set(keys)
 
     reports = []
@@ -140,8 +149,12 @@ def main():
         info = parse_domains(src)
         if args.no_probe:
             base = relay_of(info["defaultDomains"][0]) if info["defaultDomains"] else None
-            rep = {"key": key, "mode": "relay-forced", "chosen": base,
-                   "candidates": [{"url": u} for u in info["defaultDomains"]]}
+            rep = {
+                "key": key,
+                "mode": "relay-forced",
+                "chosen": base,
+                "candidates": [{"url": u} for u in info["defaultDomains"]],
+            }
         else:
             base, rep = choose_base(key, info)
         rep["py"] = py_url(key)

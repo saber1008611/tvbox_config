@@ -7,6 +7,7 @@ TVBox 的 Python 引擎不一定带 requests（实测 5 个站因此在真机上
 不需要改后续任何代码：shim 只实现这些脚本实际用到的那部分接口
 （get/post + status_code/text/content/url/headers/json）。
 """
+
 import io
 import os
 import sys
@@ -15,7 +16,7 @@ PY_DIR = r"G:\code\tvbox\myrepo\repo\py"
 TARGETS = ["avxingqiu.py", "cartoon18.py", "lubo.py", "xanimu.py", "yinghua.py"]
 MARK = "# --- bf urllib shim ---"
 
-SHIM = '''# --- bf urllib shim ---
+SHIM = """# --- bf urllib shim ---
 try:
     import requests
 except Exception:
@@ -94,7 +95,7 @@ except Exception:
 
     requests = _BfRequests()
 # --- end bf urllib shim ---
-'''
+"""
 
 
 def main():

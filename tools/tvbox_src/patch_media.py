@@ -6,7 +6,7 @@ from pathlib import Path
 PY_DIR = Path(r"G:\code\tvbox\myrepo\repo\py")
 MARK = "# --- bf media relay ---"
 
-BLOCK = '''# --- bf media relay ---
+BLOCK = """# --- bf media relay ---
 _BF_CF_PORTS = {"", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
                 "2086", "2087", "2095", "2096", "8880"}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
@@ -129,7 +129,7 @@ def _bf_media_wrap(cls):
 
 _bf_media_wrap(Spider)
 # --- bf media relay end ---
-'''
+"""
 
 
 def patch(path: Path) -> None:
@@ -143,8 +143,14 @@ def patch(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    for name in ["5x5x18", "51heiliao", "cartoon18", "qimao", "yinghua", "avxingqiu", "ixxx", "xanimu"]:
+    for name in [
+        "5x5x18",
+        "51heiliao",
+        "cartoon18",
+        "qimao",
+        "yinghua",
+        "avxingqiu",
+        "ixxx",
+        "xanimu",
+    ]:
         patch(PY_DIR / (name + ".py"))
-
-
-

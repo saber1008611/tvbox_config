@@ -44,6 +44,7 @@ class Mirror:
     base_url: str | None = None
     jar_url: str | None = None
     jar_pattern: str = "spider-*.jar"
+    jar_suffix: str = ".jar"
     api_url: str | None = None
     tool_keys: frozenset[str] = field(default_factory=frozenset)
     snapshot_filter: Callable[[dict[str, Any]], dict[str, Any]] | None = None
@@ -503,7 +504,7 @@ def download_assets(mirror: Mirror, *, timeout: float = 60.0) -> list[tuple[str,
         return entries
     jar = _fetch(mirror.jar_url, timeout=timeout)
     digest = hashlib.md5(jar).hexdigest()
-    target = mirror.jar_dir / f"{mirror.slug}-spider-{digest[:8]}.jar"
+    target = mirror.jar_dir / f"{mirror.slug}-spider-{digest[:8]}{mirror.jar_suffix}"
     target.write_bytes(jar)
     for stale in mirror.jar_dir.glob(mirror.jar_pattern):
         if stale != target:

@@ -38,8 +38,10 @@ except Exception:
                 raise RuntimeError("HTTP %s for %s" % (self.status_code, self.url))
 
     class _BfRequests(object):
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+        UA = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
 
         def _open(self, url, headers=None, timeout=10, data=None):
             hdrs = {"User-Agent": self.UA}
@@ -71,7 +73,7 @@ except Exception:
                     code = int(code)
                 except Exception:
                     code = -1
-                err = _BfResp(code, b'', url, {})
+                err = _BfResp(code, b"", url, {})
                 err.error = str(exc)
                 return err
 
@@ -102,15 +104,34 @@ PAGE_SIZE = 32
 PIC_RATIO = 1.78
 
 CLASSES = [
-    ("66", "学生萝莉"), ("44", "日本av"), ("62", "口交自慰"), ("63", "群交多P"),
-    ("67", "强奸迷奸"), ("68", "丝袜制服"), ("46", "国产AV"), ("45", "乱伦系列"),
-    ("65", "素人特摄"), ("47", "探花约炮"), ("61", "日韩精选"), ("64", "VR专区"),
-    ("48", "主播大秀"), ("70", "反差母狗"), ("50", "国产传媒"), ("49", "网曝吃瓜"),
-    ("71", "异域风情"), ("53", "中文字幕"), ("51", "偷拍偷窥"), ("55", "色情动漫"),
+    ("66", "学生萝莉"),
+    ("44", "日本av"),
+    ("62", "口交自慰"),
+    ("63", "群交多P"),
+    ("67", "强奸迷奸"),
+    ("68", "丝袜制服"),
+    ("46", "国产AV"),
+    ("45", "乱伦系列"),
+    ("65", "素人特摄"),
+    ("47", "探花约炮"),
+    ("61", "日韩精选"),
+    ("64", "VR专区"),
+    ("48", "主播大秀"),
+    ("70", "反差母狗"),
+    ("50", "国产传媒"),
+    ("49", "网曝吃瓜"),
+    ("71", "异域风情"),
+    ("53", "中文字幕"),
+    ("51", "偷拍偷窥"),
+    ("55", "色情动漫"),
 ]
 
-CARD_RE = re.compile(r'<a class="poster[^"]*" href="(/index\.php/vod/play/id/(\d+)\.html)" data-url="([^"]+)">\s*<img[^>]+data-src="([^"]+)"[^>]*alt="([^"]*)"')
-CARD_RE2 = re.compile(r'href="(/index\.php/vod/play/id/(\d+)\.html)"[^>]*data-url="([^"]+)"[\s\S]*?data-src="([^"]+)"[^>]*alt="([^"]*)"')
+CARD_RE = re.compile(
+    r'<a class="poster[^"]*" href="(/index\.php/vod/play/id/(\d+)\.html)" data-url="([^"]+)">\s*<img[^>]+data-src="([^"]+)"[^>]*alt="([^"]*)"'
+)
+CARD_RE2 = re.compile(
+    r'href="(/index\.php/vod/play/id/(\d+)\.html)"[^>]*data-url="([^"]+)"[\s\S]*?data-src="([^"]+)"[^>]*alt="([^"]*)"'
+)
 DURATION_RE = re.compile(r'<span class="text-sm">([^<]+)</span>')
 H1_RE = re.compile(r"<h1[^>]*>([^<]+)</h1>")
 OG_IMAGE_RE = re.compile(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"')
@@ -119,8 +140,12 @@ CONST_SOURCE_RE = re.compile(r"const source = '([^']+)'")
 M3U8_RE = re.compile(r"(https?://[^\s\"']+\.m3u8[^\s\"']*)")
 MEDIA_EXT_RE = re.compile(r"\.(m3u8|mp4|flv|ts)(\?|$)", re.I)
 M3U8_WASH_RE = re.compile(r"\.m3u8(\?|$)", re.I)
-REL_ANCHOR_RE = re.compile(r'<a class="poster[^"]*" href="/index\.php/vod/play/id/(\d+)\.html" data-url="[^"]*">\s*<img[^>]+?(?:data-src|src)="[^"]+"[^>]*alt="([^"]*)"')
-HOT_ANCHOR_RE = re.compile(r'<a class="w-1/2 flex-shrink-0 mr-1" href="/index\.php/vod/play/id/(\d+)\.html">[\s\S]*?<img[^>]+?alt="([^"]*)"')
+REL_ANCHOR_RE = re.compile(
+    r'<a class="poster[^"]*" href="/index\.php/vod/play/id/(\d+)\.html" data-url="[^"]*">\s*<img[^>]+?(?:data-src|src)="[^"]+"[^>]*alt="([^"]*)"'
+)
+HOT_ANCHOR_RE = re.compile(
+    r'<a class="w-1/2 flex-shrink-0 mr-1" href="/index\.php/vod/play/id/(\d+)\.html">[\s\S]*?<img[^>]+?alt="([^"]*)"'
+)
 NUM_ENTITY_RE = re.compile(r"&#(\d+);")
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
@@ -243,13 +268,15 @@ class Spider(BaseSpider):
                 if dm:
                     duration = dm.group(1).strip()
             name = clean_text(title) or ("视频 " + vid)
-            items.append({
-                "vod_id": vid,
-                "vod_name": name,
-                "vod_pic": self._abs_url(pic),
-                "vod_remarks": format_remarks(duration if duration else "高清"),
-                "style": {"type": "rect", "ratio": PIC_RATIO},
-            })
+            items.append(
+                {
+                    "vod_id": vid,
+                    "vod_name": name,
+                    "vod_pic": self._abs_url(pic),
+                    "vod_remarks": format_remarks(duration if duration else "高清"),
+                    "style": {"type": "rect", "ratio": PIC_RATIO},
+                }
+            )
         return items
 
     def _parse_cards(self, h):
@@ -315,7 +342,12 @@ class Spider(BaseSpider):
         if src_m:
             play_url = src_m.group(1)
         if not play_url:
-            dm = re.search(r'href="/index\.php/vod/play/id/' + re.escape(str(vid)) + r'\.html"[^>]*data-url="([^"]+)"', h)
+            dm = re.search(
+                r'href="/index\.php/vod/play/id/'
+                + re.escape(str(vid))
+                + r'\.html"[^>]*data-url="([^"]+)"',
+                h,
+            )
             if dm:
                 du = dm.group(1)
                 play_url = "$".join(du.split("$")[1:]) if "$" in du else du
@@ -502,14 +534,14 @@ def _bf_usable(res):
     if res is None:
         return False
     if isinstance(res, dict):
-        code = res.get('code', res.get('status'))
+        code = res.get("code", res.get("status"))
         if code is not None:
             try:
                 if int(code) != 200:
                     return False
             except Exception:
                 pass
-        body = res.get('text') or res.get('html') or res.get('data') or ''
+        body = res.get("text") or res.get("html") or res.get("data") or ""
         if isinstance(body, (bytes, bytearray)):
             return len(body) > 0
         return bool(str(body).strip())
@@ -605,11 +637,10 @@ def _bf_wrap(name):
     setattr(Spider, name, wrapper)
 
 
-for _bf_name in ('_fetch', '_get', '_fetch_text', '_http', '_fetch_page'):
+for _bf_name in ("_fetch", "_get", "_fetch_text", "_http", "_fetch_page"):
     if hasattr(Spider, _bf_name):
         _bf_wrap(_bf_name)
 # --- end bf relay fallback ---
-
 
 
 # --- bf pic relay ---
@@ -642,7 +673,17 @@ def _bf_pic_split(u):
 
 
 def _bf_site_ref(sp):
-    for attr in ("home_url", "site_url", "siteUrl", "base_url", "HOST", "host", "site", "DOMAIN", "domain"):
+    for attr in (
+        "home_url",
+        "site_url",
+        "siteUrl",
+        "base_url",
+        "HOST",
+        "host",
+        "site",
+        "DOMAIN",
+        "domain",
+    ):
         v = getattr(sp, attr, None)
         if isinstance(v, str) and v.startswith("http"):
             p = _bf_up.urlsplit(v)
@@ -695,7 +736,6 @@ def _bf_pic_wrap(cls):
 _bf_pic_wrap(Spider)
 
 
-
 # --- bf brand strip ---
 _BF_BRAND_WORDS = (
     "\u8774\u8776\u5f71\u89c6",
@@ -703,7 +743,7 @@ _BF_BRAND_WORDS = (
     "\u8774\u8776\u6781\u901f\u4e13\u7ebf",
     "\u8774\u8776\u4e13\u5c5e\u7ebf\u8def",
     "\u8774\u8776",
-    "@tv" "share23",
+    "@tvshare23",
     "TG\u7fa4\uff1a",
     "TG\u7fa4:",
     "TG\u7fa4",
@@ -784,16 +824,37 @@ _bf_brand_wrap(Spider)
 # --- end bf brand strip ---
 
 
-
 # --- bf media relay ---
-_BF_CF_PORTS = {"1443", "", "80", "443", "8080", "8443", "2052", "2053", "2082", "2083",
-                "2086", "2087", "2095", "2096", "8880"}
+_BF_CF_PORTS = {
+    "1443",
+    "",
+    "80",
+    "443",
+    "8080",
+    "8443",
+    "2052",
+    "2053",
+    "2082",
+    "2083",
+    "2086",
+    "2087",
+    "2095",
+    "2096",
+    "8880",
+}
 _BF_SELF_HOSTS = ("tvboxsaber.dpdns.org", "raw.githubusercontent.com", "jsdelivr.net")
-_BF_BLOCKED_HOSTS = ("www.grko8wh.vip", "www.uqhf6f3.vip", "www.91yhdm.com",
-                      "mp4-cdn77.xvideos-cdn.com", "clean.5568999.cc.cd")
+_BF_BLOCKED_HOSTS = (
+    "www.grko8wh.vip",
+    "www.uqhf6f3.vip",
+    "www.91yhdm.com",
+    "mp4-cdn77.xvideos-cdn.com",
+    "clean.5568999.cc.cd",
+)
 _BF_MEDIA_MODE = {}
-_BF_PLAYER_UA = ("Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
-                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_BF_PLAYER_UA = (
+    "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def _bf_b64url2(data):
