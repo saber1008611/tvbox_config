@@ -602,7 +602,7 @@ def build_all(
         if probe
         else load_probe_cache(mirror)
     )
-    if results:
+    if probe and results:
         write_probe_cache(mirror, results)
     outputs: dict[str, dict[str, Any]] = {}
     for name, base in mirror.mirrors.items():

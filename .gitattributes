@@ -16,3 +16,6 @@
 *.ico binary
 *.woff2 binary
 *.jar binary
+
+moyu/** -text
+xiaosa/** -text
