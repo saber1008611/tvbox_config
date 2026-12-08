@@ -34,6 +34,8 @@ tvbox_config/
 │   ├── sources.yaml           # 源定义
 │   └── history.yaml           # 上次成功状态
 ├── dist/                      # 生成的 JSON 输出
+├── moyu/                      # 摸鱼源：source 快照 / assets 资源 / jar / 生成结果
+├── xiaosa/                    # 潇洒 APP 源：source 快照 / assets 配置 / jar / 生成结果
 ├── tests/                     # pytest 测试
 ├── .github/workflows/         # CI：daily_update.yml
 ├── pyproject.toml
@@ -45,6 +47,8 @@ tvbox_config/
 ```bash
 uv sync                  # 安装/同步依赖
 uv run tvbox-config      # 主程序：检测源，生成 JSON
+uv run moyu-build        # 摸鱼源：探测线路、镜像资源、生成 moyu/*.json
+uv run xiaosa-build      # 潇洒 APP 源：拉上游快照、探测后端、生成 xiaosa/*.json
 uv run check             # 运行 ruff check + ruff format --check + ty check
 uv run ruff check .      # 仅检查格式
 uv run ruff format .     # 仅格式化
@@ -134,6 +138,27 @@ ruff format . && ruff check . --fix
 ## 内容验证（JSON）
 
 使用 `dirtyjson` 解析后得到包含 **同时存在** 且非空的 `"spider"` 和 `"sites"` 键的 dict，则该源有效。
+
+## 摸鱼源（moyu）
+
+- 真源是 `moyu/source/moyu.raw.json`（上游接口快照，不手改），`moyu.py` 只负责把它渲染成订阅。
+- 生成物：`moyu/moyu.json`（raw 镜像，108 站）、`moyu-jsdelivr.json`、`moyu-ghproxy.json`、`moyu-lite.json`、`REPORT.md`。
+- 合并：`MOYU.merge_sources` 指向 `xiaosa/source/xiaosa-app.raw.json`，`merge_sites()` 只并入「`csp_` 类名确实在摸鱼 jar 里」的站点（当前 4 个 APP 源），判定靠 `jar_classes()` 扫 dex，不写死名单。
+- `spider` 与 ext 资源地址一律改写成本仓库镜像，jar 用内容 md5 命名（`moyu-spider-<md5>.jar`），避免 TVBox 复用旧缓存。
+- 线路排序依据 `probe.json`：`ALIVE(0) < PROTECTED(1) < DEGRADED(2) < DEAD(3)`，同档按耗时升序。
+- `--refresh` 重下 jar 与 14 个 ext 资源；`--no-probe` 复用 `probe.json`；都不加则重新探测。
+- CI 用 `moyu_update.yml`（每周一）跑 `--refresh --no-probe`，不在 Actions 里探测（机房对国内站点结果不可信）。
+
+## 潇洒 APP 源（xiaosa）
+
+- 上游是 `qist/tvbox` 的 `xiaosa/api.json`（113 站），只保留 `name` 标注 `APP` 的 17 个（`csp_App*` 等直连影视 App 的 spider）。
+- 真源是 `xiaosa/source/xiaosa-app.raw.json`（`--refresh` 时用 `api.json` 过滤生成），`xiaosa.py` 只负责渲染。
+- 生成物：`xiaosa/app.json`（raw 镜像）、`app-jsdelivr.json`、`app-ghproxy.json`、`app-lite.json`、`REPORT.md`。
+- 上游 `spider` 是相对路径 `./spider.jar;md5;...`，必须改写成镜像绝对地址，否则播放器解析不了。
+- ext 是外链配置（cos / 123clouddisk / oss），内容里才是真实后端域名；`probe_assets=True` 会把后端域名解析出来一起探测，后端不通的源在精简版剔除。
+- 通用逻辑在 `mirror.py` 的 `Mirror` 数据类里，`moyu.py` / `xiaosa.py` 各自只声明一份配置；新增同类订阅照抄 `xiaosa.py`。
+- 播放器一次只加载一个 jar（`spider.split(";md5;")` 取第一个），且两个 jar 的混淆类交集仅 10%，所以「合并」只能合并站点、不能合并 jar。
+- CI 用 `xiaosa_update.yml`（每周一 04:30 UTC）跑 `--refresh --no-probe`。
 
 ## 测试
 

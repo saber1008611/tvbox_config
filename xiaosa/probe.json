@@ -1,0 +1,83 @@
+{
+    "probed_at": "2026-12-08 06:04:48Z",
+    "hosts": [
+        {
+            "url": "http://103.236.72.182:3688",
+            "status": "200",
+            "seconds": 0.09,
+            "rank": 0
+        },
+        {
+            "url": "http://122.228.193.199:30399",
+            "status": "200",
+            "seconds": 0.08,
+            "rank": 0
+        },
+        {
+            "url": "http://124.221.3.182:19987/app/bn",
+            "status": "200",
+            "seconds": 0.08,
+            "rank": 0
+        },
+        {
+            "url": "http://43.241.18.119:18004",
+            "status": "200",
+            "seconds": 0.09,
+            "rank": 0
+        },
+        {
+            "url": "http://v.rbotv.cn",
+            "status": "200",
+            "seconds": 0.04,
+            "rank": 0
+        },
+        {
+            "url": "http://vip1.hzhcbkj.cn",
+            "status": "200",
+            "seconds": 0.23,
+            "rank": 0
+        },
+        {
+            "url": "https://323433ssdfd.top",
+            "status": "200",
+            "seconds": 0.59,
+            "rank": 0
+        },
+        {
+            "url": "https://skykb.com",
+            "status": "200",
+            "seconds": 0.68,
+            "rank": 0
+        },
+        {
+            "url": "https://www.kanzurm65ak.top",
+            "status": "200",
+            "seconds": 0.16,
+            "rank": 0
+        },
+        {
+            "url": "http://103.217.190.91:5566",
+            "status": "500",
+            "seconds": 0.1,
+            "rank": 2
+        },
+        {
+            "url": "http://43.248.117.94:7788",
+            "status": "500",
+            "seconds": 0.12,
+            "rank": 2
+        },
+        {
+            "url": "http://103.217.190.91:19987/app/bn",
+            "status": "ConnectTimeout",
+            "seconds": 10.02,
+            "rank": 3
+        },
+        {
+            "url": "http://app2.dsx.ac/ndsx.php",
+            "status": "RemoteProtocolError",
+            "seconds": 0.36,
+            "rank": 3
+        }
+    ]
+}

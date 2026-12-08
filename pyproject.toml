@@ -21,6 +21,8 @@ dev = [
 
 [project.scripts]
 tvbox-config = "tvbox_config.app:main"
+moyu-build = "tvbox_config.moyu:main"
+xiaosa-build = "tvbox_config.xiaosa:main"
 check = "tvbox_config._check:main"
 
 [build-system]
