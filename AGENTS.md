@@ -146,6 +146,7 @@ ruff format . && ruff check . --fix
 - 合并：`MOYU.merge_sources` 指向 `xiaosa/source/xiaosa-app.raw.json`，`merge_sites()` 只并入「`csp_` 类名确实在摸鱼 jar 里」的站点（当前 4 个 APP 源），判定靠 `jar_classes()` 扫 dex，不写死名单。
 - `spider` 与 ext 资源地址一律改写成本仓库镜像，jar 用内容 md5 命名（`moyu-spider-<md5>.zip`），避免 TVBox 复用旧缓存。
 - jar 存成 `.zip` 后缀：jsDelivr 对 `.jar` 返 403，而播放器按 `md5(URL)` 落盘成 `.jar` 后加载，不看后缀。
+- jsDelivr 的 `@main` 有约 12 小时缓存；改完订阅后要 `curl https://purge.jsdelivr.net/gh/saber1008611/tvbox_config@main/<path>` 让它立刻生效。
 - 线路排序依据 `probe.json`：`ALIVE(0) < PROTECTED(1) < DEGRADED(2) < DEAD(3)`，同档按耗时升序。
 - `--refresh` 重下 jar 与 14 个 ext 资源；`--no-probe` 复用 `probe.json`；都不加则重新探测。
 - CI 用 `moyu_update.yml`（每周一）跑 `--refresh --no-probe`，不在 Actions 里探测（机房对国内站点结果不可信）。

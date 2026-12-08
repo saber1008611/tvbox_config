@@ -39,6 +39,9 @@ moyu/
 
 `jar` 用内容 md5 命名，是为了避免 TVBox 端按旧文件名复用缓存里的死 jar——仓库历史上 `huangguo*.js` 就是踩过这个坑。
 
+jsDelivr 的 `@main` 有约 12 小时缓存，重建后想立刻生效就对改过的文件打一次 purge：
+`curl https://purge.jsdelivr.net/gh/saber1008611/tvbox_config@main/moyu/moyu-jsdelivr.json`（换掉末尾路径即可）。
+
 文件后缀是 `.zip` 而不是 `.jar`：jsDelivr 对 `.jar` 直接返回 403，播放器下载后按 md5(URL) 存成 `<md5>.jar` 再 `DexClassLoader` 加载（takagen99/Box `ApiConfig.loadJar`），根本不看 URL 后缀，所以改名不影响加载。
 
 ## 优化内容
