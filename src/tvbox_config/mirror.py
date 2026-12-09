@@ -52,6 +52,7 @@ class Mirror:
     merge_sources: tuple[Path, ...] = ()
     root: Path | None = None
     extra_actions: tuple[str, ...] = ()
+    audit_file: str | None = None
 
     @property
     def dir(self) -> Path:
@@ -76,6 +77,21 @@ class Mirror:
     @property
     def report_file(self) -> Path:
         return self.dir / "REPORT.md"
+
+    @property
+    def audit_path(self) -> Path | None:
+        return None if self.audit_file is None else self.dir / self.audit_file
+
+
+@dataclass(frozen=True)
+class Audit:
+    drop: frozenset[str] = frozenset()
+    categories: dict[str, tuple[tuple[str, str], ...]] = field(default_factory=dict)
+    audited_at: str = ""
+
+    @property
+    def empty(self) -> bool:
+        return not self.drop and not self.categories
 
 
 @dataclass(frozen=True)
@@ -107,6 +123,35 @@ def spider_value(mirror: Mirror, base: str) -> str:
     jar = jar_file(mirror)
     digest = hashlib.md5(jar.read_bytes()).hexdigest()
     return f"{base}/jar/{jar.name};md5;{digest}"
+
+
+def load_audit(mirror: Mirror) -> Audit:
+    path = mirror.audit_path
+    if path is None or not path.exists():
+        return Audit()
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    sites: dict[str, Any] = data.get("sites") or {}
+    categories: dict[str, tuple[tuple[str, str], ...]] = {}
+    for key, value in (data.get("categories") or {}).items():
+        if not isinstance(value, list):
+            continue
+        names = (sites.get(str(key)) or {}).get("names") or {}
+        categories[str(key)] = tuple((str(tid), str(names.get(str(tid)) or tid)) for tid in value)
+    return Audit(
+        drop=frozenset(str(key) for key in data.get("drop") or []),
+        categories=categories,
+        audited_at=str(data.get("audited_at") or ""),
+    )
+
+
+def apply_audit(audit: Audit, site: dict[str, Any]) -> bool:
+    key = str(site.get("key"))
+    if key in audit.drop:
+        return False
+    allowed = audit.categories.get(key)
+    if allowed:
+        site["categories"] = [{"type_id": tid, "type_name": name} for tid, name in allowed]
+    return True
 
 
 def _is_ascii_host(url: str) -> bool:
@@ -439,6 +484,7 @@ def build_config(
     results: dict[str, ProbeResult],
     lite: bool = False,
     spider: Callable[[str], str] | None = None,
+    audit: Audit | None = None,
 ) -> dict[str, Any]:
     config: dict[str, Any] = {
         key: localize(mirror, value, base) for key, value in raw.items() if key != "sites"
@@ -449,6 +495,9 @@ def build_config(
     for site in raw.get("sites", []):
         rank = site_rank(mirror, site, results, backends)
         item: dict[str, Any] = localize(mirror, site, base)
+        if audit is not None and not apply_audit(audit, item):
+            logger.debug(f"🩺 体检剔除站点: {item.get('key')}")
+            continue
         reorder_site(item, results)
         if lite and rank == DEAD_RANK:
             logger.debug(f"🚫 精简丢弃站点: {item.get('key')}")
@@ -524,11 +573,13 @@ def write_report(
     *,
     results: dict[str, ProbeResult],
     lite: dict[str, Any],
+    audit: Audit | None = None,
 ) -> None:
     lines: list[str] = [f"# {mirror.title}优化报告", ""]
     raw_sites = raw.get("sites", [])
     lines += [
         f"- 原始站点数: {len(raw_sites)}",
+        f"- 体检剔除站点数: {0 if audit is None else len(audit.drop)}",
         f"- 优化后站点数: {len(config['sites'])}",
         f"- 精简版站点数: {len(lite['sites'])}",
         f"- 探测主机数: {len(results)}",
@@ -573,6 +624,14 @@ def write_report(
         lines += [f"- `{site.get('key')}` {site.get('name')}" for site in dead_sites]
     else:
         lines.append("- 无")
+    if audit is not None and not audit.empty:
+        lines += ["", "## 站点体检", "", f"- 体检时间: {audit.audited_at or '-'}"]
+        lines.append(f"- 剔除站点: {len(audit.drop)}")
+        lines += [f"  - `{key}`" for key in sorted(audit.drop)]
+        lines.append(f"- 只保留有货分类: {len(audit.categories)} 站")
+        for key, pairs in sorted(audit.categories.items()):
+            names = ", ".join(name for _, name in pairs)
+            lines.append(f"  - `{key}` 保留 {len(pairs)} 个分类: {names}")
     lines += ["", "## 优化动作", ""]
     lines += [
         "- spider jar 与全部 ext 资源镜像到本仓库: 原站失效不再影响使用",
@@ -581,6 +640,7 @@ def write_report(
         "- 全线路失效站点移到列表末尾: 精简版直接剔除",
         "- `searchable: 0` 的站点移除 `quickSearch`; 工具类站点补 `searchable: 0`",
         "- 精简版剔除 127.0.0.1 本地依赖: wallpaper / danmaku / lives",
+        "- 真实播放器体检（`uv run moyu-audit`）剔除不可用站点、修剪空分类",
         *mirror.extra_actions,
     ]
     mirror.report_file.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -605,18 +665,26 @@ def build_all(
     )
     if probe and results:
         write_probe_cache(mirror, results)
+    audit = load_audit(mirror)
+    if not audit.empty:
+        logger.info(
+            f"🩺 体检名单: 剔除 {len(audit.drop)} 站 / 修剪分类 {len(audit.categories)} 站"
+            f" ({audit.audited_at or '未标注时间'})"
+        )
     outputs: dict[str, dict[str, Any]] = {}
     for name, base in mirror.mirrors.items():
-        outputs[name] = build_config(mirror, raw, base=base, results=results)
+        outputs[name] = build_config(mirror, raw, base=base, results=results, audit=audit)
         target = (
             mirror.dir / f"{mirror.output_name}.json"
             if name == "raw"
             else mirror.dir / f"{mirror.output_name}-{name}.json"
         )
         write_json(outputs[name], target)
-    lite = build_config(mirror, raw, base=mirror.mirrors["raw"], results=results, lite=True)
+    lite = build_config(
+        mirror, raw, base=mirror.mirrors["raw"], results=results, lite=True, audit=audit
+    )
     write_json(lite, mirror.dir / f"{mirror.output_name}-lite.json")
-    write_report(mirror, raw, outputs["raw"], results=results, lite=lite)
+    write_report(mirror, raw, outputs["raw"], results=results, lite=lite, audit=audit)
     logger.info(
         f"✅ 生成完成: {len(outputs['raw']['sites'])} 站点 / 精简版 {len(lite['sites'])} 站点"
     )

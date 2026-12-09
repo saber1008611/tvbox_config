@@ -1,0 +1,352 @@
+{
+    "audited_at": "2026-12-09T05:20:18Z",
+    "service": "http://127.0.0.1:55991",
+    "pages": [
+        "1",
+        "2"
+    ],
+    "drop": [
+        "919TY",
+        "CZ",
+        "Gugu",
+        "HonHon",
+        "HuangYou",
+        "JSo",
+        "KaiFan",
+        "Manbo",
+        "QiutongTY",
+        "SeedHub",
+        "SuiYuan",
+        "TangPing",
+        "TingYou",
+        "TvDy",
+        "VideoX",
+        "XieHui",
+        "YGP",
+        "bl",
+        "素笺",
+        "蓝鹰",
+        "马猴影视"
+    ],
+    "categories": {},
+    "sites": {
+        "YGP": {
+            "verdict": "DEGRADED",
+            "classes": 1,
+            "ms": 63355,
+            "error": "",
+            "counts": {
+                "movlist/": 0
+            },
+            "names": {
+                "movlist/": "摸鱼陪你看预告"
+            }
+        },
+        "HonHon": {
+            "verdict": "DEGRADED",
+            "classes": 5,
+            "ms": 3222,
+            "error": "",
+            "counts": {
+                "short_play": 0,
+                "comic_series": 0,
+                "ai_series": 0,
+                "today": 0,
+                "comic_recommend": 0
+            },
+            "names": {
+                "short_play": "真人剧",
+                "comic_series": "漫剧",
+                "ai_series": "AI剧",
+                "today": "近期上新",
+                "comic_recommend": "漫剧榜"
+            }
+        },
+        "bl": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 2235,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        },
+        "KaiFan": {
+            "verdict": "DEGRADED",
+            "classes": 0,
+            "ms": 1623,
+            "error": "",
+            "counts": {},
+            "names": {}
+        },
+        "XieHui": {
+            "verdict": "DEGRADED",
+            "classes": 8,
+            "ms": 5458,
+            "error": "",
+            "counts": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "20": 0,
+                "21": 0,
+                "22": 0,
+                "23": 0
+            },
+            "names": {
+                "1": "电影",
+                "2": "连续剧",
+                "3": "综艺",
+                "4": "动漫",
+                "20": "短剧",
+                "21": "少儿",
+                "22": "体育",
+                "23": "纪录片"
+            }
+        },
+        "HuangYou": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 4387,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        },
+        "SuiYuan": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 20274,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        },
+        "TangPing": {
+            "verdict": "DEGRADED",
+            "classes": 10,
+            "ms": 51160,
+            "error": "",
+            "counts": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0,
+                "r1": 0,
+                "r2": 0,
+                "r3": 0,
+                "r4": 0,
+                "r5": 0
+            },
+            "names": {
+                "1": "电影",
+                "2": "电视剧",
+                "3": "综艺",
+                "4": "动漫",
+                "5": "短剧",
+                "r1": "电影榜",
+                "r2": "电视剧榜",
+                "r3": "综艺榜",
+                "r4": "动漫榜",
+                "r5": "短剧榜"
+            }
+        },
+        "素笺": {
+            "verdict": "DEGRADED",
+            "classes": 0,
+            "ms": 21345,
+            "error": "",
+            "counts": {},
+            "names": {}
+        },
+        "SeedHub": {
+            "verdict": "DEGRADED",
+            "classes": 3,
+            "ms": 5553,
+            "error": "",
+            "counts": {
+                "1": 0,
+                "2": 0,
+                "3": 0
+            },
+            "names": {
+                "1": "电影",
+                "2": "动漫",
+                "3": "剧集"
+            }
+        },
+        "Qiwei": {
+            "verdict": "OK",
+            "classes": 5,
+            "ms": 7096,
+            "error": "",
+            "counts": {
+                "1": 42,
+                "2": 42,
+                "3": 42,
+                "4": 42,
+                "30": 42
+            },
+            "names": {
+                "1": "电影",
+                "2": "剧集",
+                "3": "综艺",
+                "4": "动漫",
+                "30": "短剧"
+            }
+        },
+        "VideoX": {
+            "verdict": "DEGRADED",
+            "classes": 1,
+            "ms": 71,
+            "error": "",
+            "counts": {
+                "live": 0
+            },
+            "names": {
+                "live": "云频道"
+            }
+        },
+        "CZ": {
+            "verdict": "DEGRADED",
+            "classes": 14,
+            "ms": 11521,
+            "error": "",
+            "counts": {
+                "/dbtop250": 0,
+                "/movie_bt": 0,
+                "/meijutt": 0,
+                "/riju": 0,
+                "/hanjutv": 0,
+                "/fanju": 0,
+                "/gcj": 0,
+                "/dongmanjuchangban": 0,
+                "/haiwaijuqita": 0,
+                "/gaofenyingshi": 0,
+                "/huayudianying": 0,
+                "/oumeidianying": 0,
+                "/hanguodianying": 0,
+                "/ribendianying": 0
+            },
+            "names": {
+                "/dbtop250": "豆瓣Top250",
+                "/movie_bt": "分类筛选",
+                "/meijutt": "美剧",
+                "/riju": "日剧",
+                "/hanjutv": "韩剧",
+                "/fanju": "番剧",
+                "/gcj": "国产剧",
+                "/dongmanjuchangban": "剧场版",
+                "/haiwaijuqita": "海外剧",
+                "/gaofenyingshi": "高分影视",
+                "/huayudianying": "华语电影",
+                "/oumeidianying": "欧美电影",
+                "/hanguodianying": "韩国电影",
+                "/ribendianying": "日本电影"
+            }
+        },
+        "TvDy": {
+            "verdict": "DEGRADED",
+            "classes": 4,
+            "ms": 180841,
+            "error": "",
+            "counts": {
+                "dianying": 0,
+                "dianshiju": 0,
+                "zongyi": 0,
+                "dongman": 0
+            },
+            "names": {
+                "dianying": "电影",
+                "dianshiju": "电视剧",
+                "zongyi": "综艺",
+                "dongman": "动漫"
+            }
+        },
+        "Manbo": {
+            "verdict": "DEGRADED",
+            "classes": 0,
+            "ms": 74,
+            "error": "",
+            "counts": {},
+            "names": {}
+        },
+        "Gugu": {
+            "verdict": "DEGRADED",
+            "classes": 0,
+            "ms": 852,
+            "error": "",
+            "counts": {},
+            "names": {}
+        },
+        "JSo": {
+            "verdict": "DEGRADED",
+            "classes": 1,
+            "ms": 141,
+            "error": "",
+            "counts": {
+                "cat:hot": 0
+            },
+            "names": {
+                "cat:hot": "热门搜索"
+            }
+        },
+        "QiutongTY": {
+            "verdict": "DEGRADED",
+            "classes": 4,
+            "ms": 253,
+            "error": "",
+            "counts": {
+                "-1": 0,
+                "1": 0,
+                "2": 0,
+                "11": 0
+            },
+            "names": {
+                "-1": "全部",
+                "1": "足球",
+                "2": "篮球",
+                "11": "电竞"
+            }
+        },
+        "919TY": {
+            "verdict": "DEGRADED",
+            "classes": 3,
+            "ms": 166,
+            "error": "",
+            "counts": {
+                "1": 0,
+                "2": 0,
+                "3": 0
+            },
+            "names": {
+                "1": "全部",
+                "2": "足球",
+                "3": "篮球"
+            }
+        },
+        "TingYou": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 2347,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        },
+        "马猴影视": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 19,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        },
+        "蓝鹰": {
+            "verdict": "FAILED",
+            "classes": 0,
+            "ms": 111,
+            "error": "HTTPStatusError: Server error '500 Internal Server Error' for url 'http://127.0.0.1:55991/spider/call'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+            "counts": {},
+            "names": {}
+        }
+    }
+}

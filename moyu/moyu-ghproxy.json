@@ -193,15 +193,6 @@
             }
         },
         {
-            "key": "YGP",
-            "name": "🔔┆新片┆预告",
-            "type": 3,
-            "api": "csp_YGP",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1
-        },
-        {
             "key": "FishConfig",
             "name": "🍼┆设置┆中心",
             "type": 3,
@@ -280,16 +271,6 @@
             }
         },
         {
-            "key": "bl",
-            "name": "🤪┆摆烂┆4K",
-            "type": 3,
-            "api": "csp_App88",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "Acf4n+FgSJlps29HFqyt+ECG19M+iLto9fxzwikME3YOnRFfaIWR3C9CZF+/o2jh4T6D4bOxYn8j775k1TLOsSHsG7tlKBqeENs8VhcKgZS5u7Gb8/LXYDutl7a21jsXLw=="
-        },
-        {
             "key": "jz",
             "name": "🍵┆煮雪┆4K",
             "type": 3,
@@ -310,26 +291,6 @@
             "ext": "Ae8DpdkJGH5s9XIrvlLd8DvpiYdkSSaoIDmmvofda4Gpr9yX8k0a4w1wNmnu4CZ4Nnh03XkYIwooJ+psbf6P8ZY="
         },
         {
-            "key": "KaiFan",
-            "name": "🍚┆开饭┆4K",
-            "type": 3,
-            "api": "csp_KaiFan",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AfLGR2SW/7tjQA3K8Qgg5u7AG1NNWsCVAVxfMv/V44kP5aqzon5weT9IvX2w2KtBeMpAxc+Y0yRLN0eXf6oiuLw="
-        },
-        {
-            "key": "XieHui",
-            "name": "🫖┆歇会┆4K",
-            "type": 3,
-            "api": "csp_XieHui",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AWevGJ+A/nEjquOh7v58lbo8oaOgHdJkEu7/lzGApb2ngqWSO16XNPqrmqkozIxiLHvjDaaxs61fWZUIYBZBGgQ="
-        },
-        {
             "key": "shangtou",
             "name": "🫠┆上头┆4K",
             "type": 3,
@@ -348,36 +309,6 @@
             "quickSearch": 1,
             "filterable": 1,
             "ext": "AbjGNiFc0jaPCvOXj2edU7/DIRsvVxb1/2tyMFgaoT8L4eZNchAll5NXn7xBXvEwQvvJ55Odg+IugUeNvfYtPT0="
-        },
-        {
-            "key": "HuangYou",
-            "name": "🚶┆晃悠┆4K",
-            "type": 3,
-            "api": "csp_HuangYou",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AVVlrRajtr+i42Q1MBwsMRSoNuckBLnPEocZVkZik+88465w0JZsKWJodTFxYL+RSsAVU8X8lJ4M8E2Xfw0GLYA="
-        },
-        {
-            "key": "SuiYuan",
-            "name": "🍂┆随缘┆4K",
-            "type": 3,
-            "api": "csp_SuiYuan",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AVjYSEtEaHF+eS3NOrCubcE3f755psW6EFCg2THWgHt0uWkH1CXlE/UJ2zqohcEULrn/AlZOVuzN4V4Wt0EY3bY="
-        },
-        {
-            "key": "TangPing",
-            "name": "🛋️┆躺平┆4K",
-            "type": 3,
-            "api": "csp_TangPing",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AUVdS2Q3l8yS7JhOkMXYE1ntTJ/61k8MzQmaQMqSZBbUKDBy/udxVLxvXhNDvifvbkVTEawL3m2p9hhwbTibxnA="
         },
         {
             "key": "LaiChuang",
@@ -464,16 +395,6 @@
             "filterable": 1,
             "changeable": 0,
             "ext": "AbHckdJkP3IQGfQAetQhutxB3VjOrW67VMoOo8mAdc9grkAgbVv7bUgWbHKHHabksz8nJklfQrFKo56OYXkhQ936PGDo/33ZU4cnkGGALgUlbfxoJoT/TJ/KZwRlYHiajg=="
-        },
-        {
-            "key": "素笺",
-            "name": "📜┆素笺┆4K",
-            "type": 3,
-            "api": "csp_NiuLai",
-            "searchable": 1,
-            "filterable": 1,
-            "changeable": 0,
-            "ext": "Aaf7w5/rzYE9yZfGXQS8eAKVq3W9pLaxvlvi6ZGZLpR8O3YSm7sXFS22QD04sh5rKbTiwymnUVmJuU564xlueIWO8sp8Q1lhlLJThJy5Yert"
         },
         {
             "key": "长泽",
@@ -799,15 +720,6 @@
             "changeable": 1
         },
         {
-            "key": "VideoX",
-            "name": "📺┆小北┆云视",
-            "type": 3,
-            "api": "csp_VideoX",
-            "searchable": 1,
-            "changeable": 1,
-            "filterable": 1
-        },
-        {
             "key": "Wwys",
             "name": "🍙┆糯米┆影视",
             "type": 3,
@@ -816,28 +728,6 @@
             "filterable": 1,
             "changeable": 1,
             "ext": "https://vip.wwgz.cn:5200"
-        },
-        {
-            "key": "CZ",
-            "name": "🏭┆厂长┆影视",
-            "type": 3,
-            "api": "csp_CZ",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 0,
-            "ext": {
-                "cookie": "",
-                "username": "",
-                "password": "",
-                "site": [
-                    "https://cz01.vip",
-                    "https://www.czzy.site",
-                    "https://cz01.tv",
-                    "https://www.4kcz.com",
-                    "https://www.cz4k.com",
-                    "https://czzy.top"
-                ]
-            }
         },
         {
             "key": "wencai",
@@ -853,14 +743,6 @@
             "type": 3,
             "api": "csp_Guazi",
             "searchable": 1
-        },
-        {
-            "key": "TvDy",
-            "name": "👼┆天堂┆影视",
-            "type": 3,
-            "api": "csp_TvDy",
-            "searchable": 1,
-            "filterable": 1
         },
         {
             "key": "Duboku",
@@ -931,26 +813,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1
-        },
-        {
-            "key": "Manbo",
-            "name": "🕺┆曼波┆动漫",
-            "type": 3,
-            "api": "csp_AppGet",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AUzH3yIWvgQkyhQw17uONTsfuN8PupZ/LJdr5C31Y/CWlzSNmarYI5kaJYN5c0p6+Oq0tXuTutQo9MHHytxulL5kmapDuAK5+2NTlpsUgBnr0tOamm69Fwb+jFDQ7VW46qf5EFY+Ea3PHzkpfeObKPM="
-        },
-        {
-            "key": "Gugu",
-            "name": "🐤┆咕咕┆动漫",
-            "type": 3,
-            "api": "csp_AppGet",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "ARKK6LQnl4dB2QciLugEzZ8QD2WdbeK23tPAre1QOEbbL5BfB8cV39JNfSd2+Xhcqr/z+V5To0krLYHUX7NtRtwYBC44/9ayncZMomdbv4ZCBNOUsBEedUQx7SWf1J0pE0BsLG9QlR8tURwRwx/sqT0="
         },
         {
             "key": "Jianpian",
@@ -1146,28 +1008,10 @@
             }
         },
         {
-            "key": "QiutongTY",
-            "name": "🏀┆球通┆体育",
-            "type": 3,
-            "api": "csp_QiutongTY",
-            "searchable": 0,
-            "filterable": 0,
-            "changeable": 1
-        },
-        {
             "key": "GuaziTY",
             "name": "🥜┆瓜子┆体育",
             "type": 3,
             "api": "csp_GuaziTY",
-            "searchable": 0,
-            "filterable": 0,
-            "changeable": 1
-        },
-        {
-            "key": "919TY",
-            "name": "🏅┆919┆体育",
-            "type": 3,
-            "api": "csp_C919TY",
             "searchable": 0,
             "filterable": 0,
             "changeable": 1
@@ -1181,17 +1025,6 @@
             "filterable": 1,
             "indexs": 0,
             "ext": "https://m.ting15.com",
-            "style": {
-                "type": "list"
-            }
-        },
-        {
-            "key": "TingYou",
-            "name": "🎧┆听友┆有声",
-            "type": 3,
-            "api": "csp_TingYou",
-            "searchable": 1,
-            "indexs": 0,
             "style": {
                 "type": "list"
             }
@@ -1261,22 +1094,6 @@
             }
         },
         {
-            "key": "马猴影视",
-            "name": "马猴 • APP",
-            "type": 3,
-            "api": "csp_App3Q",
-            "ext": {
-                "host": "https://skykb.com",
-                "finger": "SF-A962FEC75DA28D7514F2A16580334272A78AC0A8429F10C94F47C1BAFC876E3F",
-                "updateId": "43c1ef69-3748-aaeb-317f-c621c77653ee",
-                "deviceBrand": "vivo",
-                "deviceModel": "V2309A",
-                "pkg": "com.damahou.tv",
-                "sk": "SK-woniu-thanks",
-                "ver": "1"
-            }
-        },
-        {
             "key": "蓝鸟",
             "name": "蓝鸟 • APP",
             "type": 3,
@@ -1306,34 +1123,6 @@
             }
         },
         {
-            "key": "HonHon",
-            "name": "🍅┆红红┆短剧",
-            "type": 3,
-            "api": "csp_HonHon",
-            "searchable": 1,
-            "quickSearch": 1,
-            "genre": "shortdrama",
-            "filterable": 1,
-            "ext": {
-                "host": "https://honhon.wya6.com",
-                "quality": "1080p"
-            }
-        },
-        {
-            "key": "SeedHub",
-            "name": "🌱┆Seed┆4K",
-            "type": 3,
-            "api": "csp_SeedHub",
-            "searchable": 1,
-            "ext": {
-                "site": [
-                    "https://seeduck.cc",
-                    "https://hubdog.cc",
-                    "https://sidhub.cc"
-                ]
-            }
-        },
-        {
             "key": "SaoHuo",
             "name": "🌶️┆骚火┆影视",
             "type": 3,
@@ -1356,21 +1145,6 @@
             }
         },
         {
-            "key": "蓝鹰",
-            "name": "蓝鹰 • APP",
-            "type": 3,
-            "api": "csp_AppQi",
-            "searchable": 1,
-            "changeable": 1,
-            "ext": {
-                "url": "http://103.217.190.91:5566",
-                "dataKey": "hagYExMdMkeWfemK",
-                "dataIv": "hagYExMdMkeWfemK",
-                "init": "initV122",
-                "ua": "okhttp/3.10.0"
-            }
-        },
-        {
             "key": "gying",
             "name": "👀┆观影┆4K",
             "type": 3,
@@ -1389,18 +1163,6 @@
                     "https://www.肖申克的救赎.com",
                     "https://www.阿甘正传.com",
                     "https://www.黑客帝国.com"
-                ]
-            }
-        },
-        {
-            "key": "JSo",
-            "name": "🐾┆珈珈┆搜索",
-            "type": 3,
-            "api": "csp_JSo",
-            "searchable": 1,
-            "ext": {
-                "site": [
-                    "https://j-so.com"
                 ]
             }
         },

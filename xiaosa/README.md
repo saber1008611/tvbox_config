@@ -13,7 +13,7 @@
 
 三个全量版本内容一致，区别只在 `spider` jar、ext 配置与 logo 的下载地址，哪个快用哪个。
 
-> 这 17 个里，马猴 / 蓝鹰 / 蓝鸟 / 茉莉 也合并进了[摸鱼订阅](../moyu/README.md)（那 4 个类摸鱼 jar 里有）。剩下 13 个必须在**这份**订阅里用，因为播放器一次只加载一个 jar，摸鱼 jar 缺 `AppFox / AppYQK / Gulu / YunDuo / Hxq / AppV7 / App99 / AppDrama` 这 8 个类，两个 jar 的混淆基础设施类又拼不起来。
+> 这 17 个里，蓝鸟 / 茉莉 也合并进了[摸鱼订阅](../moyu/README.md)（那 2 个类摸鱼 jar 里有；马猴 / 蓝鹰 后端 500，体检时已从摸鱼订阅剔除）。剩下 13 个必须在**这份**订阅里用，因为播放器一次只加载一个 jar，摸鱼 jar 缺 `AppFox / AppYQK / Gulu / YunDuo / Hxq / AppV7 / App99 / AppDrama` 这 8 个类，两个 jar 的混淆基础设施类又拼不起来。
 
 ## 收录范围
 

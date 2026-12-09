@@ -40,6 +40,7 @@ MOYU = Mirror(
     jar_suffix=".zip",
     merge_sources=(engine.PROJECT_ROOT / "xiaosa" / "source" / "xiaosa-app.raw.json",),
     tool_keys=frozenset({"FishConfig", "Local", "Market", "push_agent", "Wallpaper"}),
+    audit_file="source/site-audit.json",
 )
 
 MOYU_DIR = MOYU.dir
@@ -139,9 +140,10 @@ def build_config(
     base: str,
     results: dict[str, ProbeResult],
     lite: bool = False,
+    audit: engine.Audit | None = None,
 ) -> dict[str, Any]:
     return engine.build_config(
-        MOYU, raw, base=base, results=results, lite=lite, spider=spider_value
+        MOYU, raw, base=base, results=results, lite=lite, spider=spider_value, audit=audit
     )
 
 

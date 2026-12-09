@@ -142,8 +142,13 @@ ruff format . && ruff check . --fix
 ## 摸鱼源（moyu）
 
 - 真源是 `moyu/source/moyu.raw.json`（上游接口快照，不手改），`moyu.py` 只负责把它渲染成订阅。
-- 生成物：`moyu/moyu.json`（raw 镜像，108 站）、`moyu-jsdelivr.json`、`moyu-ghproxy.json`、`moyu-lite.json`、`REPORT.md`。
-- 合并：`MOYU.merge_sources` 指向 `xiaosa/source/xiaosa-app.raw.json`，`merge_sites()` 只并入「`csp_` 类名确实在摸鱼 jar 里」的站点（当前 4 个 APP 源），判定靠 `jar_classes()` 扫 dex，不写死名单。
+- 生成物：`moyu/moyu.json`（raw 镜像，87 站）、`moyu-jsdelivr.json`、`moyu-ghproxy.json`、`moyu-lite.json`、`REPORT.md`。
+- 合并：`MOYU.merge_sources` 指向 `xiaosa/source/xiaosa-app.raw.json`，`merge_sites()` 只并入「`csp_` 类名确实在摸鱼 jar 里」的站点（类覆盖 4 个，体检后可用 2 个），判定靠 `jar_classes()` 扫 dex，不写死名单。
+- 站点体检：`uv run moyu-audit --service http://127.0.0.1:55991 --only KEY1,KEY2` 用修狗TV 的
+  `companion-service.jar` 逐站真跑 `homeContent` + `categoryContent`（pg=1,2），写
+  `moyu/source/site-audit.json`（`drop` 剔除名单 + `categories` 空分类修剪名单）。`build_config`
+  读这份结果：`drop` 里的站不进订阅，`categories` 里的站只保留有货分类。工具类站点
+  （`tool_keys`）不参与剔除/修剪；没有体检文件时行为与以前完全一致。
 - `spider` 与 ext 资源地址一律改写成本仓库镜像，jar 用内容 md5 命名（`moyu-spider-<md5>.zip`），避免 TVBox 复用旧缓存。
 - jar 存成 `.zip` 后缀：jsDelivr 对 `.jar` 返 403，而播放器按 `md5(URL)` 落盘成 `.jar` 后加载，不看后缀。
 - jsDelivr 的 `@main` 有约 12 小时缓存；改完订阅后要 `curl https://purge.jsdelivr.net/gh/saber1008611/tvbox_config@main/<path>` 让它立刻生效。

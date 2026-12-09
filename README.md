@@ -5,7 +5,7 @@
 
 ## 摸鱼源
 
-上游「摸鱼 TVBox 接口」已镜像到本仓库，jar 与 ext 资源全部本地化，并做了线路择优、去重与字段归一；潇洒源里摸鱼 jar 能跑的那 4 个 APP 站点（马猴 / 蓝鹰 / 蓝鸟 / 茉莉）也合并进了这份订阅（共 108 站点）。
+上游「摸鱼 TVBox 接口」已镜像到本仓库，jar 与 ext 资源全部本地化，并做了线路择优、去重与字段归一；潇洒源里摸鱼 jar 能跑的那几个 APP 站点（类覆盖 4 个，体检后真能出片的是蓝鸟 / 茉莉）也合并进了这份订阅（共 87 站点）。
 
 | 版本 | 地址 |
 | --- | --- |
@@ -33,7 +33,7 @@ uv run moyu-build --refresh    # 上游更新后重新下载 jar 与资源
 | 全量（gh-proxy） | [https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/app-ghproxy.json](https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/app-ghproxy.json) |
 | 精简版 | [https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/app-lite.json](https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/app-lite.json) |
 
-这 17 个里马猴 / 蓝鹰 / 蓝鸟 / 茉莉也并进了摸鱼订阅；剩下 13 个必须用这份订阅，因为播放器一次只加载一个 jar，摸鱼 jar 里没有它们要的 `AppFox / AppYQK / Gulu / YunDuo / Hxq / AppV7 / App99 / AppDrama` 这 8 个类。收录范围、优化项与探测报告见 [xiaosa/README.md](xiaosa/README.md)。
+这 17 个里蓝鸟 / 茉莉也并进了摸鱼订阅（马猴 / 蓝鹰 后端返回 500，体检时已剔除）；剩下 13 个必须用这份订阅，因为播放器一次只加载一个 jar，摸鱼 jar 里没有它们要的 `AppFox / AppYQK / Gulu / YunDuo / Hxq / AppV7 / App99 / AppDrama` 这 8 个类。收录范围、优化项与探测报告见 [xiaosa/README.md](xiaosa/README.md)。
 
 ```bash
 uv run xiaosa-build              # 重新探测线路并重建
