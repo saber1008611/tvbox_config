@@ -52,6 +52,27 @@
       ]
     },
     {
+      "key": "bf_rj",
+      "name": "🎬 热播影视",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/rj/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "categories": [
+        "内地",
+        "电影",
+        "动漫",
+        "综艺",
+        "韩剧",
+        "泰剧",
+        "港剧",
+        "日剧",
+        "美剧",
+        "台剧"
+      ]
+    },
+    {
       "key": "adapter_missav",
       "name": "🔞 MissAV",
       "type": 1,
