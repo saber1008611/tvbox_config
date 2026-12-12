@@ -29,15 +29,6 @@
       "filterable": 0
     },
     {
-      "key": "bf_rou",
-      "name": "🔞 肉视频",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/rou/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
       "key": "bf_hdou",
       "name": "🔞 黄桃短剧",
       "type": 1,
