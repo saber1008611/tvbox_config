@@ -20,6 +20,15 @@
       ]
     },
     {
+      "key": "adapter_missav_media",
+      "name": "🔞 MissAV官方",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/mmv/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "bf_hdou",
       "name": "🔞 黄桃短剧",
       "type": 1,
