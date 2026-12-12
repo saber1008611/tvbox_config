@@ -20,6 +20,24 @@
       ]
     },
     {
+      "key": "bf_hdou",
+      "name": "🔞 黄桃短剧",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/hdou/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bf_dj91",
+      "name": "🔞 91短剧",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/dj91/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "bf_e18",
       "name": "🔞 18J",
       "type": 1,
@@ -140,24 +158,6 @@
       "name": "🔞 超短剧",
       "type": 1,
       "api": "https://tvboxsaber.dpdns.org/bf/cdj/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
-      "key": "bf_hdou",
-      "name": "🔞 黄桃短剧",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/hdou/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
-      "key": "bf_dj91",
-      "name": "🔞 91短剧",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/dj91/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
