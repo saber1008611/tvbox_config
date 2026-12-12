@@ -70,15 +70,6 @@
       ]
     },
     {
-      "key": "adapter_missav_media",
-      "name": "🔞 MissAV官方",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/mmv/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "bf_uu",
       "name": "🔞 uu视频",
       "type": 1,
