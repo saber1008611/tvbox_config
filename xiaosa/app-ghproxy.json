@@ -1,5 +1,5 @@
 {
-    "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/jar/xiaosa-spider-eed94600.zip;md5;eed94600331e52c853b7d62f621967c8",
+    "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/jar/xiaosa-spider-aa4bef14.zip;md5;aa4bef14eaa44d7877930a9be347ccd1",
     "logo": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/xiaosa/assets/logo.webp",
     "parses": [
         {
@@ -325,6 +325,24 @@
             "filterable": 1
         },
         {
+            "key": "师兄",
+            "name": "师兄 • APP",
+            "type": 3,
+            "api": "csp_AppV7",
+            "ext": {
+                "host": "http://appp.dsx.ac/ndsx.php",
+                "version": "4.0.6",
+                "version_number": "4006",
+                "pk_id": "com.qdsj.zxt.hzjc",
+                "build_time": "1790053427039",
+                "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
+                "apk_length": "59954699",
+                "platform": "",
+                "platform_version": "TP1A.220624.014",
+                "user_agent": "Dart/3.11 (dart:io)"
+            }
+        },
+        {
             "key": "剧圈99",
             "name": "剧圈 • APP",
             "type": 3,
@@ -460,24 +478,6 @@
                 "dataIv": "oW5UxZ5kWVr1DI69",
                 "init": "initV122",
                 "ua": "okhttp/3.10.0"
-            }
-        },
-        {
-            "key": "师兄",
-            "name": "师兄 • APP",
-            "type": 3,
-            "api": "csp_AppV7",
-            "ext": {
-                "host": "http://app2.dsx.ac/ndsx.php",
-                "version": "4.0.6",
-                "version_number": "4006",
-                "pk_id": "com.qdsj.zxt.hzjc",
-                "build_time": "1790053427039",
-                "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
-                "apk_length": "59954699",
-                "platform": "",
-                "platform_version": "TP1A.220624.014",
-                "user_agent": "Dart/3.11 (dart:io)"
             }
         },
         {

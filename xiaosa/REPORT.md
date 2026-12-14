@@ -1,8 +1,9 @@
 # 潇洒 APP 源优化报告
 
 - 原始站点数: 17
+- 体检剔除站点数: 0
 - 优化后站点数: 17
-- 精简版站点数: 15
+- 精简版站点数: 16
 - 探测主机数: 13
 - 探测无法连通主机数: 2
 - 探测异常响应主机数: 2
@@ -12,14 +13,14 @@
 | 本地文件 | 大小 (B) | md5 |
 | --- | --- | --- |
 | `xiaosa/assets/dytt.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
-| `xiaosa/assets/huayi.txt` | 63 | `5b121f969a195c2a2d1f4f2aad9225a7` |
+| `xiaosa/assets/huayi.txt` | 66 | `19d71e23d751477fdcffbf5a242d8250` |
 | `xiaosa/assets/juzhi.txt` | 50 | `603037841ccd336551a4278bbd7cc49e` |
 | `xiaosa/assets/ky4kbgq7b273.json` | 49 | `d5774008375bdedc2dadfe7d066a6921` |
 | `xiaosa/assets/logo.webp` | 11504 | `60772f11534dd34e18835cc5c0aadd5f` |
 | `xiaosa/assets/lyjszx.txt` | 25 | `b48a34ee8f44543f7c88e8685e3be5d8` |
 | `xiaosa/assets/moli9.txt` | 26 | `ba79d9eaa53770dd9a93ed6fde45524a` |
 | `xiaosa/assets/xpg.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
-| `xiaosa/jar/xiaosa-spider-eed94600.zip` | 1777940 | `eed94600331e52c853b7d62f621967c8` |
+| `xiaosa/jar/xiaosa-spider-aa4bef14.zip` | 1777940 | `aa4bef14eaa44d7877930a9be347ccd1` |
 
 ## 线路探测
 
@@ -29,7 +30,7 @@
 | `快映fox` | 快映 • APP | https://www.kanzurm65ak.top | 200 | 0.16 |
 | `布布` | 布布 • APP | https://323433ssdfd.top | 200 | 0.59 |
 | `马猴影视` | 马猴 • APP | https://skykb.com | 200 | 0.68 |
-| `师兄` | 师兄 • APP | http://app2.dsx.ac/ndsx.php | RemoteProtocolError | 0.36 |
+| `师兄` | 师兄 • APP | http://appp.dsx.ac/ndsx.php | - | - |
 | `剧圈99` | 剧圈 • APP | http://124.221.3.182:19987/app/bn | 200 | 0.08 |
 | `半日99` | 半日 • APP | http://103.217.190.91:19987/app/bn | ConnectTimeout | 10.02 |
 | `天堂` | 天堂 • APP | http://122.228.193.199:30399 | 200 | 0.08 |
@@ -42,7 +43,6 @@
 
 ## 全线路失效站点
 
-- `师兄` 师兄 • APP
 - `半日99` 半日 • APP
 
 ## 优化动作
@@ -53,6 +53,7 @@
 - 全线路失效站点移到列表末尾: 精简版直接剔除
 - `searchable: 0` 的站点移除 `quickSearch`; 工具类站点补 `searchable: 0`
 - 精简版剔除 127.0.0.1 本地依赖: wallpaper / danmaku / lives
+- 真实播放器体检（`uv run moyu-audit`）剔除不可用站点、修剪空分类
 - 只保留上游 `name` 标注 `APP` 的站点: csp_App* 系列, 其余站点不进本订阅
 - 丢弃 `wallpaper` / `danmaku` / `lives` 里的 127.0.0.1 本地依赖, 避免 TVBox 连本地端口
 - ext 配置文件里的真实后端域名一起探测: 后端不通的 APP 源在精简版直接剔除
