@@ -7,6 +7,13 @@ except Exception:
 HOST = "https://setu-ai2-x7k3.web.zaka.live"
 UA = "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36"
 class Spider(_Base):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def __init__(self):
         self._data = None; self._ts = 0
     def init(self, extend=""):

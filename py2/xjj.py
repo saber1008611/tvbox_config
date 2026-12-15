@@ -96,6 +96,13 @@ def _b64d(s):
 
 
 class Spider(BaseSpider):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def init(self, extend=""):
         # init 零网络；播放列表按需拉取后缓存在内存里
         self._cache = {}

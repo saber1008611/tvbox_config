@@ -17,7 +17,10 @@ class Spider(Spider):
         """
         self.siteUrl = "https://www.hanime999.cc" 
         
-        cached_node = self.getCache("custom_domain_cache")
+        try:
+            cached_node = self.getCache("custom_domain_cache")
+        except Exception:
+            cached_node = None
         if cached_node:
             self.siteUrl = cached_node
             

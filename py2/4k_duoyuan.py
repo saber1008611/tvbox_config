@@ -16732,6 +16732,13 @@ class Spider(_BaseSpider):
     分类与搜索按 '<tag>|' 前缀派发；详情页拿到主源数据后，再并发去其余源按
     标题模糊匹配，把匹配到的线路追加在后面。播放时按线路 id 里编码的 tag 派发回原源。
     """
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
 
     NAME = 'Kishuto'
     ORDER = ('yt', 'sz', 'gg', 'jn', 'sk', 'ht', 'pd', 'wl', 'zj')

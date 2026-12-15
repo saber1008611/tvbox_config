@@ -92,6 +92,13 @@ def _b64d(s):
 
 
 class Spider(_BaseSpider):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def __init__(self):
         self.site = _BASE
         self.name = "蜜桃视频"

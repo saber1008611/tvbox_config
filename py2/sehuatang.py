@@ -299,6 +299,21 @@ class _FreshChan(object):
 
 
 class Spider(_BaseSpider):
+    def getProxyUrl(self):
+        fn = getattr(self, 'proxyUrl', None)
+        if callable(fn):
+            try:
+                return fn()
+            except Exception:
+                pass
+        return 'http://127.0.0.1:9978/proxy?do=py&siteKey=' + str(getattr(self, 'siteKey', ''))
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def __init__(self):
         self.host = DEFAULT_HOST
         self.ua = UA_MOBILE

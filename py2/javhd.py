@@ -43,6 +43,13 @@ except ImportError:
 
 
 class Spider(BaseSpider):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     SITE_NAME = 'JAVHD'
     HOSTS = ['https://javhd.com',
              'https://www.javhd.com']

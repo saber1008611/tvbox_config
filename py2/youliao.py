@@ -95,6 +95,21 @@ class _Log(object):
 
 
 class Spider(BaseSpider):
+    def getProxyUrl(self):
+        fn = getattr(self, 'proxyUrl', None)
+        if callable(fn):
+            try:
+                return fn()
+            except Exception:
+                pass
+        return 'http://127.0.0.1:9978/proxy?do=py&siteKey=' + str(getattr(self, 'siteKey', ''))
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     SALT = "a2ef62227536ab01"
     KEY = b"ec5279154d05ac2c"
     IV = b"515cd1587d7cfbdd"

@@ -175,6 +175,13 @@ class _HlsHandler(BaseHTTPRequestHandler):
 
 
 class Spider(SpiderBase):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def __init__(self):
         super().__init__()
         self.host = FALLBACK_HOSTS[0]

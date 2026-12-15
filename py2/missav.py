@@ -215,6 +215,21 @@ class Http:
 
 class Spider(_BaseSpider):
 
+    def getProxyUrl(self):
+        fn = getattr(self, 'proxyUrl', None)
+        if callable(fn):
+            try:
+                return fn()
+            except Exception:
+                pass
+        return 'http://127.0.0.1:9978/proxy?do=py&siteKey=' + str(getattr(self, 'siteKey', ''))
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     sources: list = list(DEFAULT_SOURCES)
     lang: str = DEFAULT_LANG
     min_height: int = DEFAULT_MIN_HEIGHT

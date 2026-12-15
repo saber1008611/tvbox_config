@@ -1,3 +1,4 @@
+import requests
 import re, sys, json, base64
 from Crypto.Cipher import AES
 from urllib.parse import urljoin, quote
@@ -8,6 +9,16 @@ sys.path.append('..')
 
 
 class Spider(Spider):
+    def fetch(self, url, **kw):
+        kw.setdefault('timeout', 20)
+        return requests.get(url, **kw)
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     headers = {'User-Agent': 'okhttp/4.12.0'}
     # 解析接口请求头(与 PHP 端一致)
     parse_headers = {'User-Agent': 'okhttp-okgo/jeasonlzy'}

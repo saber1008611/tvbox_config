@@ -445,6 +445,13 @@ def _play(host, flag, pid):
 class Spider(_BaseSpider):
     """webhomeTV 类式规范: 各方法返回 dict, searchContent 三参数。
     与咕噜咕噜可搜索版(样板) 结构一致。"""
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
 
     def __init__(self, *args, **kwargs):
         self._host = BASE_URLS[0]

@@ -27,6 +27,7 @@ import re
 import json
 import time
 from urllib.parse import quote
+import requests
 
 sys.path.append('..')
 try:
@@ -40,6 +41,16 @@ except Exception:
 class Spider(Spider):
 
     # ---- 站点信息（换站只改这两行）----
+    def fetch(self, url, **kw):
+        kw.setdefault('timeout', 20)
+        return requests.get(url, **kw)
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     HOST = "https://7maoduanju.com"
     LABEL = "🔞七貓短劇VIP二破解"
 

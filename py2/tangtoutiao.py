@@ -45,6 +45,13 @@ PAGE_SIZE = 72
 
 
 class Spider(BaseSpider):
+    def proxy(self, params):
+        res = self.localProxy(params)
+        if isinstance(res, (list, tuple)):
+            res = list(res)
+            if len(res) > 3 and not res[3]:
+                res = res[:3]
+        return res
     def __init__(self):
         self._base = BASE
         self._cache = {}  # vod_id -> {name, pic}
