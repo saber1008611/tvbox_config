@@ -38,6 +38,56 @@
       "filterable": 0
     },
     {
+      "key": "py_hanime1",
+      "name": "Hanime1（免翻）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/hanime1.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
+      "key": "py_hanxiucao",
+      "name": "含羞草（免改地址）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/hanxiucao.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
+      "key": "py_anwangtiantang",
+      "name": "暗网天堂",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/anwangtiantang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
+      "key": "py_lulidao18",
+      "name": "萝莉岛18",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/lulidao18.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
+      "key": "py_mitaozb",
+      "name": "蜜桃ZB",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/mitaozb.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
       "key": "bf_hdou",
       "name": "🔞 黄桃短剧",
       "type": 1,
