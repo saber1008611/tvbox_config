@@ -59,7 +59,7 @@
       "key": "bf_yg",
       "name": "🔞 野果短剧（FongMi专用）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@4279e4f/spider/yg.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@e0b0cd7/spider/yg.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
