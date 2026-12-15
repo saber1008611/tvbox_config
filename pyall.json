@@ -4,16 +4,6 @@
   "lives": [],
   "sites": [
     {
-      "key": "py_4k_duoyuan",
-      "name": "4K多源",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/4k_duoyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
       "key": "py_4hu",
       "name": "4虎",
       "type": 3,
@@ -38,16 +28,6 @@
       "name": "AnimeSex",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/animesex.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "key": "py_hanime1",
-      "name": "Hanime1（免翻）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/hanime1.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -164,16 +144,6 @@
       "ext": ""
     },
     {
-      "key": "py_hanxiucao",
-      "name": "含羞草（免改地址）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/hanxiucao.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
       "key": "py_maiduidei",
       "name": "埋堆堆",
       "type": 3,
@@ -198,16 +168,6 @@
       "name": "抖阴",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/douyin.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "key": "py_anwangtiantang",
-      "name": "暗网天堂",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/anwangtiantang.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -334,30 +294,10 @@
       "ext": ""
     },
     {
-      "key": "py_lulidao18",
-      "name": "萝莉岛18",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/lulidao18.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
       "key": "py_luliwo",
       "name": "萝莉窝",
       "type": 3,
       "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/luliwo.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "key": "py_mitaozb",
-      "name": "蜜桃ZB",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/mitaozb.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
