@@ -14,6 +14,7 @@ const AES_IV = '1c29882d3ddfcfd6';
 const LIMIT = 20;
 const ORIGIN_KEY = 'yg_origin_v1';
 const ORIGIN_TTL = 10 * 60 * 1000;
+const PIC = 'https://tvboxsaber.dpdns.org/ygpic?u=';
 const COMMON = {
   bundleId: 'com.pwa.mater',
   version: '1.3.2',
@@ -26,7 +27,6 @@ const COMMON = {
 };
 
 const CATS = [
-  { type_id: 'home', type_name: '推荐' },
   { type_id: 'original', type_name: '野果原创' },
   { type_id: 'explore', type_name: '探索分类' },
   { type_id: 'rank', type_name: '排行榜' },
@@ -245,6 +245,18 @@ function parseLineAry(text) {
   return out;
 }
 
+// 站点封面（pic.biacea.cn）是 AES-128-CBC 密文，App 直接加载会失败；
+// 统一走 worker /ygpic 解密后再返回图片。
+function picUrl(u) {
+  const s = String(u || '');
+  if (!s) return '';
+  try {
+    return PIC + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (e) {
+    return s;
+  }
+}
+
 export default class YGSpider extends Spider {
   constructor() {
     super();
@@ -354,7 +366,7 @@ export default class YGSpider extends Spider {
     return {
       vod_id: String(id === undefined || id === null ? '' : id),
       vod_name: String((it && (it.title || it.name)) || '').trim(),
-      vod_pic: (it && (it.cover || it.cover_img)) || '',
+      vod_pic: picUrl(it && (it.cover || it.cover_img)),
       vod_remarks: String((it && (it.serialize_status_text || badge || it.play_count_text)) || '').trim(),
     };
   }
@@ -410,21 +422,6 @@ export default class YGSpider extends Spider {
   async categoryContent(tid, pg, filter, extend) {
     const page = Math.max(1, parseInt(pg, 10) || 1);
     const ext = extend || {};
-    if (tid === 'home') {
-      const d = await this.api('/api/home/homePage', {});
-      const seen = {};
-      const arr = [];
-      const push = (it) => {
-        if (!it) return;
-        const id = String(it.video_id !== undefined ? it.video_id : it.id);
-        if (!id || seen[id]) return;
-        seen[id] = 1;
-        arr.push(it);
-      };
-      ((d && d.top_list) || []).forEach(push);
-      (((d && d.modules) || {}).list || []).forEach((m) => (m.items || []).forEach(push));
-      return { list: arr.map((x) => this.parseItem(x)), page: 1, pagecount: 1 };
-    }
     if (tid === 'original') {
       const d = await this.api('/api/theater/originalList', { page: page, limit: LIMIT });
       return this.listResp(d, page);
@@ -463,7 +460,7 @@ export default class YGSpider extends Spider {
       list: [{
         vod_id: vid,
         vod_name: String((d && d.title) || '').trim(),
-        vod_pic: (d && d.cover) || '',
+        vod_pic: (d && d.social_cover) || picUrl(d && d.cover),
         vod_content: String((d && d.description) || '') + (tags.length ? '\n标签：' + tags.join(' / ') : ''),
         vod_remarks: String((d && d.serialize_status_text) || '').trim(),
         vod_play_from: '野果',
