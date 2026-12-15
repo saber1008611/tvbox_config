@@ -56,6 +56,15 @@
       "filterable": 0
     },
     {
+      "key": "bf_yg",
+      "name": "🔞 野果短剧（FongMi专用）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@4279e4f/spider/yg.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "bf_e18",
       "name": "🔞 18J",
       "type": 1,
