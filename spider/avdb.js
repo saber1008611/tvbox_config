@@ -1182,7 +1182,7 @@ function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 // ---- GetAV ----
 const GETAV_HOSTS = ["https://getav.net", "https://getav.me", "https://getav.live", "https://getav.co", "https://getav.top"];
-function getavAbsStream(u) { u = String(u || "").trim(); if (!u) return ""; if (u.indexOf("//") === 0) return "https:" + u; if (u.charAt(0) === "/") return "https://static.worldstatic.com" + u; return u; }
+function getavAbsStream(u) { u = decodeEntities(String(u || "").trim()); if (!u) return ""; if (u.indexOf("//") === 0) return "https:" + u; if (u.charAt(0) === "/") return "https://static.worldstatic.com" + u; return u; }
 function getavQRank(s) { const v = String(s || "").toLowerCase(); if (v.indexOf("4k") >= 0 || v.indexOf("2160") >= 0) return 2160; const m = v.match(/(\d{3,4})p/); return m ? parseInt(m[1], 10) : 0; }
 function getavVer(s) {
   const v = String(s || "").toLowerCase();
@@ -1201,6 +1201,7 @@ function getavTiers(data) {
   for (const vs of (data.videoSources || [])) { const u = getavAbsStream(vs && vs.url); if (u) all.push({ rank: getavQRank(vs.type), ver: getavVer(vs.type), pri: Number((vs && vs.priority) || 0), url: u }); }
   if (data.localM3u8Path4k) all.push({ rank: 2160, ver: "", pri: -1, url: getavAbsStream(data.localM3u8Path4k) });
   if (data.localM3u8Path) all.push({ rank: 1080, ver: "", pri: -1, url: getavAbsStream(data.localM3u8Path) });
+  if (data.localM3u8PathCn) all.push({ rank: 1080, ver: "中字", pri: -1, url: getavAbsStream(data.localM3u8PathCn) });
   if (data.localM3u8PathUc) all.push({ rank: 720, ver: "流出", pri: -1, url: getavAbsStream(data.localM3u8PathUc) });
   const byKey = {};
   for (const c of all) { if (!c.url) continue; const k = c.rank + "|" + c.ver; if (!byKey[k] || byKey[k].pri < c.pri) byKey[k] = c; }
@@ -1225,7 +1226,7 @@ async function probeGetav(number) {
   if (cached) hosts.push(cached);
   for (const host of GETAV_HOSTS) if (hosts.indexOf(host) < 0) hosts.push(host);
   const results = await Promise.all(hosts.map(async (host) => {
-    const hit = await soft(async () => await getavApiOn(host, lower, 2500));
+    const hit = await soft(async () => await getavApiOn(host, lower, 4000));
     return hit ? { host, hit } : null;
   }));
   for (const r of results) {
@@ -1531,7 +1532,7 @@ async function buildDetail(id, numberHint) {
   lines.push("简介：" + (stillEmpty ? "原站暂无简介" : summary));
   if (Array.isArray(m.preview_images) && m.preview_images.length) lines.push("预告图：" + m.preview_images.length + "张");
   lines.push("想看：" + (m.want_watch_count || 0) + "｜看过：" + (m.watched_count || 0) + "｜评论：" + (m.comments_count || 0) + "｜磁力：" + (m.magnets_count || 0));
-  if (number) lines.push("播放顺序：MissAV 1080P → GetAV 1080P；均无资源时只显示简介");
+  if (number) lines.push("播放顺序：MissAV 官方 1080P（无则 720P）→ 自制 GetAV 1080P（无则 720P）；均无资源时只显示简介");
   const reviews = revData && Array.isArray(revData.reviews) ? revData.reviews : [];
   if (reviews.length) {
     lines.push("");
@@ -1579,8 +1580,8 @@ async function buildDetail(id, numberHint) {
 
   const groups = [];
   if (number) {
-    groups.push({ name: "MissAV", eps: [{ name: "正片 · 1080P", id: epId("missavoff", { id, number }) }] });
-    groups.push({ name: "GetAV", eps: [{ name: "正片 · 1080P", id: epId("getav", { id, number }) }] });
+    groups.push({ name: "MissAV", eps: [{ name: "正片 · 自动（1080P优先）", id: epId("missavoff", { id, number }) }] });
+    groups.push({ name: "GetAV", eps: [{ name: "正片 · 自动（1080P优先）", id: epId("getav", { id, number }) }] });
     groups.push({ name: "123AV", eps: [{ name: "正片", id: epId("av123", { id, number, slug: String(number).toLowerCase() }) }] });
     groups.push({ name: "KanAV", eps: [{ name: "正片", id: epId("kanav", { id, number }) }] });
   }
