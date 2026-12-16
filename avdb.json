@@ -4,7 +4,7 @@
       "key": "avdb",
       "name": "AVDB",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c96646a313e2f1ab1443a2df43b9984926909122/spider/avdb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@6db49bb19fedea567a5c1f069b2997cf2d87b9d1/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
