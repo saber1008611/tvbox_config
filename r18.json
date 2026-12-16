@@ -102,6 +102,24 @@
       "ext": ""
     },
     {
+      "key": "bf_av123",
+      "name": "🔞 123AV",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@2b77cb71c4ba8be4b947b460a35ada75fd4d2987/spider/av123.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "bf_kanav",
+      "name": "🔞 KanAV",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@2b77cb71c4ba8be4b947b460a35ada75fd4d2987/spider/kanav.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "py_mitaozb",
       "name": "蜜桃ZB",
       "type": 3,
