@@ -308,12 +308,10 @@ function epRef(id) {
 
 // ---------------- local 缓存（带简易 TTL） ----------------
 function cacheGetS(key) {
-  try { const v = LOCAL.get(LS + ":" + key); if (v) return v; } catch (_) {}
-  try { return LOCAL.get(LS, key) || ""; } catch (_) { return ""; }
+  try { return LOCAL.get(LS + ":" + key) || ""; } catch (_) { return ""; }
 }
 function cacheSetS(key, val) {
   try { LOCAL.set(LS + ":" + key, String(val)); } catch (_) {}
-  try { LOCAL.set(LS, key, String(val)); } catch (_) {}
 }
 function cacheGetJ(key, ttlSec) {
   const raw = cacheGetS(key);
@@ -1700,4 +1698,3 @@ export default class AVDB extends Spider {
     return await playRef(parsed.kind, parsed.ref);
   }
 }
-
