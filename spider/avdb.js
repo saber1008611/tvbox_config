@@ -48,6 +48,14 @@ function cfg(key) {
 // ---------------- 基础工具 ----------------
 function errText(e) { return String((e && e.message) || e || "未知错误"); }
 function trim(s, n) { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) : s; }
+function decodeEntities(s) {
+  return String(s == null ? "" : s)
+    .replace(/&hellip;/gi, "…")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, "&");
+}
 function fmtSize(bytes, mb) {
   let b = Number(bytes) || 0;
   if (!b && mb) b = Number(mb) * 1048576;
@@ -58,6 +66,10 @@ function fmtSize(bytes, mb) {
 }
 async function sleep(ms) { if (NET && NET.sleep) await NET.sleep(ms); }
 async function soft(fn) { try { return await fn(); } catch (_) { return null; } }
+async function withTimeout(p, ms) {
+  if (!NET || !NET.sleep) return await p;
+  return await Promise.race([p, sleep(ms).then(() => { throw new Error("timeout"); })]);
+}
 function parseBody(data) {
   if (data && typeof data === "object") return data;
   let text = typeof data === "string" ? data : "";
@@ -413,13 +425,13 @@ async function jdEnsureDevice(host) {
   cacheSetS("jd_device_secret", c.device_secret);
   return c;
 }
-async function jdCallOn(host, path, params, token) {
+async function jdCallOn(host, path, params, token, ms) {
   const creds = await jdEnsureDevice(host);
   const merged = Object.assign({}, jdPublicParams(), params || {});
   const query = qsEncodeSorted(merged);
   const h = jdSignedHeaders(creds.device_id, creds.device_secret, "GET", path, query, "", false, token);
   const url = host + path + (query ? "?" + query : "");
-  const res = await httpGet(url, h, REQ_MS);
+  const res = await httpGet(url, h, ms || REQ_MS);
   return { status: res.status, body: parseBody(res.text) };
 }
 async function jdPostForm(host, path, form, token) {
@@ -465,14 +477,14 @@ function jdIsAuthErr(status, body) {
   return /请登录|請登錄|请登入|請登入|login|log in|unauthorized|authentication/i.test(msg);
 }
 const jdAuthPaths = { "/api/v2/search": 1, "/api/v1/movies/top": 1 };
-async function jdGet(path, params) {
+async function jdGet(path, params, ms) {
   const ok = (r) => !!(r && r.body && (r.body.success === 1 || r.body.success === true));
   const hasAcct = !!(cfg("javdb_token") || (cfg("javdb_user") && cfg("javdb_pass")));
   const callAll = async (token) => {
     let last = null, lastErr = null;
     for (const host of jdHostOrder()) {
       try {
-        const r = await jdCallOn(host, path, params, token);
+        const r = await jdCallOn(host, path, params, token, ms);
         if (r.body) { cacheSetS("jd_host", host); return r; }
         last = r;
       } catch (e) { lastErr = e; }
@@ -514,14 +526,14 @@ function libEnabled() {
   const u = cfg("avdb_url").toLowerCase(), t = cfg("avdb_token").toLowerCase();
   return !!u && !!t && u !== "off" && t !== "off";
 }
-async function libGet(path, params) {
+async function libGet(path, params, ms) {
   const token = cfg("avdb_token");
   const q = Object.assign({}, params || {});
   q.api_key = token;
   const url = cfg("avdb_url").replace(/\/+$/, "") + path + "?" + qsOf(q);
   let res;
-  try { res = await httpGet(url, { "User-Agent": UA, "X-API-Key": token }, REQ_MS); }
-  catch (e1) { await sleep(400); res = await httpGet(url, { "User-Agent": UA, "X-API-Key": token }, REQ_MS); }
+  try { res = await httpGet(url, { "User-Agent": UA, "X-API-Key": token }, ms || REQ_MS); }
+  catch (e1) { await sleep(400); res = await httpGet(url, { "User-Agent": UA, "X-API-Key": token }, ms || REQ_MS); }
   const body = parseBody(res.text);
   if (!body) throw new Error("本地库回包非 JSON（HTTP " + res.status + "）");
   if (body.detail) throw new Error(String(body.detail));
@@ -1420,8 +1432,26 @@ function magnetName(prefix, name, sizeStr, cnsub, hd, date) {
   return trim(parts.join("｜"), 72);
 }
 
+const DETAIL_MS = 10000;
+const PARTNER_MS = 2500;
+
 async function buildDetail(id, numberHint) {
-  const data = await soft(async () => await jdGet("/api/v4/movies/" + encodeURIComponent(id), {}));
+  const number0 = String(numberHint || "");
+  const detailP = soft(async () => await jdGet("/api/v4/movies/" + encodeURIComponent(id), {}, DETAIL_MS));
+  const magP = soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/magnets", {}, DETAIL_MS));
+  const revP = soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/reviews", { page: 1, limit: 5 }, DETAIL_MS));
+  const libOn = libEnabled();
+  const loadExtra = (num) => Promise.all([
+    libOn ? soft(async () => await libGet("/api/v1/javdb/movies/" + encodeURIComponent(id) + "/magnets", { number: num }, DETAIL_MS)) : Promise.resolve(null),
+    libOn ? soft(async () => await libGet("/api/v1/articles/torrents", { keyword: num }, DETAIL_MS)) : Promise.resolve(null),
+    soft(async () => await withTimeout(match115(num), 3000)),
+    soft(async () => await withTimeout(probeGetav(num), PARTNER_MS)),
+    soft(async () => await withTimeout(probe123(num), PARTNER_MS)),
+    soft(async () => await withTimeout(probeMissav(num), PARTNER_MS)),
+    soft(async () => await withTimeout(probeKanav(num), PARTNER_MS))
+  ]);
+  const extraP = number0 ? loadExtra(number0) : null;
+  const [data, magData, revData] = await Promise.all([detailP, magP, revP]);
   const m = (data && data.movie) || {};
   const detailDown = !m.id;
   if (detailDown) {
@@ -1433,19 +1463,13 @@ async function buildDetail(id, numberHint) {
       if (!m.number && cc.n) m.number = cc.n;
     }
   }
-  const number = m.number || numberHint || "";
-
-  const magData = await soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/magnets", {}));
-  const libData = (libEnabled() && number) ? await soft(async () => await libGet("/api/v1/javdb/movies/" + encodeURIComponent(id) + "/magnets", { number })) : null;
-  const torData = (libEnabled() && number) ? await soft(async () => await libGet("/api/v1/articles/torrents", { keyword: number })) : null;
-  const revData = await soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/reviews", { page: 1, limit: 5 }));
-  const p115Files = number ? (await soft(async () => await match115(number)) || []) : [];
-  const partnerHits = await Promise.all([
-    number ? soft(async () => await probeGetav(number)) : Promise.resolve(null),
-    number ? soft(async () => await probe123(number)) : Promise.resolve(null),
-    number ? soft(async () => await probeMissav(number)) : Promise.resolve(null),
-    number ? soft(async () => await probeKanav(number)) : Promise.resolve(null)
-  ]);
+  const number = m.number || number0 || "";
+  let extra = extraP ? await extraP : null;
+  if (!extra && number) extra = await loadExtra(number);
+  const libData = extra ? extra[0] : null;
+  const torData = extra ? extra[1] : null;
+  const p115Files = extra && Array.isArray(extra[2]) ? extra[2] : [];
+  const partnerHits = extra ? extra.slice(3, 7) : [null, null, null, null];
   const getavHit = partnerHits[0], av123Hit = partnerHits[1], missavHit = partnerHits[2], kanavHit = partnerHits[3];
   const av123EpName = "正片";
   const missavEpName = "正片";
@@ -1463,7 +1487,9 @@ async function buildDetail(id, numberHint) {
   if (actorNames.length) lines.push("演员：" + actorNames.join("、"));
   const tagNames = (m.tags || []).map(t => t && t.name).filter(Boolean);
   if (tagNames.length) lines.push("分类：" + tagNames.join("、"));
-  if (m.summary) lines.push("简介：" + m.summary);
+  const summary = decodeEntities(String(m.summary || "").trim());
+  const emptySummary = !summary || /^(这里什么都没有|這裡什麼都沒有|暂无简介|暫無簡介|无简介|無簡介)/i.test(summary);
+  lines.push("简介：" + (emptySummary ? "原站暂无简介" : summary));
   if (Array.isArray(m.preview_images) && m.preview_images.length) lines.push("预告图：" + m.preview_images.length + "张");
   lines.push("想看：" + (m.want_watch_count || 0) + "｜看过：" + (m.watched_count || 0) + "｜评论：" + (m.comments_count || 0) + "｜磁力：" + (m.magnets_count || 0));
   if (p115Files.length) lines.push("115：已匹配 " + p115Files.length + " 个文件，可直接播放");
@@ -1477,23 +1503,26 @@ async function buildDetail(id, numberHint) {
   if (reviews.length) {
     lines.push("");
     for (const r of reviews.slice(0, 5)) {
-      const content = String((r && r.content) || "").replace(/\s+/g, " ").trim();
+      const content = decodeEntities(String((r && r.content) || "").replace(/\s+/g, " ").trim());
       if (!content) continue;
       lines.push((r.username || "匿名") + " ★" + (r.score || "-") + "（赞" + (r.likes_count || 0) + "）：" + trim(content, 120));
     }
   }
 
   const magEps = [];
+  const magLinks = [];
   const magSeen = {};
   const magKeyOf = (link, hash) => {
     const h = String(hash || "").toLowerCase() || ((String(link || "").match(/btih:([a-z0-9]+)/i) || [])[1] || "").toLowerCase();
     return h || String(link || "");
   };
   const pushMag = (prefix, name, sizeStr, cnsub, hd, date, link, sizeBytes) => {
+    const display = magnetName(prefix, name, sizeStr, cnsub, hd, date);
     magEps.push({
-      name: magnetName(prefix, name, sizeStr, cnsub, hd, date),
+      name: display,
       id: epId("magnet", { id, number, magnet: link || "", magName: name || "", sizeMb: sizeBytes ? Math.round(sizeBytes / 1048576) : 0 })
     });
+    if (link) magLinks.push({ name: display, link: String(link) });
   };
   if (magData) {
     (magData.magnets || []).slice(0, 30).forEach((g) => {
@@ -1526,6 +1555,15 @@ async function buildDetail(id, numberHint) {
       const tags = Array.isArray(t.tags) ? t.tags.join("/") : "";
       pushMag("[帖库]", (t.number || number) + (tags ? " " + tags : "") + (t.site ? " " + t.site : ""), fmtSize(t.size_bytes, t.size_mb), t.chinese, t.hd, "", link, t.size_bytes || (t.size_mb ? t.size_mb * 1048576 : 0));
     });
+  }
+
+  if (magLinks.length) {
+    lines.push("");
+    lines.push("磁力链接（" + magLinks.length + " 条）：");
+    for (let i = 0; i < magLinks.length; i++) {
+      lines.push((i + 1) + ". " + magLinks[i].name);
+      lines.push(magLinks[i].link);
+    }
   }
 
   const groups = [];
