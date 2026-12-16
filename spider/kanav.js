@@ -125,9 +125,10 @@ function cleanLabel(s) {
 async function getHtml(path) {
   if (!NET) throw new Error("网络未初始化");
   let last = null;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 1; attempt++) {
     try {
       const target = HOST + path;
+      const t0 = Date.now();
       const res = await NET.req(WORKER + "/?u=" + b64uEncode(target), {
         method: "GET",
         headers: {
@@ -136,17 +137,18 @@ async function getHtml(path) {
           "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
           "Referer": HOST + "/"
         },
-        timeout: 15000,
-        callTimeout: 15000,
+        timeout: 10000,
+        callTimeout: 25000,
         cookie: false
       });
+      console.log("KanAV getHtml " + path + " code=" + (res && res.code) + " len=" + (res && res.content ? String(res.content).length : 0) + " err=" + (res && res.error) + " ms=" + (Date.now() - t0));
       if (!res || res.error) throw new Error(res && res.error ? String(res.error) : "空响应");
       const code = Number(res.code) || 0;
       if (code && code !== 200) throw new Error("HTTP " + code);
       return String(res.content || "");
     } catch (e) {
       last = e;
-      if (attempt < 3) await NET.sleep(500 * attempt);
+      console.log("KanAV getHtml fail " + path + ": " + (e && e.message ? e.message : e));
     }
   }
   throw new Error("KanAV 请求失败: " + (last && last.message ? last.message : last));

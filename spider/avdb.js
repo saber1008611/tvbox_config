@@ -616,6 +616,11 @@ const FALLBACK_ACTORS = [
   { value: "kzx6", name: "田中檸檬" }, { value: "R2Vg", name: "波多野結衣" }
 ];
 
+function cachedOpts(key, fallback) {
+  const cached = cacheGetJ(key, 86400);
+  return (Array.isArray(cached) && cached.length > 1) ? cached : fallback;
+}
+
 async function loadTagOptions() {
   const cached = cacheGetJ("tagopts_v1", 86400);
   if (Array.isArray(cached) && cached.length > 1) return cached;
@@ -778,13 +783,13 @@ async function listByCat(cat, filters, page) {
   return [];
 }
 
-async function filtersFor(cat) {
+async function filtersFor(cat, cacheOnly) {
   let defs = null;
   if (cat.kind === "tag") defs = [
-    { key: "tag", name: "题材", options: await loadTagOptions() }, MAIN_FILTER, YEAR_FILTER, TYPE_FILTER
+    { key: "tag", name: "题材", options: cacheOnly ? cachedOpts("tagopts_v1", FALLBACK_TAGS) : await loadTagOptions() }, MAIN_FILTER, YEAR_FILTER, TYPE_FILTER
   ];
-  else if (cat.kind === "actor") defs = [{ key: "actor", name: "女优", options: await loadActorOptions() }];
-  else if (cat.kind === "newactor") defs = [{ key: "actor", name: "新人女优", options: await loadNewActorOptions() }];
+  else if (cat.kind === "actor") defs = [{ key: "actor", name: "女优", options: cacheOnly ? cachedOpts("actoropts_v1", FALLBACK_ACTORS) : await loadActorOptions() }];
+  else if (cat.kind === "newactor") defs = [{ key: "actor", name: "新人女优", options: cacheOnly ? cachedOpts("newactors_v1", FALLBACK_ACTORS) : await loadNewActorOptions() }];
   else if (cat.filters) defs = cat.filters;
   if (!defs) return null;
   return defs.map(d => ({
@@ -1734,7 +1739,7 @@ export default class AVDB extends Spider {
     const classes = visible.map(c => ({ type_id: c.id, type_name: c.name }));
     const filters = {};
     for (const c of visible) {
-      const f = await soft(async () => await filtersFor(c));
+      const f = await soft(async () => await filtersFor(c, true));
       if (f && f.length) filters[c.id] = f;
     }
     return { class: classes, filters };
