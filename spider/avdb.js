@@ -1221,16 +1221,36 @@ async function getavApiOn(host, lower, ms) {
 async function probeGetav(number) {
   const lower = String(number || "").toLowerCase();
   if (!lower) return null;
+  const itemKey = "getav_item_" + lower;
+  const cachedItem = cacheGetJ(itemKey, 120);
+  if (cachedItem && cachedItem.tiers && cachedItem.tiers.length) return cachedItem;
   const cached = cacheGetS("getav_host");
   const hosts = [];
   if (cached) hosts.push(cached);
   for (const host of GETAV_HOSTS) if (hosts.indexOf(host) < 0) hosts.push(host);
-  const results = await Promise.all(hosts.map(async (host) => {
+  const tasks = hosts.map(async (host) => {
     const hit = await soft(async () => await getavApiOn(host, lower, 4000));
     return hit ? { host, hit } : null;
-  }));
-  for (const r of results) {
-    if (r && r.hit) { cacheSetS("getav_host", r.host); return r.hit; }
+  });
+  const first = await new Promise((resolve) => {
+    let left = tasks.length;
+    let done = false;
+    if (!left) { resolve(null); return; }
+    tasks.forEach((task) => {
+      task.then((r) => {
+        if (done) return;
+        if (r && r.hit) { done = true; resolve(r); return; }
+        if (--left === 0) resolve(null);
+      }).catch(() => {
+        if (done) return;
+        if (--left === 0) resolve(null);
+      });
+    });
+  });
+  if (first && first.hit) {
+    cacheSetS("getav_host", first.host);
+    cacheSetJ(itemKey, first.hit, 120);
+    return first.hit;
   }
   return null;
 }
@@ -1416,7 +1436,7 @@ async function playMissavOfficial(number) {
     return { parse: 0, url: maybeClean(url), header: { "User-Agent": UA } };
   } catch (e) {
     const hit = await probeGetav(number);
-    if (hit && hit.tiers && hit.tiers.length) return await playGetav({ number });
+    if (hit && hit.tiers && hit.tiers.length) return await playGetav({ number, url: hit.tiers[0].url });
     throw e;
   }
 }

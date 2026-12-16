@@ -68,7 +68,7 @@ async function apiGet(path, ms) {
   if (HOST) hosts.push(HOST);
   for (const h of HOSTS) if (hosts.indexOf(h) < 0) hosts.push(h);
   const timeout = ms || REQ_MS;
-  const results = await Promise.all(hosts.map(async (h) => {
+  const tasks = hosts.map(async (h) => {
     try {
       const res = await NET.req(h + path, {
         method: "GET",
@@ -89,10 +89,23 @@ async function apiGet(path, ms) {
       return null;
     }
     return null;
-  }));
-  for (const r of results) {
-    if (r && r.j) { HOST = r.h; return r.j; }
-  }
+  });
+  const first = await new Promise((resolve) => {
+    let left = tasks.length;
+    let done = false;
+    if (!left) { resolve(null); return; }
+    tasks.forEach((task) => {
+      task.then((r) => {
+        if (done) return;
+        if (r && r.j) { done = true; resolve(r); return; }
+        if (--left === 0) resolve(null);
+      }).catch(() => {
+        if (done) return;
+        if (--left === 0) resolve(null);
+      });
+    });
+  });
+  if (first && first.j) { HOST = first.h; return first.j; }
   throw new Error("GetAV 请求失败：网络不可用（Cloudflare 拦截或超时）");
 }
 
