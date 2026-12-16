@@ -296,14 +296,25 @@ function qsEncodeSorted(q) {
   return Object.keys(q || {}).filter(k => q[k] !== undefined && q[k] !== null && q[k] !== "").sort().map(k => goQueryEscape(k) + "=" + goQueryEscape(q[k])).join("&");
 }
 
-function epId(kind, ref) { return kind + ":" + b64uEncode(JSON.stringify(ref || {})); }
+function epId(kind, ref) { return "avdb_" + kind + "_" + b64uEncode(JSON.stringify(ref || {})); }
 function epRef(id) {
   const s = String(id || "");
-  const at = s.indexOf(":");
-  if (at < 0) return { kind: "", ref: {} };
+  let kind = "", payload = "";
+  if (s.indexOf("avdb_") === 0) {
+    const rest = s.slice(5);
+    const at = rest.indexOf("_");
+    if (at < 0) return { kind: "", ref: {} };
+    kind = rest.slice(0, at);
+    payload = rest.slice(at + 1);
+  } else {
+    const at = s.indexOf(":");
+    if (at < 0) return { kind: "", ref: {} };
+    kind = s.slice(0, at);
+    payload = s.slice(at + 1);
+  }
   let ref = {};
-  try { ref = JSON.parse(b64uDecode(s.slice(at + 1))) || {}; } catch (_) {}
-  return { kind: s.slice(0, at), ref };
+  try { ref = JSON.parse(b64uDecode(payload)) || {}; } catch (_) {}
+  return { kind, ref };
 }
 
 // ---------------- local 缓存（带简易 TTL） ----------------
