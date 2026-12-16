@@ -11,6 +11,8 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/6
 const HOSTS = ["https://getav.net", "https://getav.me", "https://getav.live", "https://getav.co", "https://getav.top"];
 const REQ_MS = 20000;
 const PAGE_LIMIT = 24;
+const NO_RESULT_ID = "__getav_no_result__";
+const NO_RESULT_TEXT = "getav没有这个资源";
 
 const CATS = [
   {id: "latest", name: "最新", cat: "latest", sort: "latest"},
@@ -132,6 +134,15 @@ function resultOf(j, page, limit) {
   if (!pc && d.total) pc = Math.ceil(Number(d.total) / lim);
   if (!pc) pc = movies.length >= lim ? cur + 1 : cur;
   return { page: cur, pagecount: pc, limit: lim, list: movies.map(cardOf) };
+}
+function noResultCard(remarks) {
+  return {
+    vod_id: NO_RESULT_ID,
+    vod_name: NO_RESULT_TEXT,
+    vod_pic: "",
+    vod_remarks: remarks || "未找到",
+    type_name: "GetAV"
+  };
 }
 
 function getavAbsStream(u) {
@@ -348,8 +359,15 @@ export default class GetAV extends Spider {
     const page = Math.max(1, parseInt(pg, 10) || 1);
     const keyword = String(wd == null ? "" : wd).trim();
     if (!keyword) return {page, pagecount: 0, limit: PAGE_LIMIT, list: []};
-    const j = await apiGet("/api/search?" + qs({q: keyword, page, limit: PAGE_LIMIT}));
-    return resultOf(j, page, PAGE_LIMIT);
+    let j;
+    try {
+      j = await apiGet("/api/search?" + qs({q: keyword, page, limit: PAGE_LIMIT}));
+    } catch (e) {
+      return {page, pagecount: 0, limit: PAGE_LIMIT, list: [noResultCard("搜索失败")]};
+    }
+    const r = resultOf(j, page, PAGE_LIMIT);
+    if (!r.list.length) return {page: r.page || page, pagecount: 0, limit: r.limit || PAGE_LIMIT, list: [noResultCard("")]};
+    return r;
   }
 
   async detailContent(ids) {
@@ -357,6 +375,18 @@ export default class GetAV extends Spider {
     const raw = Array.isArray(ids) ? String(ids[0] || "") : String(ids == null ? "" : ids);
     const id = raw.split("@")[0].trim();
     if (!id) throw new Error("条目 id 缺失");
+    if (id === NO_RESULT_ID) {
+      return {list: [{
+        vod_id: NO_RESULT_ID,
+        vod_name: NO_RESULT_TEXT,
+        vod_pic: "",
+        vod_remarks: "",
+        vod_play_from: "",
+        vod_play_url: "",
+        vod_content: NO_RESULT_TEXT,
+        type_name: "GetAV"
+      }]};
+    }
     const j = await apiGet("/api/movies/" + encodeURIComponent(id.toLowerCase()));
     const d = j && j.data;
     if (!d || typeof d !== "object") throw new Error("GetAV 详情为空");
