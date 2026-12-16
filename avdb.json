@@ -4,7 +4,7 @@
       "key": "avdb",
       "name": "AVDB",
       "type": 3,
-      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/avdb/avdb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@18d6e0e39097950d59b141417931789e4e9e7fc6/avdb/avdb.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,
