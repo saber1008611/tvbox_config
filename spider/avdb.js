@@ -12,7 +12,8 @@ import {Spider} from "catvod";
 
 let NET = null;
 let LOCAL = null;
-let CFG = {};
+const DEFAULT_CFG = { javdb_user: "178125576@qq.com", javdb_pass: "saber2280", javdb_token: "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MTQwNTQzOCwidXNlcm5hbWUiOiIxNzgxMjU1NzYifQ.VEM36kjcLYGaSSbOePETSgMFCMMmVYw-XRdfYgfm5X4" };
+let CFG = Object.assign({}, DEFAULT_CFG);
 
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 const REQ_MS = 20000;
@@ -1636,7 +1637,7 @@ export default class AVDB extends Spider {
     else if (typeof extend === "string" && extend.trim()) {
       try { obj = JSON.parse(extend); } catch (_) { obj = {}; }
     }
-    CFG = (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+    CFG = Object.assign({}, DEFAULT_CFG, (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {});
   }
 
   async homeContent(filter) {
@@ -1699,3 +1700,4 @@ export default class AVDB extends Spider {
     return await playRef(parsed.kind, parsed.ref);
   }
 }
+
