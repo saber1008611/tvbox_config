@@ -1577,13 +1577,7 @@ async function buildDetail(id, numberHint) {
       }))
     });
   }
-  if (magEps.length && p115Cookie()) groups.push({ name: "115离线", eps: magEps });
-  if (magLinks.length) {
-    groups.push({
-      name: "磁力",
-      eps: magLinks.map((m) => ({ name: m.name, id: epId("maglink", { id, number, magnet: m.link }) }))
-    });
-  }
+  if (magEps.length) groups.push({ name: "115离线", eps: magEps });
   if (getavHit) {
     groups.push({
       name: "GetAV",
@@ -1593,6 +1587,12 @@ async function buildDetail(id, numberHint) {
   if (av123Hit) groups.push({ name: "123AV", eps: [{ name: av123EpName, id: epId("av123", { id, slug: av123Hit.slug }) }] });
   if (missavHit) groups.push({ name: "MissAV", eps: [{ name: missavEpName, id: epId("missav", { id, slug: missavHit.slug }) }] });
   if (kanavHit) groups.push({ name: "KanAV", eps: [{ name: kanavHit.badge ? "正片 · " + kanavHit.badge : "正片", id: epId("kanav", { id, host: kanavHit.host, playPath: kanavHit.playPath }) }] });
+  if (magLinks.length) {
+    groups.push({
+      name: "磁力",
+      eps: magLinks.map((m) => ({ name: m.name, id: epId("maglink", { id, number, magnet: m.link }) }))
+    });
+  }
   if (m.has_preview_video) groups.push({ name: "预告片", eps: [{ name: "预告片", id: epId("preview", { id }) }] });
   if (!groups.length) {
     groups.push({ name: "资源", eps: [{ name: "暂无资源", id: epId("info", { id, msg: "这部片暂时没有可用资源" }) }] });
