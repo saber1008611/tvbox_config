@@ -5,7 +5,7 @@
       "key": "bf_avdb",
       "name": "🔞 AVDB（FongMi专用）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@655a4450c64b880d279df034453a3f50228822ec/spider/avdb.js",
+    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@ee67cd1066f1cd0021a82be10a9ad6467560edb5/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
@@ -114,7 +114,7 @@
       "key": "bf_kanav",
       "name": "🔞 KanAV",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@655a4450c64b880d279df034453a3f50228822ec/spider/kanav.js",
+    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@ee67cd1066f1cd0021a82be10a9ad6467560edb5/spider/kanav.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
