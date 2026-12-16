@@ -1395,19 +1395,25 @@ async function mmvFind(number) {
   return item || null;
 }
 async function playMissavOfficial(number) {
-  const item = await mmvFind(number);
-  if (!item) throw new Error("MissAV官方 未找到该片");
-  const parts = String(item.vod_play_url || "").split("#");
-  const pick = (label) => {
-    for (const part of parts) {
-      const at = part.indexOf("$");
-      if (at > 0 && part.slice(0, at).toUpperCase().indexOf(label) >= 0) return part.slice(at + 1);
-    }
-    return "";
-  };
-  const url = pick("1080") || pick("720");
-  if (!url) throw new Error("MissAV官方 暂无可用播放地址");
-  return { parse: 0, url: maybeClean(url), header: { "User-Agent": UA } };
+  try {
+    const item = await mmvFind(number);
+    if (!item) throw new Error("MissAV官方 未找到该片");
+    const parts = String(item.vod_play_url || "").split("#");
+    const pick = (label) => {
+      for (const part of parts) {
+        const at = part.indexOf("$");
+        if (at > 0 && part.slice(0, at).toUpperCase().indexOf(label) >= 0) return part.slice(at + 1);
+      }
+      return "";
+    };
+    const url = pick("1080") || pick("720");
+    if (!url) throw new Error("MissAV官方 暂无可用播放地址");
+    return { parse: 0, url: maybeClean(url), header: { "User-Agent": UA } };
+  } catch (e) {
+    const hit = await probeGetav(number);
+    if (hit && hit.tiers && hit.tiers.length) return await playGetav({ number });
+    throw e;
+  }
 }
 
 // ---- KanAV ----
