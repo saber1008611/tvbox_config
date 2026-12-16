@@ -1,0 +1,13 @@
+{
+  "sites": [
+    {
+      "key": "avdb",
+      "name": "AVDB",
+      "type": 1,
+      "api": "https://avdbapi.com/api.php/provide1/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    }
+  ]
+}
