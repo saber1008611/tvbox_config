@@ -5,7 +5,7 @@
       "key": "bf_avdb",
       "name": "🔞 AVDB（FongMi专用）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fcca6eb1a894c3b2f1cabed5452b22121d677944/spider/avdb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c34e2e107b60a185cc16a917e1578ca36e1edfa6/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
@@ -20,7 +20,7 @@
       "key": "bf_getav",
       "name": "🔞 GetAV（免代理）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fcca6eb1a894c3b2f1cabed5452b22121d677944/spider/getav.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@c34e2e107b60a185cc16a917e1578ca36e1edfa6/spider/getav.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
