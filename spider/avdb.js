@@ -804,24 +804,108 @@ const p115G_kts = new Uint8Array([
   0x36, 0x9f, 0x34, 0x80, 0x5c, 0x45, 0x2c, 0x9b,
   0x76, 0xd5, 0x1b, 0x8f, 0xcc, 0xc3, 0xb8, 0xf5
 ]);
-const p115RSA_e = 0x8686980c0f5a24c4b9d43020cd2c22703ff3f450756529058b1cf88f09b8602136477198a6e2683149659bd122c33592fdb5ad47944ad1ea4d36c6b172aad6338c3bb6ac6227502d010993ac967d1aef00f0c8e038de2e4d3bc2ec368af2e9f10a6f1eda4f7262f136420c07c331b871bf139f74f3010e3c4fe57df3afb71683n;
-const p115RSA_n = 0x10001n;
+const p115RSA_e = bnFromHex("8686980c0f5a24c4b9d43020cd2c22703ff3f450756529058b1cf88f09b8602136477198a6e2683149659bd122c33592fdb5ad47944ad1ea4d36c6b172aad6338c3bb6ac6227502d010993ac967d1aef00f0c8e038de2e4d3bc2ec368af2e9f10a6f1eda4f7262f136420c07c331b871bf139f74f3010e3c4fe57df3afb71683");
+const p115RSA_n = bnFromHex("10001");
 
-function p115ToBytes(value, length) {
-  if (length == undefined)
-    length = Math.ceil(value.toString(16).length / 2);
+function bnTrim(a) {
+  while (a.length > 1 && a[a.length - 1] === 0) a.pop();
+  return a;
+}
+function bnFromHex(hex) {
+  hex = String(hex).replace(/^0x/i, "");
+  const limbs = [];
+  for (let i = hex.length; i > 0; i -= 8) {
+    limbs.push(parseInt(hex.slice(Math.max(0, i - 8), i), 16) >>> 0);
+  }
+  return bnTrim(limbs.length ? limbs : [0]);
+}
+function bnFromBytes(bytes) {
+  const limbs = new Array(Math.ceil(bytes.length / 4) || 1).fill(0);
+  for (let i = 0; i < bytes.length; i++) {
+    const pos = bytes.length - 1 - i;
+    limbs[pos >> 2] = (limbs[pos >> 2] | ((bytes[i] & 255) << ((pos & 3) * 8))) >>> 0;
+  }
+  return bnTrim(limbs);
+}
+function bnToBytes(value, length) {
+  if (length == undefined) length = Math.max(1, Math.ceil(bnBitLength(value) / 8));
   const buffer = new Uint8Array(length);
-  for (let i = length - 1; i >= 0; i--) {
-    buffer[i] = Number(value & 0xffn);
-    value >>= 8n;
+  for (let i = 0; i < length; i++) {
+    const bitPos = (length - 1 - i) * 8;
+    const limb = value[bitPos >> 5] || 0;
+    buffer[i] = (limb >>> (bitPos & 31)) & 255;
   }
   return buffer;
 }
+function bnCmp(a, b) {
+  if (a.length !== b.length) return a.length > b.length ? 1 : -1;
+  for (let i = a.length - 1; i >= 0; i--) {
+    if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
+  }
+  return 0;
+}
+function bnAdd(a, b) {
+  const n = Math.max(a.length, b.length);
+  const out = new Array(n);
+  let carry = 0;
+  for (let i = 0; i < n; i++) {
+    const sum = (a[i] || 0) + (b[i] || 0) + carry;
+    out[i] = sum >>> 0;
+    carry = sum > 0xFFFFFFFF ? 1 : 0;
+  }
+  if (carry) out.push(carry);
+  return bnTrim(out);
+}
+function bnSub(a, b) {
+  const out = new Array(a.length);
+  let borrow = 0;
+  for (let i = 0; i < a.length; i++) {
+    let diff = (a[i] || 0) - (b[i] || 0) - borrow;
+    if (diff < 0) {
+      diff += 0x100000000;
+      borrow = 1;
+    } else {
+      borrow = 0;
+    }
+    out[i] = diff >>> 0;
+  }
+  return bnTrim(out);
+}
+function bnBitLength(a) {
+  if (a.length === 1 && a[0] === 0) return 0;
+  return (a.length - 1) * 32 + (32 - Math.clz32(a[a.length - 1]));
+}
+function bnGetBit(a, i) {
+  return (a[i >> 5] >>> (i & 31)) & 1;
+}
+function bnModAdd(a, b, m) {
+  let sum = bnAdd(a, b);
+  if (bnCmp(sum, m) >= 0) sum = bnSub(sum, m);
+  return sum;
+}
+function bnModMul(a, b, m) {
+  let res = [0];
+  const bits = bnBitLength(b);
+  for (let i = bits - 1; i >= 0; i--) {
+    res = bnModAdd(res, res, m);
+    if (bnGetBit(b, i)) res = bnModAdd(res, a, m);
+  }
+  return res;
+}
+function bnPow(base, exponent, modulus) {
+  let result = [1];
+  const bits = bnBitLength(exponent);
+  for (let i = bits - 1; i >= 0; i--) {
+    result = bnModMul(result, result, modulus);
+    if (bnGetBit(exponent, i)) result = bnModMul(result, base, modulus);
+  }
+  return result;
+}
+function p115ToBytes(value, length) {
+  return bnToBytes(value, length);
+}
 function p115FromBytes(bytes) {
-  let intVal = 0n;
-  for (const b of bytes)
-    intVal = (intVal << 8n) | BigInt(b);
-  return intVal;
+  return bnFromBytes(bytes);
 }
 function* p115AccStep(start, stop, step = 1) {
   for (let i = start + step; i < stop; i += step) {
@@ -866,17 +950,7 @@ function p115Xor(src, key) {
   return buffer;
 }
 function p115Pow(base, exponent, modulus) {
-  if (modulus === 1n)
-    return 0n;
-  let result = 1n;
-  base %= modulus;
-  while (exponent) {
-    if (exponent & 1n)
-      result = (result * base) % modulus;
-    exponent = exponent >> 1n;
-    base = (base * base) % modulus;
-  }
-  return result;
+  return bnPow(base, exponent, modulus);
 }
 function p115Encrypt(data) {
   if (typeof data === "string" || data instanceof String)
