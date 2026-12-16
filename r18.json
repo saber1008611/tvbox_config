@@ -2,6 +2,15 @@
   "lives": [],
   "sites": [
     {
+      "key": "bf_getav",
+      "name": "🔞 GetAV（免代理）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@9f42b81e1bfe8d0a3b2168d110fdde29d27bb287/spider/getav.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "bf_hg",
       "name": "🔞 黄果短剧",
       "type": 1,
@@ -664,15 +673,6 @@
         "avdb_url": "",
         "avdb_token": ""
       },
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "bf_getav",
-      "name": "🔞 GetAV（免代理）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@3e88dc80b368148aa288032e0d688c697b2a386c/spider/getav.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
