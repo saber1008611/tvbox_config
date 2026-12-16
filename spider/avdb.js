@@ -1374,6 +1374,9 @@ const MISSAV_OFFICIAL_API = "https://tvboxsaber.dpdns.org/mmv/";
 async function mmvFind(number) {
   const lower = String(number || "").toLowerCase();
   if (!lower) return null;
+  const ck = "mmv_item_" + lower;
+  const cached = cacheGetJ(ck, 86400);
+  if (cached && typeof cached === "object") return cached;
   const api = async (params) => {
     const r = await siteGet(MISSAV_OFFICIAL_API + "?" + params, { "Accept": "application/json" }, 12000);
     return parseBody(r.text);
@@ -1392,6 +1395,7 @@ async function mmvFind(number) {
       item = j && Array.isArray(j.list) && j.list[0];
     }
   }
+  if (item) cacheSetJ(ck, item, 86400);
   return item || null;
 }
 async function playMissavOfficial(number) {
