@@ -1,10 +1,11 @@
 // KanAV —— FongMi TVBox QuickJS（type 3）独立蜘蛛
-// 直连 kanav.so，列表、搜索、详情和播放均走站点自身页面与 m3u8。
+// 页面经 worker 代理读取 kanav.so，封面经 worker 图片代理，播放走站点自身 m3u8。
 
 import {Spider} from "catvod";
 
 let NET = null;
 const HOST = "https://kanav.so";
+const WORKER = "https://tvboxsaber.dpdns.org";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const PAGE_LIMIT = 24;
 
@@ -51,8 +52,8 @@ function absUrl(u) {
   if (u.charAt(0) === "/") return HOST + u;
   return u;
 }
-function encodeRef(obj) {
-  const s = JSON.stringify(obj);
+function b64uEncode(s) {
+  s = String(s == null ? "" : s);
   const bytes = [];
   for (let i = 0; i < s.length; i++) {
     let c = s.charCodeAt(i);
@@ -77,6 +78,13 @@ function encodeRef(obj) {
     if (i + 2 < bytes.length) out += B[n & 63];
   }
   return out;
+}
+function encodeRef(obj) {
+  return b64uEncode(JSON.stringify(obj));
+}
+function picUrl(u) {
+  const full = absUrl(u);
+  return full ? WORKER + "/bf/pic?u=" + b64uEncode(full) : "";
 }
 function decodeRef(s) {
   try {
@@ -119,7 +127,8 @@ async function getHtml(path) {
   let last = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await NET.req(HOST + path, {
+      const target = HOST + path;
+      const res = await NET.req(WORKER + "/?u=" + b64uEncode(target), {
         method: "GET",
         headers: {
           "User-Agent": UA,
@@ -157,7 +166,7 @@ function parseList(html) {
     out.push({
       vod_id: id,
       vod_name: stripTags(m[4]) || id,
-      vod_pic: absUrl(m[2]),
+      vod_pic: picUrl(m[2]),
       vod_remarks: stripTags(m[3]),
       type_name: "KanAV"
     });
@@ -211,7 +220,7 @@ function buildDetail(html, id) {
   return {
     vod_id: id,
     vod_name: title,
-    vod_pic: absUrl(pic),
+    vod_pic: picUrl(pic),
     vod_remarks: "",
     vod_play_from: "KanAV",
     vod_play_url: m3u8 ? "正片$" + encodeRef({u: m3u8}) : "",

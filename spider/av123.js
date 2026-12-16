@@ -1,11 +1,12 @@
 // 123AV —— FongMi TVBox QuickJS（type 3）独立蜘蛛
-// 列表、搜索、详情直连 123av.ink；播放使用 FongMi 的 webview:// 播放器打开 123AV 页面，
-// 由页面内的 playrandom 播放器完成播放（playrandom 有 Cloudflare 挑战，QuickJS 直取 HLS 不可行）。
+// 列表、搜索、详情直连 123av.ink；播放优先用 MissAV 官方适配器按番号取 1080P，
+// 其次用 KanAV 同名番号取 m3u8，最后回退 FongMi 的 webview:// 播放 123AV 页面。
 
 import {Spider} from "catvod";
 
 let NET = null;
 const HOST = "https://123av.ink";
+const WORKER = "https://tvboxsaber.dpdns.org";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const PAGE_LIMIT = 24;
 
@@ -40,8 +41,8 @@ function absUrl(u) {
   if (u.charAt(0) === "/") return HOST + u;
   return u;
 }
-function encodeRef(obj) {
-  const s = JSON.stringify(obj);
+function b64uEncode(s) {
+  s = String(s == null ? "" : s);
   const bytes = [];
   for (let i = 0; i < s.length; i++) {
     let c = s.charCodeAt(i);
@@ -66,6 +67,13 @@ function encodeRef(obj) {
     if (i + 2 < bytes.length) out += B[n & 63];
   }
   return out;
+}
+function encodeRef(obj) {
+  return b64uEncode(JSON.stringify(obj));
+}
+function picUrl(u) {
+  const full = absUrl(u);
+  return full ? WORKER + "/bf/pic?u=" + b64uEncode(full) : "";
 }
 function decodeRef(s) {
   try {
@@ -132,6 +140,105 @@ async function getHtml(path) {
   throw new Error("123AV 请求失败: " + (last && last.message ? last.message : last));
 }
 
+async function workerGet(path) {
+  if (!NET) throw new Error("网络未初始化");
+  const res = await NET.req(WORKER + path, {
+    method: "GET",
+    headers: {
+      "User-Agent": UA,
+      "Accept": "*/*",
+      "Referer": HOST + "/"
+    },
+    timeout: 12000,
+    callTimeout: 12000,
+    cookie: false
+  });
+  if (!res || res.error) throw new Error(res && res.error ? String(res.error) : "空响应");
+  const code = Number(res.code) || 0;
+  if (code && code !== 200) throw new Error("HTTP " + code);
+  return String(res.content || "");
+}
+
+function pickPlayUrl(vodPlayUrl) {
+  const parts = String(vodPlayUrl || "").split("#");
+  const entries = [];
+  for (const p of parts) {
+    const i = p.indexOf("$");
+    if (i <= 0) continue;
+    entries.push({ name: p.slice(0, i).trim(), url: p.slice(i + 1).trim() });
+  }
+  for (const name of ["1080P", "720P", "自动"]) {
+    const e = entries.find(x => x.name.toUpperCase() === name.toUpperCase());
+    if (e && e.url) return e.url;
+  }
+  return entries.length ? entries[0].url : "";
+}
+
+async function mmvPlayUrl(slug) {
+  const candidates = [slug];
+  const base = slug.replace(/-(sub|uncensored-leak|uncensored|leak)$/i, "");
+  if (base && base !== slug) candidates.push(base);
+  for (const id of candidates) {
+    try {
+      const text = await workerGet("/mmv/?ac=detail&ids=" + encodeURIComponent(id));
+      const data = JSON.parse(text);
+      const item = data && data.list && data.list[0];
+      const url = item && pickPlayUrl(item.vod_play_url);
+      if (url) return url;
+    } catch (e) {
+      console.log("123AV MissAV fallback " + id + ": " + e);
+    }
+  }
+  return "";
+}
+
+function kanavSearchIds(html, code) {
+  const out = [];
+  const seen = {};
+  const re = /<div\s+class="card-list-item-video"[\s\S]*?<a\s+class="image-container"\s+href="([^"]+)"[\s\S]*?<\/div>\s*<div\s+class="card-list-item-desc">([\s\S]*?)<\/div>/gi;
+  let m;
+  while ((m = re.exec(String(html || "")))) {
+    const title = stripTags(m[2]).toUpperCase();
+    if (title.indexOf(code) < 0) continue;
+    const idm = m[1].match(/\/page\/([^\/?#]+)/i);
+    const id = idm ? idm[1] : "";
+    if (!id || seen[id]) continue;
+    seen[id] = 1;
+    out.push(id);
+  }
+  return out;
+}
+
+async function kanavPlayUrl(slug) {
+  const code = slug.replace(/-(sub|uncensored-leak|uncensored|leak)$/i, "").toUpperCase();
+  if (!code) return "";
+  const search = "https://kanav.so/search/?query=" + encodeURIComponent(code);
+  const html = await workerGet("/?u=" + b64uEncode(search));
+  const ids = kanavSearchIds(html, code);
+  for (const id of ids.slice(0, 3)) {
+    const detail = await workerGet("/?u=" + b64uEncode("https://kanav.so/page/" + id + "/"));
+    const m = detail.match(/data-url="([^"]+\.m3u8[^"]*)"/i);
+    if (m) return decodeEntities(m[1]);
+  }
+  return "";
+}
+
+async function resolve123Playback(slug) {
+  try {
+    const url = await mmvPlayUrl(slug);
+    if (url) return url;
+  } catch (e) {
+    console.log("123AV mmv: " + e);
+  }
+  try {
+    const url = await kanavPlayUrl(slug);
+    if (url) return url;
+  } catch (e) {
+    console.log("123AV kanav: " + e);
+  }
+  return "";
+}
+
 function slugFromHref(href) {
   let m = String(href || "").match(/video\.php\?slug=([^&"'#]+)/i);
   if (m) return decodeURIComponent(m[1]);
@@ -158,7 +265,7 @@ function parseList(html) {
     out.push({
       vod_id: id,
       vod_name: name,
-      vod_pic: absUrl(img ? img[1] : ""),
+      vod_pic: picUrl(img ? img[1] : ""),
       vod_remarks: "",
       type_name: "123AV"
     });
@@ -197,11 +304,11 @@ function buildDetail(html, slug) {
   const pic = metaContent(html, "og:image");
   const content = [];
   if (desc) content.push(desc);
-  content.push("", "播放线路：123AV WebView（由 123AV 页面内的播放器完成播放）");
+  content.push("", "播放线路：优先 MissAV 1080P，其次 KanAV m3u8，最后 123AV WebView");
   return {
     vod_id: slug,
     vod_name: title,
-    vod_pic: absUrl(pic),
+    vod_pic: picUrl(pic),
     vod_remarks: "",
     vod_play_from: "123AV",
     vod_play_url: "正片$" + encodeRef({w: HOST + "/video/" + encodeURIComponent(slug)}),
@@ -282,6 +389,15 @@ export default class AV123 extends Spider {
       throw new Error("播放参数无效");
     }
     if (ref.w) {
+      const slug = String(ref.w).split("/").pop().split("?")[0];
+      const direct = await resolve123Playback(decodeURIComponent(slug));
+      if (direct) {
+        return {
+          parse: 0,
+          url: direct,
+          header: {"User-Agent": UA, "Referer": HOST + "/"}
+        };
+      }
       return {
         parse: 0,
         url: "webview://" + String(ref.w),

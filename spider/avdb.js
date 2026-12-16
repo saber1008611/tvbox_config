@@ -580,7 +580,11 @@ const PERIOD_FILTER = { key: "period", name: "时段", options: [
 ]};
 const TYPE_FILTER = { key: "type", name: "类型", options: [
   { value: "all", name: "全部" }, { value: "censored", name: "有码" }, { value: "uncensored", name: "无码" },
-  { value: "western", name: "欧美" }, { value: "fc2", name: "FC2" }
+  { value: "western", name: "欧美" }, { value: "fc2", name: "FC2" }, { value: "anime", name: "动漫" }
+]};
+const MAIN_FILTER = { key: "main", name: "筛选", options: [
+  { value: "", name: "全部" }, { value: "p", name: "可播放" }, { value: "z", name: "中字可播放" },
+  { value: "k", name: "LTX破解可播放" }, { value: "c", name: "含字幕" }, { value: "m", name: "可下载" }
 ]};
 const YEAR_FILTER = { key: "year", name: "年份", options: [{ value: "", name: "全部" }].concat(
   Array.from({ length: 12 }, (_, i) => { const y = String(new Date().getFullYear() - i); return { value: y, name: y }; })
@@ -593,6 +597,7 @@ const CATS = [
   { id: "ltx", name: "LTX破解", kind: "ltx" },
   { id: "rank3", name: "FC2榜", kind: "rank", rtype: "3", filters: [PERIOD_FILTER] },
   { id: "rank2", name: "欧美榜", kind: "rank", rtype: "2", filters: [PERIOD_FILTER] },
+  { id: "anime", name: "動漫", kind: "latest", type: "anime" },
   { id: "latest", name: "最新发布", kind: "latest", filters: [TYPE_FILTER] },
   { id: "top250", name: "Top250", kind: "top", filters: [TYPE_FILTER] },
   { id: "recommend", name: "热门推荐", kind: "recommend" },
@@ -627,7 +632,7 @@ async function loadTagOptions() {
   if (data && Array.isArray(data.categories)) {
     const seen = {}, list = [];
     for (const c of data.categories) {
-      if (!c || ["main", "year", "month", "duration"].indexOf(c.id) >= 0) continue;
+      if (!c || ["main", "year", "month"].indexOf(c.id) >= 0) continue;
       for (const t of (c.tags || [])) {
         const v = String(t.id || "");
         if (!v || seen[v]) continue;
@@ -679,12 +684,12 @@ async function loadNewActorOptions() {
   return opts;
 }
 
-const JD_TYPE = { all: "all", censored: "0", uncensored: "1", western: "2", fc2: "3" };
+const JD_TYPE = { all: "all", censored: "0", uncensored: "1", western: "2", fc2: "3", anime: "4" };
 async function jdLatest(type, page, limit) {
   return await jdGet("/api/v1/movies/latest", { type: JD_TYPE[type] || "all", filter_by: "all", sort_by: "update", order_by: "desc", page, limit });
 }
 async function jdTagMovies(o) {
-  const fb = (t) => [t, "t", "", o.tagId || "", o.year || "", "", ""].join(":");
+  const fb = (t) => [t, "t", o.main || "", o.tagId || "", o.year || "", "", ""].join(":");
   const one = async (t, page, limit) => moviesOf(await jdGet("/api/v1/movies/tags", { filter_by: fb(t), sort_by: "release", order_by: "desc", page, limit }));
   if (o.singleType) return await one(o.singleType, o.page, o.limit);
   const t = JD_TYPE[o.type || "all"] || "all";
@@ -725,7 +730,7 @@ async function listByCat(cat, filters, page) {
       return await jdTagMovies({ tagId: "390", year: "", type: "all", singleType: "0", page, limit: PAGE_LIMIT });
     }
     case "latest": {
-      return moviesOf(await jdLatest(f.type || "all", page, PAGE_LIMIT));
+      return moviesOf(await jdLatest(f.type || cat.type || "all", page, PAGE_LIMIT));
     }
     case "top": {
       const t = JD_TYPE[f.type || "all"] || "all";
@@ -739,9 +744,9 @@ async function listByCat(cat, filters, page) {
       return moviesOf(await jdGet("/api/v1/movies/recommend", { type: "0" }));
     }
     case "tag": {
-      const tag = String(f.tag || ""), year = String(f.year || ""), type = String(f.type || "all");
-      if (!tag && !year) return moviesOf(await jdLatest(type, page, PAGE_LIMIT));
-      return await jdTagMovies({ tagId: tag, year, type, page, limit: PAGE_LIMIT });
+      const tag = String(f.tag || ""), year = String(f.year || ""), type = String(f.type || "all"), main = String(f.main || "");
+      if (!tag && !year && !main) return moviesOf(await jdLatest(type, page, PAGE_LIMIT));
+      return await jdTagMovies({ tagId: tag, year, type, main, page, limit: PAGE_LIMIT });
     }
     case "actor": {
       const actor = String(f.actor || "");
@@ -776,7 +781,7 @@ async function listByCat(cat, filters, page) {
 async function filtersFor(cat) {
   let defs = null;
   if (cat.kind === "tag") defs = [
-    { key: "tag", name: "题材", options: await loadTagOptions() }, YEAR_FILTER, TYPE_FILTER
+    { key: "tag", name: "题材", options: await loadTagOptions() }, MAIN_FILTER, YEAR_FILTER, TYPE_FILTER
   ];
   else if (cat.kind === "actor") defs = [{ key: "actor", name: "女优", options: await loadActorOptions() }];
   else if (cat.kind === "newactor") defs = [{ key: "actor", name: "新人女优", options: await loadNewActorOptions() }];
