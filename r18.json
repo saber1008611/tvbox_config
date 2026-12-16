@@ -2,6 +2,21 @@
   "lives": [],
   "sites": [
     {
+      "key": "bf_avdb",
+      "name": "🔞 AVDB（FongMi专用）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@b95bfdff5caa738ec718c1251a4e96e2d96b6082/spider/avdb.js",
+      "ext": {
+        "pan115_cookie": "",
+        "offline_cid": "",
+        "avdb_url": "",
+        "avdb_token": ""
+      },
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "bf_getav",
       "name": "🔞 GetAV（免代理）",
       "type": 3,
@@ -661,21 +676,6 @@
         "动漫",
         "动漫精品"
       ]
-    },
-    {
-      "key": "bf_avdb",
-      "name": "🔞 AVDB（FongMi专用）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@b95bfdff5caa738ec718c1251a4e96e2d96b6082/spider/avdb.js",
-      "ext": {
-        "pan115_cookie": "",
-        "offline_cid": "",
-        "avdb_url": "",
-        "avdb_token": ""
-      },
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
     }
   ],
   "parses": [
