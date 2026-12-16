@@ -9,7 +9,7 @@ let HOST = "";
 
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 const HOSTS = ["https://getav.net", "https://getav.me", "https://getav.live", "https://getav.co", "https://getav.top"];
-const REQ_MS = 20000;
+const REQ_MS = 4000;
 const PAGE_LIMIT = 24;
 const NO_RESULT_ID = "__getav_no_result__";
 const NO_RESULT_TEXT = "getav没有这个资源";
@@ -67,8 +67,8 @@ async function apiGet(path, ms) {
   const hosts = [];
   if (HOST) hosts.push(HOST);
   for (const h of HOSTS) if (hosts.indexOf(h) < 0) hosts.push(h);
-  let last = "";
-  for (const h of hosts) {
+  const timeout = ms || REQ_MS;
+  const results = await Promise.all(hosts.map(async (h) => {
     try {
       const res = await NET.req(h + path, {
         method: "GET",
@@ -77,20 +77,23 @@ async function apiGet(path, ms) {
           "Accept": "application/json, text/plain, */*",
           "Referer": h + "/zh"
         },
-        timeout: ms || REQ_MS,
-        callTimeout: ms || REQ_MS,
+        timeout: timeout,
+        callTimeout: timeout,
         cookie: false
       });
-      if (!res || res.error) { last = String((res && res.error) || "无响应"); continue; }
+      if (!res || res.error) return null;
       const code = Number(res.code) || 0;
       const j = parseJsonText(res.content);
-      if (code === 200 && j && j.success) { HOST = h; return j; }
-      last = "HTTP " + code;
+      if (code === 200 && j && j.success) return { h, j };
     } catch (e) {
-      last = String((e && e.message) || e || "请求异常");
+      return null;
     }
+    return null;
+  }));
+  for (const r of results) {
+    if (r && r.j) { HOST = r.h; return r.j; }
   }
-  throw new Error("GetAV 请求失败：" + last);
+  throw new Error("GetAV 请求失败：网络不可用（Cloudflare 拦截或超时）");
 }
 
 function coverOf(m) {
@@ -141,6 +144,15 @@ function noResultCard(remarks) {
     vod_name: NO_RESULT_TEXT,
     vod_pic: "",
     vod_remarks: remarks || "未找到",
+    type_name: "GetAV"
+  };
+}
+function unavailableCard() {
+  return {
+    vod_id: "__getav_unavailable__",
+    vod_name: "GetAV 当前网络不可用",
+    vod_pic: "",
+    vod_remarks: "Cloudflare 拦截或连接超时",
     type_name: "GetAV"
   };
 }
@@ -334,8 +346,12 @@ export default class GetAV extends Spider {
 
   async homeVideoContent() {
     ensureHost(this);
-    const j = await apiGet("/api/movies?" + qs({page: 1, limit: PAGE_LIMIT, category: "latest", sortBy: "latest", locale: "zh"}));
-    return {list: resultOf(j, 1, PAGE_LIMIT).list};
+    try {
+      const j = await apiGet("/api/movies?" + qs({page: 1, limit: PAGE_LIMIT, category: "latest", sortBy: "latest", locale: "zh"}));
+      return {list: resultOf(j, 1, PAGE_LIMIT).list};
+    } catch (e) {
+      return {list: [unavailableCard()]};
+    }
   }
 
   async categoryContent(tid, pg, filter, extend) {
@@ -344,14 +360,18 @@ export default class GetAV extends Spider {
     let cat = CATS[0];
     for (const c of CATS) if (c.id === String(tid)) { cat = c; break; }
     const sort = String((extend && extend.sort) || (filter && filter.sort) || cat.sort || "latest");
-    const j = await apiGet("/api/movies?" + qs({
-      page,
-      limit: PAGE_LIMIT,
-      category: cat.cat,
-      sortBy: sort,
-      locale: "zh"
-    }));
-    return resultOf(j, page, PAGE_LIMIT);
+    try {
+      const j = await apiGet("/api/movies?" + qs({
+        page,
+        limit: PAGE_LIMIT,
+        category: cat.cat,
+        sortBy: sort,
+        locale: "zh"
+      }));
+      return resultOf(j, page, PAGE_LIMIT);
+    } catch (e) {
+      return {page, pagecount: 0, limit: PAGE_LIMIT, list: [unavailableCard()]};
+    }
   }
 
   async searchContent(wd, quick, pg) {

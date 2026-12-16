@@ -1224,9 +1224,12 @@ async function probeGetav(number) {
   const hosts = [];
   if (cached) hosts.push(cached);
   for (const host of GETAV_HOSTS) if (hosts.indexOf(host) < 0) hosts.push(host);
-  for (const host of hosts) {
-    const hit = await soft(async () => await getavApiOn(host, lower, 4500));
-    if (hit) { cacheSetS("getav_host", host); return hit; }
+  const results = await Promise.all(hosts.map(async (host) => {
+    const hit = await soft(async () => await getavApiOn(host, lower, 2500));
+    return hit ? { host, hit } : null;
+  }));
+  for (const r of results) {
+    if (r && r.hit) { cacheSetS("getav_host", r.host); return r.hit; }
   }
   return null;
 }
@@ -1367,6 +1370,45 @@ async function playMissav(slug) {
   if (!uuid) throw new Error("MissAV 取链失败，请稍后重试");
   return { parse: 0, url: maybeClean("https://surrit.com/" + uuid + "/playlist.m3u8"), header: { "User-Agent": UA, "Referer": "https://missav.ws/", "Origin": "https://missav.ws" } };
 }
+const MISSAV_OFFICIAL_API = "https://tvboxsaber.dpdns.org/mmv/";
+async function mmvFind(number) {
+  const lower = String(number || "").toLowerCase();
+  if (!lower) return null;
+  const api = async (params) => {
+    const r = await siteGet(MISSAV_OFFICIAL_API + "?" + params, { "Accept": "application/json" }, 12000);
+    return parseBody(r.text);
+  };
+  let item = null;
+  let j = await soft(async () => await api("ac=detail&ids=" + encodeURIComponent(lower)));
+  item = j && Array.isArray(j.list) && j.list[0];
+  if (!item) {
+    j = await soft(async () => await api("ac=list&wd=" + encodeURIComponent(number)));
+    const list = (j && Array.isArray(j.list)) ? j.list : [];
+    const hit = list.find((x) => String((x && x.vod_id) || "").toLowerCase() === lower)
+      || list.find((x) => String((x && x.vod_name) || "").toUpperCase().indexOf(String(number).toUpperCase()) >= 0)
+      || list[0];
+    if (hit && hit.vod_id) {
+      j = await soft(async () => await api("ac=detail&ids=" + encodeURIComponent(String(hit.vod_id))));
+      item = j && Array.isArray(j.list) && j.list[0];
+    }
+  }
+  return item || null;
+}
+async function playMissavOfficial(number) {
+  const item = await mmvFind(number);
+  if (!item) throw new Error("MissAV官方 未找到该片");
+  const parts = String(item.vod_play_url || "").split("#");
+  const pick = (label) => {
+    for (const part of parts) {
+      const at = part.indexOf("$");
+      if (at > 0 && part.slice(0, at).toUpperCase().indexOf(label) >= 0) return part.slice(at + 1);
+    }
+    return "";
+  };
+  const url = pick("1080") || pick("720");
+  if (!url) throw new Error("MissAV官方 暂无可用播放地址");
+  return { parse: 0, url: maybeClean(url), header: { "User-Agent": UA } };
+}
 
 // ---- KanAV ----
 const KANAV_HOSTS = ["https://kanav.info", "https://kanav.ad"];
@@ -1441,17 +1483,8 @@ async function buildDetail(id, numberHint) {
   const detailP = soft(async () => await jdGet("/api/v4/movies/" + encodeURIComponent(id), {}, DETAIL_MS));
   const magP = soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/magnets", {}, DETAIL_MS));
   const revP = soft(async () => await jdGet("/api/v1/movies/" + encodeURIComponent(id) + "/reviews", { page: 1, limit: 5 }, DETAIL_MS));
-  const libOn = libEnabled();
-  const loadExtra = (num) => Promise.all([
-    libOn ? soft(async () => await libGet("/api/v1/javdb/movies/" + encodeURIComponent(id) + "/magnets", { number: num }, DETAIL_MS)) : Promise.resolve(null),
-    libOn ? soft(async () => await libGet("/api/v1/articles/torrents", { keyword: num }, DETAIL_MS)) : Promise.resolve(null),
-    soft(async () => await match115(num)),
-    soft(async () => await probeGetav(num)),
-    soft(async () => await probe123(num)),
-    soft(async () => await probeMissav(num)),
-    soft(async () => await probeKanav(num))
-  ]);
-  const [data, magData, revData] = await Promise.all([detailP, magP, revP]);
+  const officialP = number0 ? soft(async () => await mmvFind(number0)) : Promise.resolve(null);
+  const [data, magData, revData, officialItem] = await Promise.all([detailP, magP, revP, officialP]);
   const m = (data && data.movie) || {};
   const detailDown = !m.id;
   if (detailDown) {
@@ -1464,16 +1497,6 @@ async function buildDetail(id, numberHint) {
     }
   }
   const number = m.number || number0 || "";
-  const extra = number ? await loadExtra(number) : null;
-  const libData = extra ? extra[0] : null;
-  const torData = extra ? extra[1] : null;
-  const p115Files = extra && Array.isArray(extra[2]) ? extra[2] : [];
-  const partnerHits = extra ? extra.slice(3, 7) : [null, null, null, null];
-  const getavHit = partnerHits[0], av123Hit = partnerHits[1], missavHit = partnerHits[2], kanavHit = partnerHits[3];
-  const av123Measure = av123Hit ? (await soft(async () => await measureLabel("avdb_123_label_", play123, av123Hit.slug)) || "") : "";
-  const missavMeasure = missavHit ? (await soft(async () => await measureLabel("avdb_missav_label_", playMissav, missavHit.slug)) || "") : "";
-  const av123EpName = av123Measure ? "正片 · " + av123Measure : "正片";
-  const missavEpName = missavMeasure ? "正片 · " + missavMeasure : "正片";
 
   const lines = [];
   if (detailDown) lines.push("（JavDB 详情暂不可用，已先列出匹配到的资源，稍后刷新可重试）");
@@ -1488,18 +1511,17 @@ async function buildDetail(id, numberHint) {
   if (actorNames.length) lines.push("演员：" + actorNames.join("、"));
   const tagNames = (m.tags || []).map(t => t && t.name).filter(Boolean);
   if (tagNames.length) lines.push("分类：" + tagNames.join("、"));
-  const summary = decodeEntities(String(m.summary || "").trim());
+  let summary = decodeEntities(String(m.summary || "").trim());
   const emptySummary = !summary || /^(这里什么都没有|這裡什麼都沒有|暂无简介|暫無簡介|无简介|無簡介)/i.test(summary);
-  lines.push("简介：" + (emptySummary ? "原站暂无简介" : summary));
+  if (emptySummary && officialItem) {
+    const od = decodeEntities(String(officialItem.vod_content || "").trim());
+    if (od) summary = od;
+  }
+  const stillEmpty = !summary || /^(这里什么都没有|這裡什麼都沒有|暂无简介|暫無簡介|无简介|無簡介)/i.test(summary);
+  lines.push("简介：" + (stillEmpty ? "原站暂无简介" : summary));
   if (Array.isArray(m.preview_images) && m.preview_images.length) lines.push("预告图：" + m.preview_images.length + "张");
   lines.push("想看：" + (m.want_watch_count || 0) + "｜看过：" + (m.watched_count || 0) + "｜评论：" + (m.comments_count || 0) + "｜磁力：" + (m.magnets_count || 0));
-  if (p115Files.length) lines.push("115：已匹配 " + p115Files.length + " 个文件，可直接播放");
-  const partnerNames = [];
-  if (getavHit) partnerNames.push("GetAV");
-  if (av123Hit) partnerNames.push("123AV");
-  if (missavHit) partnerNames.push("MissAV");
-  if (kanavHit) partnerNames.push("KanAV");
-  if (partnerNames.length) lines.push("站源：" + partnerNames.join("、") + " 有此片，可直接播放");
+  if (number) lines.push("播放顺序：MissAV 1080P → GetAV 1080P；均无资源时只显示简介");
   const reviews = revData && Array.isArray(revData.reviews) ? revData.reviews : [];
   if (reviews.length) {
     lines.push("");
@@ -1536,28 +1558,6 @@ async function buildDetail(id, numberHint) {
       pushMag("[线上]", g.name, fmtSize(sizeBytes), g.cnsub, g.hd, g.created_at, link, sizeBytes);
     });
   }
-  if (libData) {
-    (libData.library_magnets || []).slice(0, 15).forEach((g) => {
-      const link = g.magnet_url || "";
-      if (!link) return;
-      const k = magKeyOf(link, g.hash);
-      if (magSeen[k]) return;
-      magSeen[k] = 1;
-      pushMag("[本地库]", g.name, fmtSize(g.size_bytes), g.cnsub, g.hd, g.created_at, link, g.size_bytes || 0);
-    });
-  }
-  if (Array.isArray(torData)) {
-    torData.slice(0, 15).forEach((t) => {
-      const link = t.download_url || "";
-      if (!link) return;
-      const k = magKeyOf(link, t.hash);
-      if (magSeen[k]) return;
-      magSeen[k] = 1;
-      const tags = Array.isArray(t.tags) ? t.tags.join("/") : "";
-      pushMag("[帖库]", (t.number || number) + (tags ? " " + tags : "") + (t.site ? " " + t.site : ""), fmtSize(t.size_bytes, t.size_mb), t.chinese, t.hd, "", link, t.size_bytes || (t.size_mb ? t.size_mb * 1048576 : 0));
-    });
-  }
-
   if (magLinks.length) {
     lines.push("");
     lines.push("磁力链接（" + magLinks.length + " 条）：");
@@ -1568,25 +1568,13 @@ async function buildDetail(id, numberHint) {
   }
 
   const groups = [];
-  if (p115Files.length) {
-    groups.push({
-      name: "115网盘",
-      eps: p115Files.map((f) => ({
-        name: trim(f.name, 44) + (f.size ? "｜" + fmtSize(f.size) : ""),
-        id: epId("p115", { id, pc: f.pc, fid: f.fid })
-      }))
-    });
+  if (number) {
+    groups.push({ name: "MissAV", eps: [{ name: "正片 · 1080P", id: epId("missavoff", { id, number }) }] });
+    groups.push({ name: "GetAV", eps: [{ name: "正片 · 1080P", id: epId("getav", { id, number }) }] });
+    groups.push({ name: "123AV", eps: [{ name: "正片", id: epId("av123", { id, number, slug: String(number).toLowerCase() }) }] });
+    groups.push({ name: "KanAV", eps: [{ name: "正片", id: epId("kanav", { id, number }) }] });
   }
   if (magEps.length) groups.push({ name: "115离线", eps: magEps });
-  if (getavHit) {
-    groups.push({
-      name: "GetAV",
-      eps: getavHit.tiers.map((t) => ({ name: t.label, id: epId("getav", { id, number, url: t.url, host: getavHit.host }) }))
-    });
-  }
-  if (av123Hit) groups.push({ name: "123AV", eps: [{ name: av123EpName, id: epId("av123", { id, slug: av123Hit.slug }) }] });
-  if (missavHit) groups.push({ name: "MissAV", eps: [{ name: missavEpName, id: epId("missav", { id, slug: missavHit.slug }) }] });
-  if (kanavHit) groups.push({ name: "KanAV", eps: [{ name: kanavHit.badge ? "正片 · " + kanavHit.badge : "正片", id: epId("kanav", { id, host: kanavHit.host, playPath: kanavHit.playPath }) }] });
   if (magLinks.length) {
     groups.push({
       name: "磁力",
@@ -1594,9 +1582,7 @@ async function buildDetail(id, numberHint) {
     });
   }
   if (m.has_preview_video) groups.push({ name: "预告片", eps: [{ name: "预告片", id: epId("preview", { id }) }] });
-  if (!groups.length) {
-    groups.push({ name: "资源", eps: [{ name: "暂无资源", id: epId("info", { id, msg: "这部片暂时没有可用资源" }) }] });
-  }
+  if (!groups.length) groups.push({ name: "简介", eps: [{ name: "仅简介", id: epId("info", { id, msg: "暂无可播放线路，仅显示简介" }) }] });
 
   return {
     vod_id: number ? id + "@" + number : id,
@@ -1668,9 +1654,15 @@ async function playRef(kind, ref) {
       return { parse: 0, url: String(ref.magnet), header: { "User-Agent": UA } };
     }
     case "getav": return await playGetav(ref);
-    case "av123": return await play123(ref.slug);
+    case "missavoff": return await playMissavOfficial(ref.number || ref.slug);
+    case "av123": return await play123(ref.slug || String(ref.number || "").toLowerCase());
     case "missav": return await playMissav(ref.slug);
-    case "kanav": return await playKanav(ref);
+    case "kanav": {
+      if (ref.host && ref.playPath) return await playKanav(ref);
+      const hit = await probeKanav(ref.number);
+      if (!hit) throw new Error("KanAV 未找到该片");
+      return await playKanav(hit);
+    }
     case "info": throw new Error(ref.msg || "说明条，无播放内容");
   }
   throw new Error("未知播放类型：" + kind);
