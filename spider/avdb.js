@@ -1224,9 +1224,9 @@ async function probeGetav(number) {
   const hosts = [];
   if (cached) hosts.push(cached);
   for (const host of GETAV_HOSTS) if (hosts.indexOf(host) < 0) hosts.push(host);
-  const hits = await Promise.all(hosts.map(host => soft(async () => await getavApiOn(host, lower, 4500))));
-  for (let i = 0; i < hits.length; i++) {
-    if (hits[i]) { cacheSetS("getav_host", hosts[i]); return hits[i]; }
+  for (const host of hosts) {
+    const hit = await soft(async () => await getavApiOn(host, lower, 4500));
+    if (hit) { cacheSetS("getav_host", host); return hit; }
   }
   return null;
 }
@@ -1321,7 +1321,7 @@ const MISSAV_SEARCH_HOST = "https://www.missav06.net";
 async function probeMissav(number) {
   const lower = String(number || "").toLowerCase();
   if (!lower) return null;
-  const r = await siteGet(MISSAV_SEARCH_HOST + "/dm247/cn/search/" + encodeURIComponent(number), { "Referer": MISSAV_SEARCH_HOST + "/" }, 6000);
+  const r = await siteGet(MISSAV_SEARCH_HOST + "/dm247/cn/search/" + encodeURIComponent(number), { "Referer": MISSAV_SEARCH_HOST + "/" }, 10000);
   if (r.status !== 200 || !r.text || r.text.indexOf("Just a moment") >= 0) return null;
   const re = new RegExp("/(?:dm\\d+/)?cn/" + escRe(lower) + "[\"'?#]");
   return re.test(r.text) ? { slug: lower } : null;
@@ -1359,9 +1359,9 @@ function extractSurritUuid(html) {
 }
 async function playMissav(slug) {
   const hosts = ["https://missav.ws", "https://www.missav06.net", "https://www.thisav.my"];
-  const pages = await Promise.all(hosts.map(h => soft(async () => await siteGet(h + "/dm247/cn/" + slug, { "Referer": h + "/" }, 10000))));
   let uuid = "";
-  for (const r of pages) {
+  for (const h of hosts) {
+    const r = await soft(async () => await siteGet(h + "/dm247/cn/" + slug, { "Referer": h + "/" }, 10000));
     if (r && r.status === 200 && (r.text || "").length > 3000) { uuid = extractSurritUuid(r.text); if (uuid) break; }
   }
   if (!uuid) throw new Error("MissAV 取链失败，请稍后重试");
@@ -1388,8 +1388,10 @@ async function kanavSearchOn(host, number, ms) {
 }
 async function probeKanav(number) {
   if (!number) return null;
-  const hits = await Promise.all(KANAV_HOSTS.map(h => soft(async () => await kanavSearchOn(h, number, 5000))));
-  for (const hit of hits) if (hit) return hit;
+  for (const h of KANAV_HOSTS) {
+    const hit = await soft(async () => await kanavSearchOn(h, number, 5000));
+    if (hit) return hit;
+  }
   return null;
 }
 function kanavB64Decode(s) {
@@ -1433,7 +1435,6 @@ function magnetName(prefix, name, sizeStr, cnsub, hd, date) {
 }
 
 const DETAIL_MS = 10000;
-const PARTNER_MS = 2500;
 
 async function buildDetail(id, numberHint) {
   const number0 = String(numberHint || "");
@@ -1444,13 +1445,12 @@ async function buildDetail(id, numberHint) {
   const loadExtra = (num) => Promise.all([
     libOn ? soft(async () => await libGet("/api/v1/javdb/movies/" + encodeURIComponent(id) + "/magnets", { number: num }, DETAIL_MS)) : Promise.resolve(null),
     libOn ? soft(async () => await libGet("/api/v1/articles/torrents", { keyword: num }, DETAIL_MS)) : Promise.resolve(null),
-    soft(async () => await withTimeout(match115(num), 3000)),
-    soft(async () => await withTimeout(probeGetav(num), PARTNER_MS)),
-    soft(async () => await withTimeout(probe123(num), PARTNER_MS)),
-    soft(async () => await withTimeout(probeMissav(num), PARTNER_MS)),
-    soft(async () => await withTimeout(probeKanav(num), PARTNER_MS))
+    soft(async () => await match115(num)),
+    soft(async () => await probeGetav(num)),
+    soft(async () => await probe123(num)),
+    soft(async () => await probeMissav(num)),
+    soft(async () => await probeKanav(num))
   ]);
-  const extraP = number0 ? loadExtra(number0) : null;
   const [data, magData, revData] = await Promise.all([detailP, magP, revP]);
   const m = (data && data.movie) || {};
   const detailDown = !m.id;
@@ -1464,15 +1464,16 @@ async function buildDetail(id, numberHint) {
     }
   }
   const number = m.number || number0 || "";
-  let extra = extraP ? await extraP : null;
-  if (!extra && number) extra = await loadExtra(number);
+  const extra = number ? await loadExtra(number) : null;
   const libData = extra ? extra[0] : null;
   const torData = extra ? extra[1] : null;
   const p115Files = extra && Array.isArray(extra[2]) ? extra[2] : [];
   const partnerHits = extra ? extra.slice(3, 7) : [null, null, null, null];
   const getavHit = partnerHits[0], av123Hit = partnerHits[1], missavHit = partnerHits[2], kanavHit = partnerHits[3];
-  const av123EpName = "正片";
-  const missavEpName = "正片";
+  const av123Measure = av123Hit ? (await soft(async () => await measureLabel("avdb_123_label_", play123, av123Hit.slug)) || "") : "";
+  const missavMeasure = missavHit ? (await soft(async () => await measureLabel("avdb_missav_label_", playMissav, missavHit.slug)) || "") : "";
+  const av123EpName = av123Measure ? "正片 · " + av123Measure : "正片";
+  const missavEpName = missavMeasure ? "正片 · " + missavMeasure : "正片";
 
   const lines = [];
   if (detailDown) lines.push("（JavDB 详情暂不可用，已先列出匹配到的资源，稍后刷新可重试）");
@@ -1576,7 +1577,13 @@ async function buildDetail(id, numberHint) {
       }))
     });
   }
-  if (magEps.length) groups.push({ name: "115离线", eps: magEps });
+  if (magEps.length && p115Cookie()) groups.push({ name: "115离线", eps: magEps });
+  if (magLinks.length) {
+    groups.push({
+      name: "磁力",
+      eps: magLinks.map((m) => ({ name: m.name, id: epId("maglink", { id, number, magnet: m.link }) }))
+    });
+  }
   if (getavHit) {
     groups.push({
       name: "GetAV",
@@ -1655,6 +1662,10 @@ async function playRef(kind, ref) {
         return { parse: 0, url: r.url, header: r.headers };
       }
       throw new Error("115 离线提交失败，请稍后重试");
+    }
+    case "maglink": {
+      if (!ref.magnet) throw new Error("这条候选没有可用的磁力链接，换一条试试");
+      return { parse: 0, url: String(ref.magnet), header: { "User-Agent": UA } };
     }
     case "getav": return await playGetav(ref);
     case "av123": return await play123(ref.slug);
