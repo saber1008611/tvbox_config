@@ -652,6 +652,15 @@
         "动漫",
         "动漫精品"
       ]
+    },
+    {
+      "key": "bf_avdb",
+      "name": "🔞 AVDB（FongMi专用）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@8a8a904f35c5018a0e5857b173c1bde054938d80/spider/avdb.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ],
   "parses": [
