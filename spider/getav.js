@@ -407,6 +407,18 @@ export default class GetAV extends Spider {
         type_name: "GetAV"
       }]};
     }
+    if (id === "__getav_unavailable__") {
+      return {list: [{
+        vod_id: "__getav_unavailable__",
+        vod_name: "GetAV 当前网络不可用",
+        vod_pic: "",
+        vod_remarks: "",
+        vod_play_from: "",
+        vod_play_url: "",
+        vod_content: "GetAV 当前网络不可用：Cloudflare 拦截或连接超时。",
+        type_name: "GetAV"
+      }]};
+    }
     const j = await apiGet("/api/movies/" + encodeURIComponent(id.toLowerCase()));
     const d = j && j.data;
     if (!d || typeof d !== "object") throw new Error("GetAV 详情为空");
