@@ -5,7 +5,7 @@
       "key": "bf_avdb",
       "name": "🔞 AVDB（FongMi专用）",
       "type": 3,
-    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@ee67cd1066f1cd0021a82be10a9ad6467560edb5/spider/avdb.js",
+    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
@@ -75,7 +75,7 @@
       "key": "py_hanxiucao",
       "name": "含羞草（免改地址）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/hanxiucao.py",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/py2/hanxiucao.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
