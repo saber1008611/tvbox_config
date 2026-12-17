@@ -1225,7 +1225,7 @@ async function getavApiOn(host, lower, ms) {
   const body = parseBody(r.text);
   const data = body && body.data;
   if (!data || typeof data !== "object") return null;
-  const tiers = getavTiers(data).filter(t => t.rank === 1080 || t.rank === 720);
+  const tiers = getavTiers(data);
   return tiers.length ? { host, tiers } : null;
 }
 async function probeGetav(number) {
@@ -1562,7 +1562,7 @@ async function buildDetail(id, numberHint) {
   lines.push("简介：" + (stillEmpty ? "原站暂无简介" : summary));
   if (Array.isArray(m.preview_images) && m.preview_images.length) lines.push("预告图：" + m.preview_images.length + "张");
   lines.push("想看：" + (m.want_watch_count || 0) + "｜看过：" + (m.watched_count || 0) + "｜评论：" + (m.comments_count || 0) + "｜磁力：" + (m.magnets_count || 0));
-  if (number) lines.push("播放顺序：MissAV 官方 1080P（无则 720P）→ 自制 GetAV 1080P（无则 720P）；均无资源时只显示简介");
+  if (number) lines.push("播放顺序：MissAV 官方 1080P（无则 720P）→ 自制 GetAV 最高画质（4K 优先，无则 1080P/720P）；均无资源时只显示简介");
   const reviews = revData && Array.isArray(revData.reviews) ? revData.reviews : [];
   if (reviews.length) {
     lines.push("");
@@ -1611,7 +1611,7 @@ async function buildDetail(id, numberHint) {
   const groups = [];
   if (number) {
     groups.push({ name: "MissAV", eps: [{ name: "正片 · 自动（1080P优先）", id: epId("missavoff", { id, number }) }] });
-    groups.push({ name: "GetAV", eps: [{ name: "正片 · 自动（1080P优先）", id: epId("getav", { id, number }) }] });
+    groups.push({ name: "GetAV", eps: [{ name: "正片 · 自动（最高画质优先）", id: epId("getav", { id, number }) }] });
     groups.push({ name: "123AV", eps: [{ name: "正片", id: epId("av123", { id, number, slug: String(number).toLowerCase() }) }] });
     groups.push({ name: "KanAV", eps: [{ name: "正片", id: epId("kanav", { id, number }) }] });
   }

@@ -309,6 +309,39 @@ def _http_get_bytes(url, timeout=25):
         return None
 
 
+def _pick_variant_ref(mtext):
+    """从 HLS master 里选最高画质的 variant（分辨率优先，其次 BANDWIDTH）。"""
+    best_ref = None
+    best_score = None
+    pending = None
+    for raw in str(mtext or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#EXT-X-STREAM-INF:"):
+            pending = line
+            continue
+        if line.startswith("#"):
+            continue
+        if pending is not None:
+            bw = re.search(r"(?:^|,)BANDWIDTH=(\d+)", pending, re.I)
+            res = re.search(r"RESOLUTION=(\d+)x(\d+)", pending, re.I)
+            bandwidth = int(bw.group(1)) if bw else 0
+            pixels = int(res.group(1)) * int(res.group(2)) if res else 0
+            score = (pixels, bandwidth)
+            if best_score is None or score > best_score:
+                best_score = score
+                best_ref = line
+            pending = None
+    if best_ref is not None:
+        return best_ref
+    for raw in str(mtext or "").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#") and ".m3u8" in line:
+            return line
+    return None
+
+
 def _abs_url(base, ref):
     return urllib.parse.urljoin(base, ref)
 
@@ -379,13 +412,8 @@ class _LocalHandler(BaseHTTPRequestHandler):
         except Exception:
             self._fail(502, b"master decode failed")
             return
-        # 找 variant 行
-        variant_ref = None
-        for line in mtext.splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and ".m3u8" in line:
-                variant_ref = line
-                break
+        # 有画质 variant 时默认选最高（分辨率优先，其次 BANDWIDTH）
+        variant_ref = _pick_variant_ref(mtext)
         if not variant_ref:
             # master 本身就是单级列表，直接重写它
             vtext, vbase = mtext, master
