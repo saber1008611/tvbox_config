@@ -2,30 +2,6 @@
   "lives": [],
   "sites": [
     {
-      "key": "bf_avdb",
-      "name": "🔞 AVDB（FongMi专用）",
-      "type": 3,
-    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/spider/avdb.js",
-      "ext": {
-        "pan115_cookie": "",
-        "offline_cid": "",
-        "avdb_url": "",
-        "avdb_token": ""
-      },
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "bf_getav",
-      "name": "🔞 GetAV（免代理）",
-      "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@da4779e60d6477bcca8f08aaa4cc82586a15db6d/spider/getav.js",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "bf_hg",
       "name": "🔞 黄果短剧",
       "type": 1,
@@ -42,6 +18,30 @@
         "更多热播",
         "排行榜"
       ]
+    },
+{
+      "key": "bf_avdb",
+      "name": "🔞 AVDB（FongMi专用）",
+      "type": 3,
+    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/spider/avdb.js",
+      "ext": {
+        "pan115_cookie": "",
+        "offline_cid": "",
+        "avdb_url": "",
+        "avdb_token": ""
+      },
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+{
+      "key": "bf_getav",
+      "name": "🔞 GetAV（免代理）",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@da4779e60d6477bcca8f08aaa4cc82586a15db6d/spider/getav.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     },
     {
       "key": "adapter_missav_media",
