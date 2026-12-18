@@ -4,20 +4,11 @@
     {
       "key": "bf_hg",
       "name": "🔞 黄果短剧",
-      "type": 1,
-      "api": "https://tvboxsaber.dpdns.org/bf/hg/",
+      "type": 3,
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fd86cc0e95cd1be50d232176d051c47227206aac/spider/hg.js",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0,
-      "categories": [
-        "首页",
-        "黄果原创",
-        "AI短剧",
-        "AI漫剧",
-        "全部上新",
-        "更多热播",
-        "排行榜"
-      ]
+      "filterable": 1
     },
 {
       "key": "bf_avdb",
