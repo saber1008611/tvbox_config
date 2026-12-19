@@ -10,11 +10,11 @@
       "quickSearch": 1,
       "filterable": 1
     },
-{
+    {
       "key": "bf_avdb",
       "name": "🔞 AVDB（FongMi专用）",
       "type": 3,
-    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/spider/avdb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@f5b5ccf65632d3b23767b66f008e6bc122f8c4ae/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
@@ -25,7 +25,7 @@
       "quickSearch": 1,
       "filterable": 1
     },
-{
+    {
       "key": "bf_getav",
       "name": "🔞 GetAV（免代理）",
       "type": 3,
@@ -105,7 +105,7 @@
       "key": "bf_kanav",
       "name": "🔞 KanAV",
       "type": 3,
-    "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@ee67cd1066f1cd0021a82be10a9ad6467560edb5/spider/kanav.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@ee67cd1066f1cd0021a82be10a9ad6467560edb5/spider/kanav.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -685,6 +685,15 @@
         "动漫",
         "动漫精品"
       ]
+    },
+    {
+      "key": "bf_kpm",
+      "name": "🔞 KoreanPorn（免代理）",
+      "type": 1,
+      "api": "https://tvboxsaber.dpdns.org/bf/kpm/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     }
   ],
   "parses": [
