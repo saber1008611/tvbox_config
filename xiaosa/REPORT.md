@@ -14,13 +14,13 @@
 | --- | --- | --- |
 | `xiaosa/assets/dytt.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
 | `xiaosa/assets/huayi.txt` | 66 | `19d71e23d751477fdcffbf5a242d8250` |
-| `xiaosa/assets/juzhi.txt` | 50 | `603037841ccd336551a4278bbd7cc49e` |
+| `xiaosa/assets/juzhi.txt` | 55 | `633dbaa334d479eb6fb71e6b58ced49c` |
 | `xiaosa/assets/ky4kbgq7b273.json` | 49 | `d5774008375bdedc2dadfe7d066a6921` |
 | `xiaosa/assets/logo.webp` | 11504 | `60772f11534dd34e18835cc5c0aadd5f` |
 | `xiaosa/assets/lyjszx.txt` | 25 | `b48a34ee8f44543f7c88e8685e3be5d8` |
 | `xiaosa/assets/moli9.txt` | 26 | `ba79d9eaa53770dd9a93ed6fde45524a` |
 | `xiaosa/assets/xpg.txt` | 65 | `cf2c8a433d078580f5a6048051618c8d` |
-| `xiaosa/jar/xiaosa-spider-aa4bef14.zip` | 1777940 | `aa4bef14eaa44d7877930a9be347ccd1` |
+| `xiaosa/jar/xiaosa-spider-203eca88.zip` | 1765652 | `203eca880ed0453827e4bd1c3d0e8635` |
 
 ## 线路探测
 
@@ -34,7 +34,7 @@
 | `剧圈99` | 剧圈 • APP | http://124.221.3.182:19987/app/bn | 200 | 0.08 |
 | `半日99` | 半日 • APP | http://103.217.190.91:19987/app/bn | ConnectTimeout | 10.02 |
 | `天堂` | 天堂 • APP | http://122.228.193.199:30399 | 200 | 0.08 |
-| `橘汁` | 橘汁 • APP | http://vip1.hzhcbkj.cn | 200 | 0.23 |
+| `橘汁` | 橘汁 • APP | http://juziappcc.hzhcbkj.cn | - | - |
 | `华谊` | 华谊 • APP | http://43.241.18.119:18004 | 200 | 0.09 |
 | `苹果` | 苹果 • APP | http://122.228.193.199:30399 | 200 | 0.08 |
 | `蓝鹰` | 蓝鹰 • APP | http://103.217.190.91:5566 | 500 | 0.10 |
