@@ -12,6 +12,7 @@ import {Spider} from "catvod";
 
 let NET = null;
 let LOCAL = null;
+let PIC = null;
 const DEFAULT_CFG = { javdb_user: "178125576@qq.com", javdb_pass: "saber2280", javdb_token: "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MTQwNTQzOCwidXNlcm5hbWUiOiIxNzgxMjU1NzYifQ.VEM36kjcLYGaSSbOePETSgMFCMMmVYw-XRdfYgfm5X4" };
 let CFG = Object.assign({}, DEFAULT_CFG);
 
@@ -24,6 +25,9 @@ function ensureHost(spider) {
   if (spider) {
     if (spider.net) NET = spider.net;
     if (spider.local) LOCAL = spider.local;
+    if (typeof spider.proxyUrl === "function") {
+      PIC = (raw) => spider.proxyUrl({ url: b64url(raw), type: "img" });
+    }
   }
 }
 
@@ -550,11 +554,92 @@ function moviesOf(data) {
 }
 
 const DEFAULT_IMG_BASE = "https://avdb.5569999.xyz";
+
+// ---------------- 图片代理（设备侧解密封面） ----------------
+function b64url(s) {
+  const bytes = [];
+  const str = String(s == null ? "" : s);
+  for (let i = 0; i < str.length; i++) {
+    let c = str.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+      const d = str.charCodeAt(++i);
+      if (d >= 0xdc00 && d <= 0xdfff) c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
+    }
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  const B64C = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : 0, b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += B64C[b0 >> 2] + B64C[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? B64C[((b1 & 15) << 2) | (b2 >> 6)] : "=";
+    out += i + 2 < bytes.length ? B64C[b2 & 63] : "=";
+  }
+  return out.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function unb64url(s) {
+  const B64C = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const str = String(s || "").replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = [];
+  let buf = 0, bits = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charAt(i);
+    if (c === "=") break;
+    const v = B64C.indexOf(c);
+    if (v < 0) continue;
+    buf = (buf << 6) | v; bits += 6;
+    if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 0xff); }
+  }
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+  try { return decodeURIComponent(escape(out)); } catch (e) { return out; }
+}
+
+function toBytes(content) {
+  if (content == null) return new Uint8Array(0);
+  if (content instanceof Uint8Array) return content;
+  if (typeof ArrayBuffer !== "undefined" && content instanceof ArrayBuffer) return new Uint8Array(content);
+  if (typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(content)) return new Uint8Array(content.buffer, content.byteOffset, content.byteLength);
+  if (typeof content === "string") {
+    const out = new Uint8Array(content.length);
+    for (let i = 0; i < content.length; i++) out[i] = content.charCodeAt(i) & 0xff;
+    return out;
+  }
+  return new Uint8Array(content);
+}
+
+function imageMime(b) {
+  if (!b || b.length < 4) return "";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return "image/gif";
+  if (b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  if (b[0] === 0x42 && b[1] === 0x4d) return "image/bmp";
+  return "";
+}
+
+// tp.mllsh.com 的封面/缩略图是「首字节为密钥、其余字节与它异或」的混淆 JPEG。
+function decodeCover(bytes) {
+  if (!bytes || bytes.length < 4) return bytes;
+  const k = bytes[0];
+  const out = new Uint8Array(bytes.length - 1);
+  for (let i = 1; i < bytes.length; i++) out[i - 1] = bytes[i] ^ k;
+  return out;
+}
+
 function posterOf(raw) {
   if (!raw) return "";
+  const s = String(raw);
+  if (PIC) {
+    try { return PIC(s); } catch (e) { console.log("avdb posterOf " + errText(e)); }
+  }
   const b = cfg("avdb_url").replace(/\/+$/, "");
-  if (b && b.toLowerCase() === "off") return String(raw);
-  return (b || DEFAULT_IMG_BASE) + "/api/v1/img-proxy/?url=" + encodeURIComponent(raw);
+  if (b && b.toLowerCase() === "off") return s;
+  return (b || DEFAULT_IMG_BASE) + "/api/v1/img-proxy/?url=" + encodeURIComponent(s);
 }
 
 function cardOf(m) {
@@ -1729,6 +1814,42 @@ export default class AVDB extends Spider {
       try { obj = JSON.parse(extend); } catch (_) { obj = {}; }
     }
     CFG = Object.assign({}, DEFAULT_CFG, (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {});
+  }
+
+  async proxy(params) {
+    ensureHost(this);
+    try {
+      const p = params || {};
+      const raw = p.url || p.u || "";
+      if (!raw) return [400, "text/plain", "missing url", {}];
+      const target = /^https?:\/\//i.test(raw) ? raw : unb64url(raw);
+      if (!/^https?:\/\//i.test(target)) return [400, "text/plain", "bad url", {}];
+      const host = (((/^https?:\/\/([^/?#]+)/i.exec(target) || [])[1]) || "").toLowerCase();
+      if (!/(^|\.)mllsh\.com$/.test(host)) return [403, "text/plain", "host not allowed", {}];
+      if (!NET || !NET.req) return [500, "text/plain", "net unavailable", {}];
+      const r = await NET.req(target, {
+        method: "GET",
+        headers: { "User-Agent": UA, Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8" },
+        timeout: 20000,
+        callTimeout: 20000,
+        buffer: 3
+      });
+      if (!r) throw new Error("no response");
+      if (r.error) throw new Error(String(r.error));
+      if (Number(r.code) !== 200) throw new Error("HTTP " + r.code);
+      let bytes = toBytes(r.content);
+      let mime = imageMime(bytes);
+      if (!mime) {
+        const plain = decodeCover(bytes);
+        const m2 = imageMime(plain);
+        if (m2) { bytes = plain; mime = m2; }
+      }
+      if (!mime) return [502, "text/plain", "not image", {}];
+      return [200, mime, Array.from(bytes), { "Cache-Control": "public, max-age=86400" }];
+    } catch (e) {
+      console.log("avdb proxy " + errText(e));
+      return [502, "text/plain", errText(e), {}];
+    }
   }
 
   async homeContent(filter) {
