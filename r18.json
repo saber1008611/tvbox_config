@@ -14,7 +14,7 @@
       "key": "bf_avdb",
       "name": "🔞 AVDB（FongMi专用）",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@63304a54ce2eab18b8c695da8c856389320daa39/spider/avdb.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@5d78b675e5809828ae85d42f4c76e8dbdfa02262/spider/avdb.js",
       "ext": {
         "pan115_cookie": "",
         "offline_cid": "",
