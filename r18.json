@@ -85,7 +85,7 @@
       "key": "py_anwangtiantang",
       "name": "暗网天堂",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@676cea02bf8ebc6bb3315375f7d87effb93dbba6/py2/anwangtiantang.py",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@6a99d0abd0c59227964403f4ef86f5501586a2da/py2/anwangtiantang.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
