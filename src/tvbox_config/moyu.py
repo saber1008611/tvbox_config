@@ -41,6 +41,7 @@ MOYU = Mirror(
     merge_sources=(engine.PROJECT_ROOT / "xiaosa" / "source" / "xiaosa-app.raw.json",),
     tool_keys=frozenset({"FishConfig", "Local", "Market", "push_agent", "Wallpaper"}),
     audit_file="source/site-audit.json",
+    lite_variant="ghproxy",
 )
 
 MOYU_DIR = MOYU.dir

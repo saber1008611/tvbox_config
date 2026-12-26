@@ -1,5 +1,5 @@
 {
-    "spider": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/jar/moyu-spider-2060e2de.zip;md5;2060e2de432396fb0244d0f0f4f56702",
+    "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/jar/moyu-spider-2060e2de.zip;md5;2060e2de432396fb0244d0f0f4f56702",
     "logo": "https://modelscope-resouces.oss-cn-zhangjiakou.aliyuncs.com/avatar%2Ff5309172-1af6-4c4f-a1c5-a4773a1cc718.gif",
     "parses": [],
     "flags": [],
@@ -177,8 +177,8 @@
             "filterable": 1,
             "ext": {
                 "home": {
-                    "douban": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/douban.json",
-                    "tmdb": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/tmdb.json"
+                    "douban": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/douban.json",
+                    "tmdb": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/tmdb.json"
                 }
             }
         },
@@ -200,7 +200,7 @@
             "style": {
                 "type": "list"
             },
-            "ext": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/share.json"
+            "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/share.json"
         },
         {
             "key": "ALLLive",
@@ -241,7 +241,7 @@
                     "https://woggpan.888484.xyz",
                     "https://www.wogg.live"
                 ],
-                "filter": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/wogg.json"
+                "filter": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/wogg.json"
             }
         },
         {
@@ -417,7 +417,7 @@
             "searchable": 1,
             "filterable": 1,
             "ext": {
-                "filter": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/360.json",
+                "filter": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/360.json",
                 "fishjx": [
                     "https://jx.xmflv.com/?url="
                 ]
@@ -890,7 +890,7 @@
             "searchable": 0,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_kids_edu.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_kids_edu.json"
             }
         },
         {
@@ -905,7 +905,7 @@
             "searchable": 0,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_primary.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_primary.json"
             }
         },
         {
@@ -920,7 +920,7 @@
             "searchable": 0,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_junior.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_junior.json"
             }
         },
         {
@@ -935,7 +935,7 @@
             "searchable": 0,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_senior.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_senior.json"
             }
         },
         {
@@ -947,7 +947,7 @@
             "quickSearch": 1,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_heji.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_heji.json"
             },
             "style": {
                 "type": "rect",
@@ -962,7 +962,7 @@
             "searchable": 0,
             "changeable": 0,
             "ext": {
-                "json": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_gequ.json"
+                "json": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/bili_gequ.json"
             },
             "style": {
                 "type": "rect",
@@ -1065,7 +1065,7 @@
             "indexs": 0,
             "searchable": 1,
             "filterable": 1,
-            "ext": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/fishdrive.json"
+            "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/fishdrive.json"
         },
         {
             "key": "Wallpaper",
@@ -1088,7 +1088,7 @@
             "searchable": 1,
             "changeable": 1,
             "ext": {
-                "site": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/lyjszx.txt",
+                "site": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/lyjszx.txt",
                 "dataKey": "oW5UxZ5kWVr1DI69",
                 "dataIv": "oW5UxZ5kWVr1DI69",
                 "init": "initV122",
@@ -1103,7 +1103,7 @@
             "searchable": 1,
             "changeable": 1,
             "ext": {
-                "site": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/moli9.txt",
+                "site": "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu/assets/moli9.txt",
                 "dataKey": "88689667dce61725",
                 "dataIv": "88689667dce61725",
                 "ua": "ExoPlayerLib/2.18.1"

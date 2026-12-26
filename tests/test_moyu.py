@@ -228,6 +228,17 @@ class TestBuildConfig:
         assert "wallpaper" not in config
         assert "lives" not in config
 
+    def test_lite_uses_ghproxy_mirror(self) -> None:
+        base = moyu.MIRRORS[moyu.MOYU.lite_variant]
+        config = moyu.build_config(self._raw(), base=base, results={}, lite=True)
+        ext = next(site["ext"] for site in config["sites"] if site["key"] == "ok")
+        assert base == (
+            "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/"
+            "tvbox_config/main/moyu"
+        )
+        assert config["spider"].startswith(f"{base}/jar/")
+        assert ext.startswith(f"{base}/assets/")
+
     def test_asset_url_localized(self) -> None:
         config = moyu.build_config(self._raw(), base="BASE", results={})
         ext = next(site["ext"] for site in config["sites"] if site["key"] == "ok")

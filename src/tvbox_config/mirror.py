@@ -53,6 +53,7 @@ class Mirror:
     root: Path | None = None
     extra_actions: tuple[str, ...] = ()
     audit_file: str | None = None
+    lite_variant: str = "raw"
 
     @property
     def dir(self) -> Path:
@@ -681,7 +682,12 @@ def build_all(
         )
         write_json(outputs[name], target)
     lite = build_config(
-        mirror, raw, base=mirror.mirrors["raw"], results=results, lite=True, audit=audit
+        mirror,
+        raw,
+        base=mirror.mirrors[mirror.lite_variant],
+        results=results,
+        lite=True,
+        audit=audit,
     )
     write_json(lite, mirror.dir / f"{mirror.output_name}-lite.json")
     write_report(mirror, raw, outputs["raw"], results=results, lite=lite, audit=audit)
