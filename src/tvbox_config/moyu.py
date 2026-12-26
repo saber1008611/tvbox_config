@@ -27,6 +27,7 @@ MOYU = Mirror(
     mirrors={
         "raw": "https://raw.githubusercontent.com/saber1008611/tvbox_config/main/moyu",
         "jsdelivr": "https://cdn.jsdelivr.net/gh/saber1008611/tvbox_config@main/moyu",
+        "testingcf": "https://testingcf.jsdelivr.net/gh/saber1008611/tvbox_config@main/moyu",
         "ghproxy": (
             "https://gh-proxy.com/https://raw.githubusercontent.com/saber1008611/"
             "tvbox_config/main/moyu"
@@ -41,7 +42,7 @@ MOYU = Mirror(
     merge_sources=(engine.PROJECT_ROOT / "xiaosa" / "source" / "xiaosa-app.raw.json",),
     tool_keys=frozenset({"FishConfig", "Local", "Market", "push_agent", "Wallpaper"}),
     audit_file="source/site-audit.json",
-    lite_variant="ghproxy",
+    lite_variant="testingcf",
 )
 
 MOYU_DIR = MOYU.dir
