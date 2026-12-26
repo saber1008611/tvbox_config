@@ -692,6 +692,7 @@ class Spider(BaseSpider):
     def _domain_info(self, host):
         info = {
             "vidCdn": FALLBACK_VID_CDN,
+            "vidHosts": [FALLBACK_VID_CDN],
             "imgCdn": FALLBACK_IMG_CDN,
             "apiHosts": [],
             "imgHosts": [FALLBACK_IMG_CDN],
@@ -726,11 +727,19 @@ class Spider(BaseSpider):
                     img_candidates.append(domain)
                     if domain not in info["imgHosts"]:
                         info["imgHosts"].append(domain)
-            if vid_candidates:
-                if FALLBACK_VID_CDN in vid_candidates:
-                    info["vidCdn"] = FALLBACK_VID_CDN
-                else:
-                    info["vidCdn"] = vid_candidates[0]
+            ordered_vid = []
+            if FALLBACK_VID_CDN in vid_candidates:
+                ordered_vid.append(FALLBACK_VID_CDN)
+            for domain in vid_candidates:
+                if domain not in ordered_vid and "cloudfront" not in domain:
+                    ordered_vid.append(domain)
+            for domain in vid_candidates:
+                if domain not in ordered_vid:
+                    ordered_vid.append(domain)
+            if FALLBACK_VID_CDN not in ordered_vid:
+                ordered_vid.append(FALLBACK_VID_CDN)
+            info["vidHosts"] = ordered_vid
+            info["vidCdn"] = ordered_vid[0]
             if img_candidates:
                 if FALLBACK_IMG_CDN in img_candidates:
                     info["imgCdn"] = FALLBACK_IMG_CDN
@@ -758,6 +767,7 @@ class Spider(BaseSpider):
                     "token": token,
                     "apiHost": host,
                     "vidCdn": info["vidCdn"],
+                    "vidHosts": info["vidHosts"],
                     "imgCdn": info["imgCdn"],
                     "apiHosts": info["apiHosts"],
                     "imgHosts": info["imgHosts"],
@@ -1283,6 +1293,71 @@ class Spider(BaseSpider):
             merged.extend(response.get("list") or [])
         return {"list": merged}
 
+    def _probe_play_url(self, url):
+        try:
+            resp = self.net.req(url, {
+                "method": "GET",
+                "headers": {
+                    "User-Agent": self._ua,
+                    "Range": "bytes=0-1023",
+                },
+                "timeout": 6000,
+                "buffer": 3,
+            })
+        except Exception:
+            return False
+        if not isinstance(resp, dict):
+            return False
+        if resp.get("error"):
+            return False
+        return resp.get("code") in (200, 206)
+
+    def _pick_play_url(self, url, session):
+        current = str(url or "")
+        path = ""
+        if current.startswith("http"):
+            hit = re.match(r"^https?://[^/]+(/.*)?$", current)
+            if hit:
+                path = hit.group(1) or "/"
+        else:
+            path = "/" + current.lstrip("/")
+        seen = {}
+        first = []
+        later = []
+
+        def add_url(value, bucket):
+            if value and value not in seen:
+                seen[value] = True
+                bucket.append(value)
+
+        if current.startswith("http"):
+            add_url(current, first)
+        if isinstance(session, dict):
+            for host in session.get("vidHosts") or []:
+                host = str(host or "").rstrip("/")
+                add_url(
+                    host + path,
+                    later if "cloudfront" in host else first,
+                )
+        add_url(FALLBACK_VID_CDN + path, first)
+        for candidate in first:
+            if self._probe_play_url(candidate):
+                return candidate
+        if isinstance(session, dict) and session.get("apiHost"):
+            try:
+                info = self._domain_info(str(session.get("apiHost")))
+            except Exception:
+                info = {}
+            for host in info.get("vidHosts") or []:
+                add_url(
+                    str(host or "").rstrip("/") + path,
+                    later,
+                )
+        for candidate in later:
+            if self._probe_play_url(candidate):
+                return candidate
+        return first[0] if first else (current or (FALLBACK_VID_CDN + path))
+
     def playerContent(self, flag, id, vipFlags):
         video_id = str(id or "").strip()
         if not video_id:
@@ -1330,6 +1405,10 @@ class Spider(BaseSpider):
         if ".m3u8" not in url.lower() and ".mp4" not in url.lower():
             joiner = "&" if "?" in url else "?"
             url = url + joiner + "format=.m3u8"
+        try:
+            url = self._pick_play_url(url, result.get("session") or {})
+        except Exception:
+            pass
         return {
             "parse": 0,
             "url": url,
