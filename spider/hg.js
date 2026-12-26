@@ -20,7 +20,6 @@ const TTL = 10 * 60 * 1000;
 const BASE_KEY = 'hg_base_v1';
 const PIC_KEY = 'f5d965df75336270';
 const PIC_IV = '97b60394abc2fbe1';
-const PIC_HOST = /(^|\.)(hfdqcn\.cn|nx51k64p\.cc)$/i;
 
 const CATS = [
   { type_id: 'original', type_name: '黄果原创' },
@@ -649,11 +648,13 @@ export default class HGSpider extends Spider {
       if (!raw) return [400, 'text/plain', 'missing url', {}];
       const target = /^https?:\/\//i.test(raw) ? raw : unb64url(raw);
       if (!/^https?:\/\//i.test(target)) return [400, 'text/plain', 'bad url', {}];
-      const host = (/^https?:\/\/([^/?#]+)/i.exec(target) || [])[1] || '';
-      let baseHost = '';
-      try { baseHost = (/^https?:\/\/([^/?#]+)/i.exec(this.base || '') || [])[1] || ''; } catch (e) {}
-      const okHost = PIC_HOST.test(host) || (baseHost && host.toLowerCase() === baseHost.toLowerCase());
-      if (!okHost) return [403, 'text/plain', 'host not allowed', {}];
+      const host = ((/^https?:\/\/([^/?#]+)/i.exec(target) || [])[1] || '').toLowerCase();
+      const hostName = host.replace(/:\d+$/, '');
+      const isLocal = !hostName || hostName === 'localhost' || /\.local$/i.test(hostName)
+        || /^127\./.test(hostName) || /^10\./.test(hostName) || /^192\.168\./.test(hostName)
+        || /^169\.254\./.test(hostName) || /^172\.(1[6-9]|2\d|3[01])\./.test(hostName)
+        || hostName === '0.0.0.0' || hostName.indexOf('[') === 0;
+      if (isLocal) return [403, 'text/plain', 'host not allowed', {}];
       const data = await this.reqBytes(target, {
         headers: { 'User-Agent': UA, Referer: target, Accept: 'image/*,*/*' },
         timeout: 20000,
