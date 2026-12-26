@@ -5,7 +5,7 @@
       "key": "bf_hg",
       "name": "🔞 黄果短剧",
       "type": 3,
-      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@fd86cc0e95cd1be50d232176d051c47227206aac/spider/hg.js",
+      "api": "https://fastly.jsdelivr.net/gh/saber1008611/tvbox_config@01d75493bb71a2631c399374acd6de46c64497a3/spider/hg.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
