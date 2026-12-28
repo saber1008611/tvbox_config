@@ -1,1 +1,1 @@
-{"domain":"http://juziappcc.hzhcbkj.cn","enabled":true}
+{"domain":"https://juziappcc.hzhcbkj.cn","enabled":true}
